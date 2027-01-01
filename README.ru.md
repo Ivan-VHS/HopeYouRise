@@ -48,10 +48,9 @@ HopeYouRise (HYR) — самостоятельный переиспользуе�
 ## Пример контента отдельной игры
 
 <p align="center"><img src="games/potreby/assets/archive/potreby-arena-keyart.svg" alt="Potreby consumer-game arena artwork illustrating a game that can use HopeYouRise" width="100%" /></p>
-<p align="center"><img src="games/potreby/assets/archive/fighters_atlas.png" alt="Potreby consumer-game fighter atlas, not an engine editor screenshot" width="74%" /></p>
-<p align="center"><sub>Example consuming-game assets under <code>games/potreby/</code>. These assets belong to the game integration and are not presented as HopeYouRise engine UI.</sub></p>
+<p align="center"><sub>Scalable vector artwork from the separate Potreby consumer-game integration under <code>games/potreby/</code>; it is not presented as HopeYouRise engine UI.</sub></p>
 
-Изображения выше относятся к отдельной игре Potreby в каталоге `games/potreby/`. Они показывают, как игра может владеть собственным составом бойцов и визуальными ресурсами, используя движок; это не скриншоты интерфейса движка и не утверждение, что эти ресурсы входят в общий runtime API.
+Векторная иллюстрация выше относится к отдельной игре Potreby в каталоге `games/potreby/`. Она показывает, как игра может владеть собственными визуальными ресурсами, используя движок; это не скриншот интерфейса движка и не утверждение, что эти ресурсы входят в общий runtime API.
 
 ## Настольный редактор
 
