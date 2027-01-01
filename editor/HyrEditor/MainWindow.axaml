@@ -209,7 +209,7 @@
 
                 <TextBlock Text="TRANSFORM · POSITION / QUATERNION / SCALE"
                            FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
-                <Grid ColumnDefinitions="28,*,28,*,28,*" RowDefinitions="Auto,Auto,Auto"
+                <Grid ColumnDefinitions="28,*,28,*,28,*" RowDefinitions="Auto,Auto,Auto,Auto"
                       ColumnSpacing="6" RowSpacing="5">
                   <TextBlock Text="PX" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
                   <TextBox x:Name="Scene3DPositionXBox" />
@@ -225,12 +225,14 @@
                   <TextBlock Grid.Row="1" Grid.Column="4" Text="QZ" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
                   <TextBox x:Name="Scene3DRotationZBox" Grid.Row="1" Grid.Column="5" />
 
-                  <TextBlock Grid.Row="2" Text="SX" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
-                  <TextBox x:Name="Scene3DScaleXBox" Grid.Row="2" Grid.Column="1" />
-                  <TextBlock Grid.Row="2" Grid.Column="2" Text="SY" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
-                  <TextBox x:Name="Scene3DScaleYBox" Grid.Row="2" Grid.Column="3" />
-                  <TextBlock Grid.Row="2" Grid.Column="4" Text="SZ" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
-                  <TextBox x:Name="Scene3DScaleZBox" Grid.Row="2" Grid.Column="5" />
+                  <TextBlock Grid.Row="2" Text="QW" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
+                  <TextBox x:Name="Scene3DRotationWBox" Grid.Row="2" Grid.Column="1" />
+                  <TextBlock Grid.Row="3" Text="SX" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
+                  <TextBox x:Name="Scene3DScaleXBox" Grid.Row="3" Grid.Column="1" />
+                  <TextBlock Grid.Row="3" Grid.Column="2" Text="SY" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
+                  <TextBox x:Name="Scene3DScaleYBox" Grid.Row="3" Grid.Column="3" />
+                  <TextBlock Grid.Row="3" Grid.Column="4" Text="SZ" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
+                  <TextBox x:Name="Scene3DScaleZBox" Grid.Row="3" Grid.Column="5" />
                 </Grid>
                 <Button x:Name="Apply3DTransformButton" Content="APPLY TRANSFORM" />
 
