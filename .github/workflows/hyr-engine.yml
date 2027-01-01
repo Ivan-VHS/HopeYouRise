@@ -2,12 +2,15 @@ name: HYR engine and editor
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/hyr-editor-avalonia]
     paths:
       - "engine/hyr/**"
       - "editor/HyrEditor/**"
       - "docs/TECH_STACK_AND_OWNERSHIP_V1.md"
       - "docs/ARCHITECTURE_V2.md"
+      - "docs/IMPLEMENTATION_STATUS.md"
+      - "docs/HYR_ENGINE_PORTFOLIO_DELIVERY_V1.md"
+      - "README.md"
       - ".github/workflows/hyr-engine.yml"
   pull_request:
     branches: [main]

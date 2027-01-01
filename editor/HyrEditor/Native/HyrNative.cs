@@ -151,6 +151,9 @@ internal static class HyrNative
         return IntPtr.Zero;
     }
 
+    [DllImport(Library, EntryPoint = "hyr_editor_bridge_abi_version", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern uint AbiVersion();
+
     [DllImport(Library, EntryPoint = "hyr_editor_session_create", CallingConvention = CallingConvention.Cdecl)]
     internal static extern int SessionCreate(ulong worldId, uint tickHz, out IntPtr session);
 
@@ -232,6 +235,11 @@ internal sealed class HyrEditorSession : IDisposable
 
     public HyrEditorSession(ulong worldId, uint tickHz)
     {
+        if (HyrNative.AbiVersion() != 1u)
+        {
+            throw new InvalidOperationException("Unsupported HYR editor bridge ABI version.");
+        }
+
         HyrNative.Ensure(HyrNative.SessionCreate(worldId, tickHz, out _handle), "Create session");
         if (_handle == IntPtr.Zero)
         {

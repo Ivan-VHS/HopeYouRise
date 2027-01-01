@@ -26,21 +26,23 @@
     ]
   },
   "workstream": {
-    "domain": "portfolio-incubation-and-acceptance-evidence",
-    "role": "Cross-project prototype and acceptance-evidence workbench",
-    "responsibility": "For every portfolio task, create a non-duplicating proof-of-concept, adapter, test fixture, or research-backed vertical slice that demonstrates the task's integration with its owning project while preserving that project's source and runtime authority. Establish the repository's longer-term product identity through the first explicitly scoped product task rather than inventing a separate product.",
-    "task_translation": "Convert each incoming task into a small, independently testable prototype or acceptance fixture that exercises its relevant cross-project contract and returns concrete evidence to the owning repository.",
+    "domain": "reusable-2d-2-5d-3d-game-engine",
+    "role": "Canonical HopeYouRise game-engine runtime with a C# desktop editor and portfolio adapters.",
+    "responsibility": "Own a reusable bounded C17 game runtime, deterministic scene/simulation contracts, CPU reference rendering and the C# desktop authoring editor. Reaper remains the gameplay-language and policy authority; Duck provides user-space host services; VentuSample owns audio; consuming games retain their own domain truth. Every portfolio task produces a substantive, role-specific HYR artifact and test.",
+    "task_translation": "Translate each incoming portfolio task into an engine-native runtime feature, editor workflow, versioned integration contract, conformance test, bounded fixture or reproducible build/verification artifact. Do not duplicate another repository's canonical ownership.",
     "owned_capabilities": [
-      "cross-project proof-of-concept fixtures",
-      "acceptance scenarios and reproducible demonstrations",
-      "integration adapters that do not duplicate canonical product logic"
+      "bounded deterministic C17 simulation and world/entity lifecycle",
+      "CPU reference rendering and staged 2D/2.5D/3D engine foundations",
+      "scene serialization, edit history, animation and replay primitives",
+      "C# / Avalonia desktop scene-authoring editor",
+      "versioned native editor ABI and portfolio integration contracts"
     ],
     "expected_outputs": [
-      "task-specific prototype, adapter, or fixture",
-      "contract linking the fixture to its owning repository",
-      "automated or repeatable acceptance check",
-      "evidence record with reproducible result",
-      "documentation of the demonstrated behavior"
+      "engine-owned C17 implementation or editor feature",
+      "versioned native/editor/provider contract",
+      "automated native test or reproducible acceptance fixture",
+      "build and verification evidence",
+      "documentation of ownership boundaries and feature maturity"
     ]
   }
 }

@@ -2,10 +2,23 @@
   "schema_version": 1,
   "task_id": "2027-01-01-hyr-engine-consolidation",
   "repository": "Ivan-VHS/HopeYouRise",
-  "contribution": "Consolidate the standalone bounded HYR C17 runtime, native tests, Reaper policy snapshots, staged 2D/2.5D/3D roadmap and explicit Duck/Potreby/VentuSample integration boundaries in the canonical engine repository.",
+  "contribution": "Maintain the canonical bounded C17 HYR runtime and connect it to a C# / Avalonia editor through a versioned C ABI, preserving Reaper policy ownership and Duck/VentuSample/Potreby integration boundaries.",
   "deliverables": [
-    "docs/HYR_ENGINE_PORTFOLIO_DELIVERY_V1.md"
+    "engine/hyr/CMakeLists.txt",
+    "engine/hyr/include/hyr/hyr_editor_bridge.h",
+    "engine/hyr/src/editor_bridge.c",
+    "engine/hyr/tests/test_editor_bridge.c",
+    "editor/HyrEditor/HyrEditor.csproj",
+    "editor/HyrEditor/MainWindow.axaml",
+    "editor/HyrEditor/MainWindow.axaml.cs",
+    "editor/HyrEditor/Native/HyrNative.cs",
+    "docs/TECH_STACK_AND_OWNERSHIP_V1.md",
+    "docs/ARCHITECTURE_V2.md",
+    "docs/IMPLEMENTATION_STATUS.md",
+    "docs/ROADMAP.md",
+    "docs/HYR_ENGINE_PORTFOLIO_DELIVERY_V1.md",
+    ".github/workflows/hyr-engine.yml"
   ],
-  "evidence": "GitHub artifact commit b7f4a9b05bd5633b8a30c21e0b08555badfe7a62a25bcc91fd35abe87e716244 created docs/HYR_ENGINE_PORTFOLIO_DELIVERY_V1.md on the repository default branch; task manifest is updated separately. Local task CI and the global portfolio gate have not yet been observed.",
+  "evidence": "Feature branch feat/hyr-editor-avalonia and draft PR #6 contain the native bridge, bridge conformance test, C# editor shell, architecture/stack/roadmap docs and the dedicated C17+ASan/UBSan+CTest+.NET workflow. Exact-commit CI and global Reaper portfolio-gate results are pending; do not mark verified.",
   "status": "implemented"
 }

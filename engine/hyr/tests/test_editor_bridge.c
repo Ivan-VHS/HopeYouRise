@@ -19,6 +19,7 @@ int main(void)
     uint64_t before_hash = 0u;
     uint64_t after_hash = 0u;
 
+    assert(hyr_editor_bridge_abi_version() == HYR_EDITOR_BRIDGE_ABI_VERSION);
     assert(hyr_editor_session_create(9001u, 60u, &session) == HYR_OK);
     assert(session != NULL);
     assert(hyr_editor_session_info(session, &info) == HYR_OK);

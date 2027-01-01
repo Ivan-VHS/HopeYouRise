@@ -18,6 +18,11 @@ static size_t active_entity_count(const HyrWorld *world)
     return count;
 }
 
+uint32_t hyr_editor_bridge_abi_version(void)
+{
+    return HYR_EDITOR_BRIDGE_ABI_VERSION;
+}
+
 HyrStatus hyr_editor_session_create(
     uint64_t world_id,
     uint32_t tick_hz,

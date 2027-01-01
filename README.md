@@ -21,7 +21,7 @@ These are runtime foundations, not a claim that every feature in the full 0–10
 
 - No production Vulkan, Direct3D 12, Metal or WebGPU renderer, swapchain or shader compiler.
 - No complete 3D rigid-body physics system, arbitrary-shape CCD, joints or production navigation.
-- No complete content cooker, general asset streaming service, full scene editor or game-authoring IDE.
+- The C# editor is an initial connected authoring slice, not yet a complete content cooker, asset browser/streamer or full game-authoring IDE.
 - No authenticated online transport, matchmaking service or production rollback coordinator.
 - No operating-system privileges, kernel module, built-in device polling or process launcher.
 
@@ -39,6 +39,28 @@ The 2.5D / 3D paths are staged capabilities. CPU algorithms and descriptors must
 
 One mutable simulation world must have exactly one authority. A game may use HYR as its world runtime, or consume a read-only HYR presentation projection; those modes must not compete.
 
+## Desktop editor
+
+A C# / .NET 10 + Avalonia editor shell is connected to the native C17 core through the versioned `hyr_editor_bridge` C ABI. The current slice provides a scene hierarchy, sprite creation/deletion, Q16.16 transform inspector, undo/redo, fixed-step play/pause, CPU reference viewport and scene save/load. Scene file I/O remains in the desktop host; the C runtime receives only bounded buffers.
+
+Build the native runtime and bridge first:
+
+~~~sh
+cmake -S engine/hyr -B build/hyr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/hyr --parallel
+ctest --test-dir build/hyr --output-on-failure
+~~~
+
+Then build the editor:
+
+~~~sh
+dotnet restore editor/HyrEditor/HyrEditor.csproj
+dotnet build editor/HyrEditor/HyrEditor.csproj -c Release
+dotnet run --project editor/HyrEditor/HyrEditor.csproj
+~~~
+
+Place `hyr_editor_bridge.dll`, `libhyr_editor_bridge.so` or `libhyr_editor_bridge.dylib` in the editor output's `native/` folder, or set `HYR_NATIVE_LIBRARY` to its absolute path. See [editor/HyrEditor/README.md](editor/HyrEditor/README.md).
+
 ## Build and test
 
 ~~~sh
@@ -51,7 +73,8 @@ The standalone native target has no mandatory third-party dependencies. Optional
 
 ## Repository guide
 
-- engine/hyr/ — standalone C17 runtime, public headers, and native tests.
+- engine/hyr/ — standalone C17 runtime, stable editor ABI, public headers, and native tests.
+- editor/HyrEditor/ — C# / Avalonia desktop authoring shell.
 - integrations/reaper/ — Reaper-owned contracts and policy source snapshots; run them with the matching Reaper toolchain.
 - docs/ — architecture, maturity, staged roadmap, gameplay profiles, verification and integration boundaries.
 - provenance/ — upstream paths, revisions, license and transfer notes.

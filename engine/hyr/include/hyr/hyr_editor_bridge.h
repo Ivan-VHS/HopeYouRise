@@ -35,6 +35,8 @@ typedef struct HyrEditorEntityInfo {
  * accesses files/devices, performs audio work, or enters an OS privilege zone.
  * Scene bytes, image pixels and render targets remain caller-owned.
  */
+uint32_t hyr_editor_bridge_abi_version(void);
+
 HyrStatus hyr_editor_session_create(
     uint64_t world_id,
     uint32_t tick_hz,

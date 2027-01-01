@@ -29,7 +29,7 @@ public sealed partial class MainWindow : Window
 
         _frameTimer = new DispatcherTimer
         {
-            Interval = TimeSpan.FromMilliseconds(33)
+            Interval = TimeSpan.FromMilliseconds(16)
         };
         _frameTimer.Tick += OnFrameTick;
 
