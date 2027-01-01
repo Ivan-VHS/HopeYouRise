@@ -8,7 +8,7 @@ This repository is organized as a domain-owned modular monolith. The composition
 
 ## Composition root
 
-`composition` is the sole declared composition entrypoint. Every subsystem must be reachable through its dependency graph; cyclic dependencies are rejected.
+`composition` is the sole declared composition entrypoint. The manifest also contains all 101 engine-roadmap records, grouped by capability area and linked to their owning core modules. Every subsystem must be reachable through its dependency graph; cyclic dependencies are rejected.
 
 ## Owned subsystems
 
