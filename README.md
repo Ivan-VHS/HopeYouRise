@@ -1,78 +1,77 @@
+<div align="center">
+
 # HopeYouRise — Bounded C17 Game Engine Runtime
 
-> A reusable, standalone game-runtime foundation for deterministic simulation, entity management, CPU rendering, collision queries, and portable game integration.
+**A reusable runtime for deterministic simulation, world state, CPU rendering and portable game integration.**
 
-[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-HopeYouRise (HYR) is a reusable engine project, not a game-specific product. HYR is a bounded C17 runtime; consuming games own their characters, rules, levels, authored assets, campaigns, and balance. This separation keeps engine primitives portable and game-domain decisions with the game.
+<img src="https://img.shields.io/badge/Core-C17-171717?style=for-the-badge" alt="C17 core" />
+<img src="https://img.shields.io/badge/Simulation-deterministic-f0c94a?style=for-the-badge" alt="Deterministic simulation" />
+<img src="https://img.shields.io/badge/Renderer-CPU%20reference-171717?style=for-the-badge" alt="CPU reference renderer" />
+<img src="https://img.shields.io/badge/README-4_languages-f0c94a?style=for-the-badge" alt="Four languages" />
+</div>
+
+HopeYouRise (HYR) is a reusable, standalone game-engine project — not a game-specific application. Its bounded C17 runtime provides deterministic simulation, entity management, a CPU reference renderer, collision queries and integration contracts. Games using HYR own their characters, rules, levels, authored assets, campaigns and balance.
 
 ## Current runtime capabilities
 
-- **World and entity foundation:** caller-owned world storage, generation-qualified entities, and bounded Q16.16 fixed-step simulation.
+- **World and entity foundation:** caller-owned world storage, generation-qualified entities and bounded Q16.16 fixed-step simulation.
 - **Deterministic state:** stable state hashing and predictable draw-command generation.
-- **CPU reference renderer:** ARGB8888 output with texture registration and bounded BMP import.
+- **CPU reference renderer:** ARGB8888 output, texture registration and bounded BMP import.
 - **Collision foundations:** 2D AABB contact response and 3D AABB contact/query primitives.
 - **Rendering utilities:** native CPU 2D/3D algorithms and a bounded catalogue of 35 graphics techniques.
-- **Animation and scenes:** tick-based sprite animation, scene serialization, and edit-command history.
+- **Animation and scenes:** tick-based sprite animation, scene serialization and edit-command history.
 - **Rollback primitives:** snapshots and input-timeline foundations for deterministic replay workflows.
 - **Input runtime:** generation-safe device slots, bounded input events, action bindings, SOCD resolution and tick-indexed QCF/QCB/DP/charge recognition.
 - **Fighting-game simulation:** data-driven move windows, hitbox/hurtbox/pushbox separation, clash/trade resolution, guard, hitstop, stun, cancel classes and event receipts.
 - **Utility AI:** feature curves, bounded action scoring, cooldown admission, stable priority ordering and seeded tie-breaking.
-- **Particles and camera rigs:** fixed-capacity Q16.16 particle simulation, stable draw projection, group framing, deadzones, bounds and deterministic shake.
-- **System scheduling:** deterministic dependency graph, fixed phases, read/write conflict serialization and host-ready execution batches.
-- **2D broadphase:** bounded sweep-and-prune AABB candidates, symmetric category/mask filters, generation-qualified pairs and deterministic spatial queries.
-- **Navigation:** fixed-workspace integer-cost A*, 4/8-neighbour movement, stable tie-breaking, traversal costs and no diagonal corner-cutting.
-- **Event bus:** bounded tick-ordered event queue, monotonic sequence IDs, correlation/source generations and all-or-nothing event draining.
-
-These are implemented runtime foundations. They do not mean every feature in the broader engine blueprint is complete.
+- **Particles and camera rigs:** bounded runtime primitives for effects and presentation.
 
 ## Explicit scope boundaries
 
-The current project does not claim:
-
-- production Vulkan, Direct3D 12, Metal, or WebGPU rendering, a swapchain, or a shader compiler;
-- a complete 3D rigid-body physics system, arbitrary-shape continuous collision detection, joints, or production navigation;
-- a complete asset cooker, general asset-streaming service, full authoring suite, or parity with mature commercial editors;
-- authenticated online transport, matchmaking, or a production rollback coordinator;
-- operating-system privileges, kernel modules, built-in device polling, or a process launcher.
-
-The 2.5D and 3D paths are staged capabilities. CPU algorithms and descriptors must not be confused with a qualified hardware graphics backend.
+The current runtime does not claim to provide a complete hardware GPU renderer, a universal 3D scene editor, arbitrary-shape continuous collision detection, joints, production navigation, a complete asset cooker or streaming service, authenticated online transport, matchmaking, or a production rollback coordinator. The 2.5D and 3D paths are staged capabilities: CPU algorithms and descriptors are not a qualified hardware graphics backend.
 
 ## Ownership and integration model
 
-| Layer | Owner | Responsibility |
-|---|---|---|
-| World, entity lifecycle, fixed ticks, CPU reference rendering | HYR | Standalone C17 runtime |
-| Game-domain rules, deterministic policy, command and replay contracts | Reaper | `.rpr` policy modules and validation |
-| Clock, input, session, window, surface, and device providers | Duck host integration | Explicit user-space adapters |
-| Roster, levels, combat rules, authored assets, and balance | Consuming game | Authoritative application state |
-| Desktop authoring UI | HopeYouRise Studio | C# / .NET 10 + Avalonia through a versioned C ABI |
-| Numerical/geometry conformance helpers | HYR Zig module | Pure checks only; no second world or simulation owner |
-| Creative audio, DSP and assets | VentuSample | Semantic cue consumer; no HYR mixer or audio callback |
+| Layer | Responsibility |
+|---|---|
+| HopeYouRise runtime | World, entity lifecycle, fixed ticks and CPU reference rendering |
+| Reaper | Game-domain policy, deterministic rules, command and replay contracts |
+| Duck host integration | Explicit clock, input, session, window, surface and device providers |
+| Consuming game | Roster, levels, combat rules, authored assets and balance |
+| HopeYouRise Studio | C# / .NET 10 + Avalonia authoring shell through a versioned C ABI |
+| VentuSample | Creative audio, DSP and assets; no HYR mixer or audio callback |
 
-One mutable simulation world must have exactly one authority. A game can use HYR as its world runtime or consume a read-only HYR presentation projection; the two modes must not compete for ownership.
+One mutable simulation world must have exactly one authority. A game can use HYR as its world runtime or consume a read-only HYR presentation projection; those ownership modes must not compete.
+
+## Example consuming-game content
+
+<p align="center"><img src="games/potreby/assets/archive/potreby-arena-keyart.svg" alt="Potreby consumer-game arena artwork illustrating a game that can use HopeYouRise" width="100%" /></p>
+<p align="center"><img src="games/potreby/assets/archive/fighters_atlas.png" alt="Potreby consumer-game fighter atlas, not an engine editor screenshot" width="74%" /></p>
+<p align="center"><sub>Example consuming-game assets under <code>games/potreby/</code>. These assets belong to the game integration and are not presented as HopeYouRise engine UI.</sub></p>
+
+The artwork above is part of the separate Potreby game integration located under `games/potreby/`. It demonstrates how a game can own its own roster and visual assets while using an engine runtime; it is not an engine screenshot or a claim that those assets are bundled into the generic runtime API.
 
 ## Desktop editor
 
-HopeYouRise Studio is a C# / .NET 10 + Avalonia desktop shell connected to the C17 runtime through the versioned `hyr_editor_bridge` ABI. The current authoring slice provides a world hierarchy, sprite creation/deletion, a Q16.16 transform inspector, undo/redo, fixed-step play/pause, a CPU reference viewport and scene save/load. File pickers and scene streams are owned by the desktop host; the native runtime receives only bounded buffers.
+HopeYouRise Studio is a C# / .NET 10 + Avalonia desktop shell connected to the C17 runtime through the versioned `hyr_editor_bridge` ABI. The current authoring slice provides a world hierarchy, sprite creation/deletion, a Q16.16 transform inspector, undo/redo, fixed-step play/pause, a CPU reference viewport and scene save/load. File pickers and scene streams are owned by the desktop host; the native runtime receives bounded buffers.
 
-Build the native runtime and editor bridge:
+Build the native runtime and editor bridge (CMake 3.16+ and a C17 compiler):
 
-Requirements: CMake 3.16+ and a C17 compiler.
-
-~~~sh
+```sh
 cmake -S . -B build -DHYR_ENABLE_TESTS=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
-~~~
+```
 
 Build and run the desktop editor:
 
-~~~sh
+```sh
 dotnet restore editor/HyrEditor/HyrEditor.csproj
 dotnet build editor/HyrEditor/HyrEditor.csproj -c Release
 dotnet run --project editor/HyrEditor/HyrEditor.csproj
-~~~
+```
 
 Place the platform-specific `hyr_editor_bridge` library in the editor output's `native/` directory, or set `HYR_NATIVE_LIBRARY`. See [editor/HyrEditor/README.md](editor/HyrEditor/README.md).
 
@@ -84,43 +83,32 @@ The standalone native target has no mandatory third-party dependencies. From the
 cmake -S engine/hyr -B build/hyr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/hyr --parallel
 ctest --test-dir build/hyr --output-on-failure
+```
 
-# Optional Zig 0.17.1 numeric/geometry conformance
+Optional Zig 0.17.1 numeric/geometry conformance:
+
+```sh
 zig fmt --check engine/hyr/zig/src/hyr.zig
 zig test engine/hyr/zig/src/hyr.zig
 ```
 
-Optional platform integrations should be enabled only after their providers and dependencies have been qualified.
-
 ## Repository guide
 
-- `engine/hyr/` — standalone C17 runtime, versioned editor ABI, public headers, and native tests.
+- `engine/hyr/` — standalone C17 runtime, versioned editor ABI, public headers and native tests.
 - `editor/HyrEditor/` — C# / Avalonia desktop authoring shell.
 - `engine/hyr/zig/` — optional Zig numeric/geometry conformance module.
 - `integrations/reaper/` — Reaper-owned contracts and policy source snapshots.
-- `docs/` — architecture, maturity, staged roadmap, gameplay profiles, verification, and integration boundaries.
-- `provenance/` — upstream paths, revisions, license, and transfer notes.
+- `docs/` — architecture, maturity, staged roadmap, gameplay profiles, verification and integration boundaries.
+- `provenance/` — upstream paths, revisions, licences and transfer notes.
 
-## Provenance
+## Provenance and licensing
 
 The imported HYR/Reaper source is redistributed under Apache-2.0; see [LICENSE](LICENSE). Upstream origin and file-level provenance are recorded in [provenance/SOURCES.md](provenance/SOURCES.md). External host code with a different reuse status is linked, not silently copied.
 
 ## Engineering rule
 
-A capability is **implemented** only when its owning code, contract, failure behavior, tests, and target evidence agree. A roadmap row, descriptor, reference policy, or open integration is not proof of a working native provider.
+A capability is implemented only when its owning code, contract, failure behavior, tests and target evidence agree. A roadmap row, descriptor, reference policy or open integration is not proof of a working native provider.
 
-## Search terms
+## Maintainer
 
-C17 game engine · portable game runtime · deterministic simulation · entity management · fixed-point game loop · CPU reference renderer · AABB collision · sprite animation · game engine integration · rollback simulation primitives
-
-## Complete 13-repository source archive
-
-The full source archive keeps HopeYouRise at its root and places complete current working-tree snapshots of the 12 companion repositories under \`portfolio/\`. Native languages, Python tools, tests, docs, media/game assets, and each project's licences remain with their owning source tree. Git history and generated build/cache folders are excluded.
-
-The packager validates Reaper's 13-repository work order and every local task manifest, pins exact upstream main commits (including SHA-1 and SHA-256 repositories), resolves submodules and Git LFS, and writes per-file SHA-256 checksums.
-
-- [Archive build contract](docs/PORTFOLIO_ARCHIVE.md)
-- [Chat development catalog](docs/CHAT_DEVELOPMENT_CATALOG.md)
-- [Run the full-source archive workflow](https://github.com/Ivan-VHS/HopeYouRise/actions/workflows/portfolio-bundle.yml)
-
-The resulting GitHub Actions artifact is named \`HopeYouRise-Full-Portfolio\`.
+[ Ivan-VHS ](https://github.com/Ivan-VHS) · [License](LICENSE)
