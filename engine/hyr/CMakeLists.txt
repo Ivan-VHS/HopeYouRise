@@ -52,6 +52,30 @@ if(HYR_ENABLE_SANITIZERS AND NOT MSVC)
     target_link_options(hyr PUBLIC -fsanitize=address,undefined)
 endif()
 
+
+# Stable C ABI used by the C# authoring shell. The host owns the session and
+# buffer lifetimes; this library does not discover files or access devices.
+add_library(hyr_editor_bridge SHARED src/editor_bridge.c)
+target_include_directories(hyr_editor_bridge
+    PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+)
+target_link_libraries(hyr_editor_bridge PRIVATE hyr)
+set_target_properties(hyr_editor_bridge PROPERTIES
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(hyr_editor_bridge PRIVATE /W4 /sdl)
+else()
+    target_compile_options(hyr_editor_bridge PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
 if(BUILD_TESTING)
     foreach(test_name IN ITEMS
         test_hyr
@@ -77,6 +101,18 @@ if(BUILD_TESTING)
         add_test(NAME hyr-${test_name} COMMAND ${test_name})
     endforeach()
 
+
+    add_executable(test_editor_bridge tests/test_editor_bridge.c)
+    target_link_libraries(test_editor_bridge PRIVATE hyr_editor_bridge)
+    if(MSVC)
+        target_compile_options(test_editor_bridge PRIVATE /W4 /UNDEBUG)
+    else()
+        target_compile_options(test_editor_bridge PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+        )
+    endif()
+    add_test(NAME hyr-editor-bridge COMMAND test_editor_bridge)
+
     if(HYR_ENABLE_ZIG_CONFORMANCE)
         find_program(HYR_ZIG_EXECUTABLE NAMES zig)
         if(NOT HYR_ZIG_EXECUTABLE)
@@ -90,4 +126,9 @@ if(BUILD_TESTING)
 endif()
 
 install(TARGETS hyr ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(TARGETS hyr_editor_bridge
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)
 install(DIRECTORY include/hyr/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/hyr)

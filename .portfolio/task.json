@@ -2,7 +2,7 @@
   "schema_version": 1,
   "task_id": "2027-01-01-hyr-zig-native-profile",
   "repository": "Ivan-VHS/HopeYouRise",
-  "contribution": "Add a native Zig 0.17.1 conformance layer for the authoritative C17 HYR numerical and AABB contracts, gate the Python-free portfolio ZIP on C17/Zig tests, and include verified role-fit artifacts from all 13 connected repositories.",
+  "contribution": "Add a native Zig 0.17.1 conformance layer for authoritative C17 numerical and AABB contracts, and connect the same C17 runtime to a C# / Avalonia desktop editor through a versioned C ABI, with all 13 portfolio roles preserved.",
   "deliverables": [
     "engine/hyr/zig/src/hyr.zig",
     "engine/hyr/zig/README.md",
@@ -14,8 +14,20 @@
     "scripts/build_portfolio_bundle.sh",
     "provenance/PORTFOLIO_BUNDLE_INPUTS_V1.tsv",
     "portfolio/README.md",
-    ".github/workflows/portfolio-bundle.yml"
+    ".github/workflows/portfolio-bundle.yml",
+    "engine/hyr/include/hyr/hyr_editor_bridge.h",
+    "engine/hyr/src/editor_bridge.c",
+    "engine/hyr/tests/test_editor_bridge.c",
+    "editor/HyrEditor/HyrEditor.csproj",
+    "editor/HyrEditor/MainWindow.axaml",
+    "editor/HyrEditor/MainWindow.axaml.cs",
+    "editor/HyrEditor/Native/HyrNative.cs",
+    "docs/ARCHITECTURE_V2.md",
+    "docs/TECH_STACK_AND_OWNERSHIP_V1.md",
+    "docs/ROADMAP.md",
+    "docs/HYR_EDITOR_PORTFOLIO_DELIVERY_V1.md",
+    ".github/workflows/hyr-engine.yml"
   ],
-  "evidence": "Zig conformance module and tests were committed (75a14c5aac6bbdc657c4d9871bfa3e214463f652b54fafe199cd060d09e89f1c); CMake Zig integration (e8803a3f9f7f4e09fbc52bbd166c0b9ace89d17f96710f8b53ba789af32196e2); Python-excluding archive builder, 13-repository input manifest and CI artifact workflow committed (script c9c2a70b2d061c11a496e870c99daaefb48f5f0ef621a28fbaf4e6890cf10ddd, workflow ae8693bfeec629ddcc029f5aa885854139aed915667f7e73df288804d9bd4ac4). C17/Zig and bundle workflows were queued on the latest push; the local execution environment has no Zig compiler and no outbound network. Archive publication and CI results remain pending.",
+  "evidence": "The Zig profile and Python-excluding archive pipeline are on main. The C ABI bridge, native conformance test, C# / Avalonia editor and cross-repository editor delivery contracts are integrated from PR #6. C17/ASan/UBSan/CTest, Zig and .NET workflow conclusions remain pending exact-commit observation; status remains implemented, not verified.",
   "status": "implemented"
 }
