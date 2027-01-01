@@ -37,6 +37,7 @@ add_library(hyr STATIC
     src/techniques.c
     src/texture_import.c
     src/pack.c
+    src/hyr_grid_turn.c
 )
 target_include_directories(hyr PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(hyr PUBLIC c_std_17)
@@ -161,6 +162,7 @@ if(BUILD_TESTING)
         test_hyr_physics
         test_hyr_replay
         test_hyr_rollback
+        test_hyr_grid_turn
         test_runtime_expansion
     )
         add_executable(${test_name} tests/${test_name}.c)
