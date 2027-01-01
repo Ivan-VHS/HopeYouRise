@@ -48,10 +48,9 @@ HopeYouRise（HYR）是一个可复用、独立的游戏引擎项目，而不是
 ## 消费游戏内容示例
 
 <p align="center"><img src="games/potreby/assets/archive/potreby-arena-keyart.svg" alt="Potreby consumer-game arena artwork illustrating a game that can use HopeYouRise" width="100%" /></p>
-<p align="center"><img src="games/potreby/assets/archive/fighters_atlas.png" alt="Potreby consumer-game fighter atlas, not an engine editor screenshot" width="74%" /></p>
-<p align="center"><sub>Example consuming-game assets under <code>games/potreby/</code>. These assets belong to the game integration and are not presented as HopeYouRise engine UI.</sub></p>
+<p align="center"><sub>Scalable vector artwork from the separate Potreby consumer-game integration under <code>games/potreby/</code>; it is not presented as HopeYouRise engine UI.</sub></p>
 
-上方图像属于 `games/potreby/` 下的独立 Potreby 游戏集成。它们展示了游戏如何在使用引擎运行时的同时拥有自己的角色阵容和视觉资源；这些图像不是引擎界面截图，也不代表这些资源属于通用运行时 API。
+上方矢量插画属于 `games/potreby/` 下的独立 Potreby 游戏集成。它展示了游戏如何在使用引擎运行时的同时拥有自己的视觉资源；这不是引擎界面截图，也不代表这些资源属于通用运行时 API。
 
 ## 桌面编辑器
 
