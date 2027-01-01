@@ -410,11 +410,13 @@ HyrStatus hyr_editor_scene3d_entity_create(
     HyrScene3DDocument staged;
     HyrScene3DEntity *entity;
     HyrStatus status;
-    if (session == NULL || transform == NULL || out_entity_id == NULL ||
-        session->scene3d.entity_count >= HYR_SCENE3D_MAX_ENTITIES ||
-        session->next_scene3d_entity_id == 0u ||
-        (parent_id != 0u && find_scene3d_entity(&session->scene3d, parent_id) < 0)) {
+    if (session == NULL || transform == NULL || out_entity_id == NULL) {
         return HYR_INVALID;
+    }
+    if (session->scene3d.entity_count >= HYR_SCENE3D_MAX_ENTITIES ||
+        session->next_scene3d_entity_id == 0u) return HYR_CAPACITY;
+    if (parent_id != 0u && find_scene3d_entity(&session->scene3d, parent_id) < 0) {
+        return HYR_STALE;
     }
 
     staged = session->scene3d;
@@ -430,9 +432,10 @@ HyrStatus hyr_editor_scene3d_entity_create(
 
     session->scene3d = staged;
     *out_entity_id = entity->id;
-    ++session->next_scene3d_entity_id;
-    if (session->next_scene3d_entity_id == 0u) {
+    if (session->next_scene3d_entity_id == UINT64_MAX) {
         session->next_scene3d_entity_id = 0u;
+    } else {
+        ++session->next_scene3d_entity_id;
     }
     return HYR_OK;
 }
