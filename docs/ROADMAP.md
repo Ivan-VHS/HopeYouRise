@@ -38,7 +38,8 @@
 
 ## Stage 5 — portfolio-connected production
 - [x] Session-scoped multiplayer datagram envelope with CRC, acknowledgement bits and a bounded replay window
-- [ ] Host-owned UDP provider, authenticated encryption, reliable channels, congestion control and reconnect
+- [x] Linux host-owned nonblocking IPv4 UDP adapter with loopback regression tests
+- [ ] Windows/macOS and IPv6 UDP providers, authenticated encryption, reliable channels, congestion control and reconnect
 - [ ] Authoritative session service, matchmaking, lag compensation and coordinated rollback
 - [ ] Reaper gameplay and toolchain integration
 - [ ] Duck host/session/input/window/surface integration
