@@ -305,6 +305,12 @@
                   <TextBlock Text="RANGE" Grid.Row="2" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
                   <TextBox x:Name="Scene3DLightRangeBox" Grid.Row="2" Grid.Column="3" />
                 </Grid>
+                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
+                  <TextBlock Text="INNER CONE" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DLightInnerConeBox" Grid.Column="1" />
+                  <TextBlock Text="OUTER CONE" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DLightOuterConeBox" Grid.Column="3" />
+                </Grid>
                 <Button x:Name="Apply3DLightButton" Content="APPLY LIGHT" />
 
                 <Border Height="1" Background="#27313D" />
