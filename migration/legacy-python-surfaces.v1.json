@@ -1,0 +1,92 @@
+{
+  "schema": "hyr.legacy-source-migration.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/HopeYouRise",
+  "captured_on": "2027-01-01",
+  "canonical_language": "Reaper",
+  "canonical_extension": ".rpr",
+  "status": "IN_PROGRESS",
+  "policy": "Migrate behavior-first into Reaper. Do not delete a legacy implementation until the equivalent Reaper/native module passes positive, negative, boundary, failure-recovery, and clean-host tests.",
+  "legacy_sources": [
+    {
+      "path": ".omni-repo/validate.py",
+      "role": "OmniRepo task-package, repository contribution and completion-receipt validator",
+      "target": "Reaper-native portfolio governance validator",
+      "status": "NOT_MIGRATED"
+    },
+    {
+      "path": "integrations/oplague/tests/test_hardware_game_stack.py",
+      "role": "15-subsystem hardware/game report behavior tests",
+      "target": "Reaper conformance fixtures over the OPlague hardware-game-stack module",
+      "status": "NOT_MIGRATED"
+    },
+    {
+      "path": "integrations/oplague/tools/hardware_game_stack.py",
+      "role": "read-only hardware, driver, thermal, game-performance and benchmark report builder",
+      "target": "Reaper-owned report policy plus OPlague native hardware providers",
+      "status": "NOT_MIGRATED"
+    },
+    {
+      "path": "integrations/reaper/tests/test_hope_you_rise.py",
+      "role": "fixed-point math and CPU render surface unit tests",
+      "target": "Reaper fixtures for math policy plus C17 ABI conformance tests",
+      "status": "PARTIAL"
+    },
+    {
+      "path": "integrations/reaper/tests/test_hope_you_rise_fighter.py",
+      "role": "tree-walk/VM harness for fighter and presentation contracts",
+      "target": "integrations/reaper/tests/hope_you_rise_combat_conformance.rpr and gameplay RPR test runner",
+      "status": "REAPER_FIXTURE_EXISTS; HOST_HARNESS_REMAINS"
+    },
+    {
+      "path": "integrations/reaper/tests/test_hope_you_rise_gameplay_rpr_pack.py",
+      "role": "tree-walk/VM wrapper for Reaper gameplay pack",
+      "target": "integrations/reaper/tests/hope_you_rise_gameplay_rpr_pack.rpr",
+      "status": "REAPER_FIXTURE_EXISTS; HOST_HARNESS_REMAINS"
+    },
+    {
+      "path": "integrations/reaper/tests/test_hope_you_rise_pipeline.py",
+      "role": "tree-walk/VM harness for pipeline and graphics contracts",
+      "target": "integrations/reaper/tests/hope_you_rise_runtime_v2.rpr plus native parity runner",
+      "status": "REAPER_FIXTURE_EXISTS; HOST_HARNESS_REMAINS"
+    },
+    {
+      "path": "scripts/build_portfolio_archive.py",
+      "role": "provenance-checked full source archive builder",
+      "target": "Reaper source archive planner and native ZIP/Git provider ABI",
+      "status": "NOT_MIGRATED"
+    },
+    {
+      "path": "scripts/build_portfolio_bundle.py",
+      "role": "pinned 13-repository reproducible source bundle builder",
+      "target": "Reaper source-bundle orchestration and native ZIP/Git provider ABI",
+      "status": "NOT_MIGRATED"
+    },
+    {
+      "path": "tests/__init__.py",
+      "role": "Python test package marker",
+      "target": "remove after all Python-hosted tests are retired",
+      "status": "RETIREMENT_BLOCKED_BY_TEST_SUITE"
+    },
+    {
+      "path": "tests/test_numeric_fixtures.py",
+      "role": "signed Q16.16 golden fixture arithmetic test",
+      "target": "tests/numeric_fixtures.rpr",
+      "status": "REAPER_NATIVE_FIXTURE_ADDED; EXECUTION_NOT_VERIFIED"
+    },
+    {
+      "path": "tools/validate_consolidation.py",
+      "role": "repository provenance and native engine integration validator",
+      "target": "Reaper-native provenance and engine-boundary validator",
+      "status": "NOT_MIGRATED"
+    }
+  ],
+  "acceptance_gates": [
+    "Every listed source has a canonical Reaper equivalent or is retired after dependency removal.",
+    "Golden fixtures preserve arithmetic, rendering, reporting, archive and policy semantics.",
+    "All negative, malformed, boundary, and recovery cases pass.",
+    "CI runs Reaper-native tests without Python.",
+    "Build, packaging, archive creation and repository governance run without Python.",
+    "Legacy Python files are deleted only after all callers and release paths are migrated."
+  ]
+}
