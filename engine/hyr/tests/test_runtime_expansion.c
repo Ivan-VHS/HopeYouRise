@@ -495,8 +495,30 @@ static void test_event_bus_order_and_atomic_drain(void) {
     assert(hyr_event_drain_through(&bus, 2u, drained, 4u, &required)
         == HYR_EVENT_OK);
     assert(required == 1u && drained[0].type_id == 300u);
+    /* Caller buffers may not alias mutable bus storage or each other. */
+    assert(hyr_event_publish(&bus, (HyrEvent){.tick=3u,.type_id=500u})
+        == HYR_EVENT_OK);
+    assert(hyr_event_peek(&bus, 0u, &bus.queue[0]) == HYR_EVENT_INVALID);
+    assert(hyr_event_drain_through(&bus, 3u, &bus.queue[0], 1u, &required)
+        == HYR_EVENT_INVALID);
+    union {
+        HyrEvent event;
+        size_t required;
+    } overlapping_output;
+    memset(&overlapping_output, 0, sizeof(overlapping_output));
+    assert(hyr_event_drain_through(&bus, 3u, &overlapping_output.event,
+        1u, &overlapping_output.required) == HYR_EVENT_INVALID);
+    assert(hyr_event_pending_count(&bus) == 1u);
+
     hyr_event_bus_clear(&bus);
     assert(hyr_event_pending_count(&bus) == 0u);
+    /* Clear is a queue flush, not a timeline reset. */
+    assert(hyr_event_publish(&bus, (HyrEvent){.tick=2u,.type_id=501u})
+        == HYR_EVENT_ORDER);
+    assert(hyr_event_publish(&bus, (HyrEvent){.tick=4u,.type_id=501u})
+        == HYR_EVENT_OK);
+    assert(hyr_event_peek(&bus, 0u, &peeked) == HYR_EVENT_OK);
+    assert(peeked.sequence == 5u && peeked.type_id == 501u);
 }
 
 typedef struct TraceState {
