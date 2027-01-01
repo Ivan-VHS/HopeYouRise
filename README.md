@@ -48,6 +48,8 @@ One mutable simulation world must have exactly one authority. A game can use HYR
 ## Example consuming-game content
 
 <p align="center"><img src="games/potreby/assets/archive/potreby-arena-keyart.svg" alt="Potreby consumer-game arena artwork illustrating a game that can use HopeYouRise" width="100%" /></p>
+<p align="center"><img src="games/potreby/assets/archive/fighters_atlas.png" alt="Potreby consumer-game fighter atlas, not an engine editor screenshot" width="74%" /></p>
+<p align="center"><sub>Example consuming-game assets under <code>games/potreby/</code>. These assets belong to the game integration and are not presented as HopeYouRise engine UI.</sub></p>
 <p align="center"><sub>Scalable vector artwork from the separate Potreby consumer-game integration under <code>games/potreby/</code>; it is not presented as HopeYouRise engine UI.</sub></p>
 
 The artwork above is part of the separate Potreby game integration located under `games/potreby/`. It demonstrates how a game can own its own roster and visual assets while using an engine runtime; it is not an engine screenshot or a claim that those assets are bundled into the generic runtime API.
