@@ -111,3 +111,42 @@ Chat context includes a distinct hip-hop production workstream: modern East Coas
 - **Planned / partial:** a roadmap or design direction without complete implementation evidence.
 
 This distinction is mandatory: neither this catalog nor a successful ZIP operation proves that every listed roadmap feature is finished.
+
+## Additional development waves and named systems
+
+These additional lines appeared in the conversation context and are preserved as planning records rather than verified release statements.
+
+### Versioned development waves
+
+- **Pytyliki P7–P14:** stable diagnostic/error registry, shell completion, self-test and fuzzing, Win32 GUI sessions, DPI/accessibility work and reproducible Windows release packaging.
+- **Reaper R7–R14:** diagnostic stability and quick fixes, LSP/editor conformance, safer source workflows, runtime/toolchain consistency, native-host integration, test growth and reproducible release hardening.
+- **VentuSample V7–V14:** second-wave product and workflow development for the dedicated sample-generation/audio workstation.
+- **OPlague O7–O14:** second-wave device/driver workbench evolution with evidence-first inspection and explicit authorization boundaries.
+- Roadmap labels do not establish that a wave is implemented or released. Confirm each item against source, tests and release evidence.
+
+### Security and runtime guard concepts
+
+**Weelzevul** is a defensive antivirus/runtime-guard concept discussed with a 66-rule detection catalogue and 666 application guard levels. It is a design/workstream reference here, not a claim that all rules or guard levels exist in a qualified security product. Security decisions must remain evidence-based and fail closed.
+
+### Audio production and plugin research
+
+The audio workstream includes a concept catalogue of 66 creative audio plugins, a 133-item atomic/quantum plugin idea catalogue, and stochastic routing. These are owned by VentuSample or an explicitly qualified audio provider; they must not become an audio subsystem inside the HopeYouRise game-engine runtime.
+
+The production direction includes heavyweight East Coast rap/trap, modern East Coast and Neo-Dipset/Dipset boom-bap, Heatmakerz-style sample chops, MPC-oriented drum programming, chipmunk-soul/vinyl textures, heavyweight kick and sub-bass design, gospel/orchestral/cinematic layers, Philly and UK grime/drill blends. Tempo references discussed include 86, 93, 117, 140, 147, 150, 155, 159, 166 and 168 BPM. These are production references, not bundled audio assets or a claim of generated tracks.
+
+### Visual identity and experience systems
+
+- **Mora:** Duck's desktop/home-shell direction, consolidated as the OS desktop experience.
+- **NXE Noir / White / Yellow:** strict black/white/signal-yellow visual system and shared interface tokens.
+- **DuckStory, Motion Lab 2026, UTKA Constitution and README Studio:** named identity, presentation, documentation and creative-system workstreams.
+- Desktop guidance stresses low visual noise, reduced background resource use, fast launch paths, legible controls and native-feeling interaction. Detailed visual materials should retain form, materiality, depth and composition rather than substituting schematic placeholders.
+
+### Other cross-project portfolio concepts
+
+- **MoonTreach:** graph-driven CI/CD acceleration and merge mediation, predictive test impact, merge queues and delivery-risk analysis.
+- **BlopScore:** hardware/system console direction for telemetry, performance evidence and operator-facing status.
+- **Jungelist-Massive:** seed-stage jungle catalog workstream.
+- **CineForge:** cohesive Hollywood-style stem/sample pack workflow with audio ownership retained by VentuSample.
+- **NUN / NUNLauncher:** historical early x86_64 bring-up and launcher names in earlier planning context. The operating-system product name in current usage remains Duck.
+
+The above additions expand the conversation index; they do not alter the current source repository registry or the 13-row Reaper work order.
