@@ -61,3 +61,10 @@ The open heap uses a deterministic ordering: lowest f-score, then higher g-score
 A path result contains ordered linear cell IDs, total integer cost and the grid revision. The function first reconstructs into the caller-owned workspace; it writes the output array only after confirming the caller buffer can hold the full path. A no-path result reports zero nodes and leaves the output array untouched.
 
 The A* layer is a navigation primitive for game AI. Actor movement, steering, dynamic obstacle handling, navmesh generation, crowd avoidance and game-specific decisions remain separate systems.
+
+
+## Deterministic event bus
+
+`hyr_event_bus.h` / `event_bus.c` provide a fixed-capacity queue for immutable cross-system events. Each event carries a simulation tick, monotonic sequence, optional correlation ID, stable type ID, optional source entity/generation and an inline payload capped at 32 bytes. Records are normalized into a zero-initialized internal representation before they are queued.
+
+The publisher must submit events in nondecreasing tick order. Once a consumer drains through a tick, publishing into that tick or earlier is rejected. `hyr_event_drain_through` first counts the complete eligible prefix; if the caller buffer is too small, it reports the required count without consuming anything. A successful drain copies the batch and removes it atomically. The event bus does not call listeners or perform I/O; game/host consumers decide how to handle each type.
