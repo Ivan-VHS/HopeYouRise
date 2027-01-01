@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-portfolio-roadmap-auto-realization",
+  "repository": "Ivan-VHS/HopeYouRise",
+  "contribution": "Define an engine-specific roadmap for deterministic world invariants, collision, CPU rendering, assets, animation/input, replay/rollback, consumer adapters and per-target qualification.",
+  "deliverables": [
+    "docs/PORTFOLIO_ROADMAP_2027.md",
+    ".portfolio/task.json"
+  ],
+  "evidence": "Roadmap committed on feat/portfolio-roadmap-auto-realization-2027-01-01 at 41829ef8d30cd4cacaf762c293e2d87ba2f3c0251a598b9694cbf2820fbf9138. The task record is part of the same branch; local CI and remote main/global portfolio verification remain pending.",
+  "status": "implemented"
+}
