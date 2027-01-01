@@ -18,6 +18,9 @@ set(CMAKE_C_EXTENSIONS OFF)
 add_library(hyr STATIC
     src/hyr.c
     src/scene.c
+    src/scene3d.c
+    src/net.c
+    src/render_device.c
     src/input.c
     src/hyr_combat.c
     src/hyr_ai.c
@@ -153,6 +156,9 @@ endif()
 if(BUILD_TESTING)
     foreach(test_name IN ITEMS
         test_hyr
+        test_scene3d
+        test_net
+        test_render_device
         test_render_plus
         test_techniques
         test_hyr_systems
