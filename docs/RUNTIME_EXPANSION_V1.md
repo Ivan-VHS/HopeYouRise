@@ -42,3 +42,11 @@ The existing `editor_bridge.c` / `hyr_editor_bridge.h` provides the stable nativ
 ## Tests
 
 `test_runtime_expansion.c` exercises QCF and charge recognition, focus loss, SOCD policies, hit/block/clash/pushbox combat behavior, event-buffer atomicity, deterministic AI selection/cooldown, particle lifetime/overflow atomicity, camera group framing/shake and system scheduler ordering/cycle detection. The existing pack, replay, rollback, editor bridge, host and physics tests are retained in the CMake suite.
+
+## 2D broadphase
+
+`hyr_broadphase.h` / `broadphase.c` add a bounded sweep-and-prune AABB candidate generator for up to 256 colliders. Colliders carry entity IDs, generations, category bits and mask bits. The broadphase sorts by min-X, then entity ID and generation; it terminates each sweep once the next min-X reaches the current max-X, checks Y overlap and applies symmetric collision filters.
+
+Pair output is deterministic for a fixed collider set and caller buffer. Insufficient pair capacity reports the required count without writing partial pairs. Spatial queries return entity IDs sorted ascending and use the same all-or-nothing buffer rule. The module returns broadphase candidates only; the existing narrow phase, physics solver or consuming game remains responsible for contact response and gameplay decisions.
+
+The expanded regression fixture also verifies edge-touching exclusion, filter masks, stable pair identities, stale-generation rejection, query ordering and short-buffer atomicity.
