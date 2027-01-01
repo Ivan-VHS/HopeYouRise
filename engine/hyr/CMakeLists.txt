@@ -102,6 +102,29 @@ if(HYR_ENABLE_SANITIZERS AND NOT MSVC)
     target_link_options(hyr PUBLIC -fsanitize=address,undefined)
 endif()
 
+# Stable C ABI for the C# desktop editor. The host owns the session and all
+# file, window, device and pixel-buffer lifetimes.
+add_library(hyr_editor_bridge SHARED src/editor_bridge.c)
+target_include_directories(hyr_editor_bridge
+    PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+)
+target_link_libraries(hyr_editor_bridge PRIVATE hyr)
+set_target_properties(hyr_editor_bridge PROPERTIES
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(hyr_editor_bridge PRIVATE /W4 /sdl)
+else()
+    target_compile_options(hyr_editor_bridge PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
 if(HYR_BUILD_TOOLS)
     add_executable(hyr-pack-cook tools/hyr_pack_cook.c)
     target_link_libraries(hyr-pack-cook PRIVATE hyr)
@@ -125,6 +148,9 @@ if(BUILD_TESTING)
         test_hyr_systems
         test_hyr_texture
         test_pack
+        test_hyr_physics
+        test_hyr_replay
+        test_hyr_rollback
     )
         add_executable(${test_name} tests/${test_name}.c)
         target_link_libraries(${test_name} PRIVATE hyr)
@@ -142,6 +168,22 @@ if(BUILD_TESTING)
         endif()
         add_test(NAME hyr-${test_name} COMMAND ${test_name})
     endforeach()
+
+    add_executable(test_editor_bridge tests/test_editor_bridge.c)
+    target_link_libraries(test_editor_bridge PRIVATE hyr_editor_bridge)
+    set_target_properties(test_editor_bridge PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(test_editor_bridge PRIVATE /W4 /UNDEBUG)
+    else()
+        target_compile_options(test_editor_bridge PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+        )
+    endif()
+    add_test(NAME hyr-editor-bridge COMMAND test_editor_bridge)
 
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         add_executable(test_host_linux tests/test_host_linux.c)
@@ -181,16 +223,15 @@ if(BUILD_TESTING)
         )
     endif()
 
-    add_test(NAME hyr-test_hyr COMMAND test_hyr)
-    add_test(NAME hyr-test_render_plus COMMAND test_render_plus)
-    add_test(NAME hyr-test_techniques COMMAND test_techniques)
-    add_test(NAME hyr-test_hyr_systems COMMAND test_hyr_systems)
-    add_test(NAME hyr-test_hyr_texture COMMAND test_hyr_texture)
-    add_test(NAME hyr-test_hyr_replay COMMAND test_hyr_replay)
 endif()
 
 include(GNUInstallDirs)
 install(TARGETS hyr ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(TARGETS hyr_editor_bridge
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)
 if(HYR_BUILD_TOOLS)
     install(TARGETS hyr-pack-cook RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
