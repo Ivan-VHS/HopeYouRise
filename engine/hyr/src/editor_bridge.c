@@ -522,6 +522,38 @@ HyrStatus hyr_editor_scene3d_entity_set_rigid_body(
     return status;
 }
 
+HyrStatus hyr_editor_scene3d_entity_clear_component(
+    HyrEditorSession *session,
+    uint64_t entity_id,
+    uint32_t component_bit) {
+    HyrScene3DDocument staged;
+    HyrScene3DEntity *entity;
+    int index;
+    if (session == NULL || entity_id == 0u ||
+        component_bit == 0u ||
+        (component_bit & (component_bit - 1u)) != 0u ||
+        (component_bit & (HYR_SCENE3D_COMPONENT_MESH |
+            HYR_SCENE3D_COMPONENT_CAMERA | HYR_SCENE3D_COMPONENT_LIGHT |
+            HYR_SCENE3D_COMPONENT_RIGID_BODY)) == 0u) return HYR_INVALID;
+    index = find_scene3d_entity(&session->scene3d, entity_id);
+    if (index < 0) return HYR_STALE;
+    staged = session->scene3d;
+    entity = &staged.entities[(uint32_t)index];
+    entity->component_mask &= ~component_bit;
+    if (component_bit == HYR_SCENE3D_COMPONENT_MESH) {
+        memset(&entity->mesh, 0, sizeof(entity->mesh));
+    } else if (component_bit == HYR_SCENE3D_COMPONENT_CAMERA) {
+        memset(&entity->camera, 0, sizeof(entity->camera));
+    } else if (component_bit == HYR_SCENE3D_COMPONENT_LIGHT) {
+        memset(&entity->light, 0, sizeof(entity->light));
+    } else {
+        memset(&entity->rigid_body, 0, sizeof(entity->rigid_body));
+    }
+    if (validate_scene3d_candidate(&staged) != HYR_OK) return HYR_INVALID;
+    session->scene3d = staged;
+    return HYR_OK;
+}
+
 HyrStatus hyr_editor_scene3d_entity_remove(
     HyrEditorSession *session,
     uint64_t entity_id) {
