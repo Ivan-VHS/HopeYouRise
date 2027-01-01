@@ -1,4 +1,4 @@
-name: HYR C17
+name: HYR Native Runtime
 
 on:
   push:
@@ -41,7 +41,7 @@ jobs:
       - name: Install native build tools
         run: |
           sudo apt-get update
-          sudo apt-get install --yes cmake ninja-build g++
+          sudo apt-get install --yes cmake ninja-build g++ libssl-dev
       - name: Configure Jolt and Recast backends
         run: >-
           cmake -S engine/hyr -B build-integrations -G Ninja
@@ -49,6 +49,7 @@ jobs:
           -DBUILD_TESTING=ON
           -DHYR_ENABLE_JOLT_PHYSICS=ON
           -DHYR_ENABLE_RECAST_NAVIGATION=ON
+          -DHYR_ENABLE_SECURE_NETWORK=ON
           -DHYR_BUILD_TOOLS=ON
       - name: Build native integration backends
         run: cmake --build build-integrations --parallel 2
