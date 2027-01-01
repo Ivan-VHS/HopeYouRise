@@ -85,15 +85,15 @@ HopeYouRise 负责有界世界状态、实体生命周期、固定 tick、CPU �
 ## 文档
 
 - [Engine architecture and staged roadmap](docs/)
-- [Editor project](editor/HyrEditor/HyrEditor.csproj)
-- [Editor guide](editor/HyrEditor/README.md)
-- [Reaper integration contracts](integrations/reaper/)
-- [Source provenance](provenance/SOURCES.md)
+- [Editor project](src/editor/HyrEditor/HyrEditor.csproj)
+- [Editor guide](src/editor/HyrEditor/README.md)
+- [Reaper integration contracts](src/integrations/reaper/)
+- [Source provenance](src/provenance/SOURCES.md)
 - [License](LICENSE)
 
 ## 参与贡献与许可
 
-Contributions should preserve the separation between engine runtime, Reaper-owned game policy, host services and consuming-game content. See [LICENSE](LICENSE) and the provenance records in [provenance/SOURCES.md](provenance/SOURCES.md).
+Contributions should preserve the separation between engine runtime, Reaper-owned game policy, host services and consuming-game content. See [LICENSE](LICENSE) and the provenance records in [provenance/SOURCES.md](src/provenance/SOURCES.md).
 
 ---
 
