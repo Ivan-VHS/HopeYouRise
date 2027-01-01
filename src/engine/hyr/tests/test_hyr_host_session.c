@@ -93,24 +93,40 @@ static void test_refresh_and_suspend(void)
     HyrSessionHostLease lease = valid_lease(), next;
     HyrSessionHostGuard guard;
     assert(hyr_session_host_guard_init(&guard, &lease) == HYR_SESSION_HOST_OK);
+
     next = lease;
-    next.authority_epoch = 4u;
-    next.surface_generation = 5u;
+    next.input_sequence_floor = 1u;
+    next.tick_id_floor = 1u;
+    assert(hyr_session_host_guard_refresh(&guard, &next) == HYR_SESSION_HOST_OK);
+    assert(hyr_session_host_admit_input(&guard, 7u, 2u, 3u, 1u, 1u, 1u) == HYR_SESSION_HOST_STALE);
+
+    next.capabilities &= ~HYR_HOST_CAP_SURFACE_PRESENT;
+    assert(hyr_session_host_guard_refresh(&guard, &next) == HYR_SESSION_HOST_STALE);
+    next = lease;
+    next.input_sequence_floor = 1u;
+    next.tick_id_floor = 1u;
     next.surface_width = 1920u;
     next.surface_height = 1080u;
     next.surface_pitch_bytes = 7680u;
     next.surface_buffer_bytes = UINT64_C(8294400);
-    next.input_sequence_floor = 0u;
-    next.tick_id_floor = 0u;
-    assert(hyr_session_host_guard_refresh(&guard, &next) == HYR_SESSION_HOST_OK);
-    next.authority_epoch = 3u;
     assert(hyr_session_host_guard_refresh(&guard, &next) == HYR_SESSION_HOST_STALE);
-    next.authority_epoch = 5u;
+    next.surface_generation = 5u;
+    assert(hyr_session_host_guard_refresh(&guard, &next) == HYR_SESSION_HOST_OK);
+
+    next.authority_epoch = 4u;
     next.state = HYR_SESSION_HOST_SUSPENDED;
     assert(hyr_session_host_guard_refresh(&guard, &next) == HYR_SESSION_HOST_OK);
-    assert(hyr_session_host_admit_input(&guard, 7u, 2u, 5u, 1u, 1u, 1u) == HYR_SESSION_HOST_BAD_STATE);
-}
+    assert(hyr_session_host_admit_input(&guard, 7u, 2u, 4u, 2u, 2u, 1u) == HYR_SESSION_HOST_BAD_STATE);
 
+    next.state = HYR_SESSION_HOST_REVOKED;
+    next.capabilities = 0u;
+    next.authority_epoch = 5u;
+    assert(hyr_session_host_guard_refresh(&guard, &next) == HYR_SESSION_HOST_OK);
+    next.state = HYR_SESSION_HOST_ACTIVE;
+    next.capabilities = HYR_HOST_CAP_ACTIVE_REQUIRED;
+    next.authority_epoch = 6u;
+    assert(hyr_session_host_guard_refresh(&guard, &next) == HYR_SESSION_HOST_STALE);
+}
 int main(void)
 {
     test_api_and_lease_contract();
