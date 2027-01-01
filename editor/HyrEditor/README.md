@@ -39,7 +39,7 @@ For local development, the native library may be selected explicitly with the HY
 
 The current vertical slice connects the scene hierarchy, sprite creation/deletion, Q16.16 transform editing, undo/redo, fixed-step play/pause, CPU ARGB8888 viewport rendering and versioned scene save/load to the native bridge.
 
-The VFX tab calls the same C17 native bridge (ABI v2) and provides bounded burst authoring for point, rectangle, horizontal/vertical line and circle emitters. It exposes particle count, spawn location, size, lifetime and gravity, plus live active-particle, emitter and dropped-particle counters. The preview is rendered into the CPU viewport. Preview effects are intentionally separate from the serialized scene and are reset on scene load/new-scene; the editor does not own a second simulation state.
+The VFX tab calls the same C17 native bridge (ABI v3) and provides bounded burst authoring for point, rectangle, horizontal/vertical line and circle emitters. It exposes particle count, spawn location, size, lifetime and gravity, plus start/stop controls for a continuous Q16.16 emitter with an authored rate per second. Live active-particle, emitter and dropped-particle counters remain visible. The preview is rendered into the CPU viewport. Preview effects are intentionally separate from the serialized scene and are reset on scene load/new-scene; the editor does not own a second simulation state.
 
 Scene file operations happen in the C# host. The native engine receives bounded byte buffers and caller-owned pixel memory; it does not discover paths, open windows, access devices or start audio.
 
