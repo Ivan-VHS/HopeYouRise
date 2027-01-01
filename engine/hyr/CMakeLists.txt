@@ -177,6 +177,16 @@ if(BUILD_TESTING)
         add_test(NAME hyr-${test_name} COMMAND ${test_name})
     endforeach()
 
+    # The optional browser inspection tool has a dependency-free Node contract suite.
+    find_program(HYR_NODE_EXECUTABLE NAMES node)
+    if(HYR_NODE_EXECUTABLE)
+        add_test(
+            NAME hyr-frame-inspector-contract
+            COMMAND "${HYR_NODE_EXECUTABLE}" --test
+                "${CMAKE_CURRENT_SOURCE_DIR}/tools/frame-inspector/tests/frame-inspector.test.mjs"
+        )
+    endif()
+
     add_executable(test_editor_bridge tests/test_editor_bridge.c)
     target_link_libraries(test_editor_bridge PRIVATE hyr_editor_bridge)
     set_target_properties(test_editor_bridge PROPERTIES
