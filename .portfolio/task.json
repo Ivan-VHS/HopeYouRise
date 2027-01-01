@@ -35,6 +35,6 @@
     ".github/workflows/contract-evidence-release.yml",
     ".github/workflows/engine-ci.yml"
   ],
-  "evidence": "The native C17 editor ABI, C# / Avalonia desktop shell and 13-repository portfolio participation are merged. Portfolio participation workflow passed on main. The contract evidence check exposed a stale prototype-domain assertion, and the legacy matrix workflow exposed a stale-SHA checkout on Windows; both workflow contracts are corrected in this revision. Native, Zig and .NET build results remain pending or must be rechecked on this exact commit.",
+  "evidence": "The native C17 editor ABI is now wired as the hyr_editor_bridge shared target in engine/hyr/CMakeLists.txt; test_editor_bridge and the existing physics/replay/rollback tests are registered once in CTest. C# / Avalonia desktop shell is merged, Q16.16 rounding overflow is rejected, and all 13 portfolio rows have concrete editor-role artifacts. Exact C17/ASan/UBSan/CTest, Zig, .NET and cross-repository Reaper gate results are still being observed; status remains implemented, not verified.",
   "status": "implemented"
 }
