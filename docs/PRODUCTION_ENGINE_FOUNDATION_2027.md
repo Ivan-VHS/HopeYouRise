@@ -11,7 +11,8 @@ This increment adds executable foundations for 3D authoring data, renderer provi
 | Renderer provider ABI | `engine/hyr/include/hyr/hyr_render_device.h`, `src/render_device.c` | Vulkan and WebGPU provider identities; ABI/version and capability negotiation; portable vertex/index/material/draw frame packet; packet validation; resize generation; begin/submit/abort/present lifecycle; device-lost state. |
 | Renderer lifecycle regression tests | `engine/hyr/tests/test_render_device.c` | A fake provider verifies provider admission, malformed packet rejection, resize, submission abort and device-loss handling. |
 | Multiplayer datagram protocol core | `engine/hyr/include/hyr/hyr_net.h`, `src/net.c` | Session/peer-scoped packet envelope; fixed 1,200-byte datagram ceiling; version and type validation; CRC32; sequence numbers; 32-packet replay window; acknowledgement and acknowledgement-bit tracking. |
-| Network protocol regression tests | `engine/hyr/tests/test_net.c` | Packet framing, sequence handling, out-of-order delivery, duplicate filtering, wrong-session rejection, checksum errors and bounds. |
+| Linux UDP host adapter | `engine/hyr/include/hyr/hyr_host_net_udp.h`, `src/host_net_udp.c` | Nonblocking IPv4 UDP bind/send/receive; host-owned socket; bounded datagrams; explicit would-block, too-large and buffer-small statuses. |
+| Network regression tests | `engine/hyr/tests/test_net.c`, `tests/test_host_net_udp.c` | Protocol framing/replay tests plus loopback UDP send/receive, nonblocking behavior and bounds. |
 | Build integration | `engine/hyr/CMakeLists.txt` | New C17 modules and regression tests are part of the normal native build/test targets. |
 
 ## Important limits — do not advertise these as complete
@@ -38,7 +39,7 @@ Remaining work: add a HYR-owned stable body/entity and joint descriptor registry
 
 ### Multiplayer
 
-The packet codec is a **transport protocol core**, not a complete multiplayer service. The engine intentionally does not open sockets. There is no UDP socket provider in this increment, no authenticated handshake, AEAD encryption, key rotation, anti-replay authentication, reliable retransmission/congestion control, fragmentation, NAT traversal, relay, matchmaking, lobby/session service, authoritative server, lag compensation or coordinated rollback.
+The packet codec remains a **transport foundation**, not a complete multiplayer service. A Linux host adapter now provides nonblocking IPv4 UDP bind/send/receive, but it deliberately does not own session policy and is not yet a cross-platform Windows/macOS socket provider. There is no authenticated handshake, AEAD encryption, key rotation, cryptographic anti-replay protection, reliable retransmission/congestion control, fragmentation, NAT traversal, relay, matchmaking, lobby/session service, authoritative server, lag compensation or coordinated rollback.
 
 CRC detects accidental corruption only; it is not cryptographic integrity or identity proof. Peer IDs and session IDs are routing fields until a host authenticates them. The host must bind the peer route to an authenticated session before accepting gameplay traffic. The current acknowledgement bitmap is a receipt primitive, not a reliability protocol by itself.
 
