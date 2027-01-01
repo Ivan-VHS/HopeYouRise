@@ -24,6 +24,7 @@ add_library(hyr STATIC
     src/physics.c
     src/scene.c
     src/rollback.c
+    src/replay.c
     src/techniques.c
     src/texture_import.c
     src/pack.c
@@ -77,8 +78,8 @@ endif()
 
 target_include_directories(hyr
     PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+        include
+        $<INSTALL_INTERFACE:include>
 )
 
 set_target_properties(hyr PROPERTIES
@@ -180,6 +181,13 @@ if(BUILD_TESTING)
             COMMAND "${HYR_ZIG_EXECUTABLE}" test "${CMAKE_CURRENT_SOURCE_DIR}/zig/src/hyr.zig"
         )
     endif()
+
+    add_test(NAME hyr-test_hyr COMMAND test_hyr)
+    add_test(NAME hyr-test_render_plus COMMAND test_render_plus)
+    add_test(NAME hyr-test_techniques COMMAND test_techniques)
+    add_test(NAME hyr-test_hyr_systems COMMAND test_hyr_systems)
+    add_test(NAME hyr-test_hyr_texture COMMAND test_hyr_texture)
+    add_test(NAME hyr-test_hyr_replay COMMAND test_hyr_replay)
 endif()
 
 install(TARGETS hyr ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})

@@ -24,17 +24,15 @@ A focus loss or device-generation change must clear held input state rather than
 
 ## Snapshot and rollback primitives
 
-HYR contains a caller-owned snapshot ring and an ordered per-player input timeline. These primitives support local replay/debugging and future rollback coordination. They do not by themselves:
+HYR contains a caller-owned snapshot ring and an ordered per-player input timeline. These primitives support local replay/debugging and future rollback coordination. They do not by themselves authenticate a peer, transport packets, predict missing remote inputs or provide game-specific command replay.
 
-- authenticate a peer or establish a secure session;
-- transport packets, discover endpoints or traverse NAT;
-- predict missing remote inputs;
-- decide game-specific command replay after restoration;
-- prove that a public online service is operational.
+## Persistent replay envelope v1
 
-## Replay envelope requirements
+HYR now provides `hyr_replay_encode` and `hyr_replay_decode` through `hyr/hyr_replay.h`. The codec is memory-only and uses a fixed 96-byte little-endian header with a format version, zero-reserved flags, tick rate and bounded frame/checkpoint counts, consuming-game/HYR-runtime/Reaper-policy revision identifiers, deterministic seed, world ID, initial tick/digest, payload size and CRC32.
 
-A persistent replay format should identify the game/runtime/policy revisions, tick rate, seed, initial-state digest, normalized tick-indexed inputs, expected checkpoints and compatibility status. Replay files need explicit magic/version/width/bounds and a safe migration policy. A changed simulation rule must not silently reinterpret an older replay.
+Input records use fixed-width tick/sequence/player/button/axis fields and must be ordered by tick/player with monotonic per-player sequence numbers. State checkpoints are strictly ordered. The decoder rejects unknown versions, malformed lengths, extra bytes, invalid ordering, missing revision identifiers and checksum mismatches. It validates the full envelope before publishing caller-visible arrays; capacity errors report required counts without partially writing metadata or buffers.
+
+The format is a persistence envelope, not a playback coordinator. The game owns command semantics and replay application; a host owns explicit file I/O. CRC32 only detects accidental corruption. It does not authenticate files or peers and is not an anti-cheat mechanism. See [HYR replay envelope v1](REPLAY_ENVELOPE_V1.md) for the exact byte layout.
 
 ## Required tests
 
