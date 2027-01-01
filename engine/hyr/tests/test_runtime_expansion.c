@@ -1,4 +1,5 @@
 #include "hyr/hyr_ai.h"
+#include "hyr/hyr_broadphase.h"
 #include "hyr/hyr_camera_rig.h"
 #include "hyr/hyr_combat.h"
 #include "hyr/hyr_input.h"
@@ -299,6 +300,71 @@ static void test_particles_and_camera(void) {
     assert(camera.shake_x_q16 == 0 && camera.shake_y_q16 == 0);
 }
 
+static void test_broadphase_pairs_and_queries(void) {
+    HyrBroadphaseWorld world;
+    HyrBroadphasePair pairs[8];
+    uint32_t ids[8];
+    size_t required_pairs = 0u;
+    size_t required_ids = 0u;
+    assert(hyr_broadphase_init(&world) == HYR_BROADPHASE_OK);
+    assert(hyr_broadphase_add(&world, 10u, 2u,
+        (HyrAabb2){0, 0, (int32_t)(3u * Q16), (int32_t)(3u * Q16)},
+        1u, 0x0fu) == HYR_BROADPHASE_OK);
+    assert(hyr_broadphase_add(&world, 5u, 3u,
+        (HyrAabb2){(int32_t)(2u * Q16), (int32_t)(2u * Q16),
+            (int32_t)(4u * Q16), (int32_t)(4u * Q16)},
+        2u, 1u) == HYR_BROADPHASE_OK);
+    assert(hyr_broadphase_add(&world, 20u, 1u,
+        (HyrAabb2){(int32_t)(5u * Q16), (int32_t)(5u * Q16),
+            (int32_t)(6u * Q16), (int32_t)(6u * Q16)},
+        2u, 1u) == HYR_BROADPHASE_OK);
+    assert(hyr_broadphase_add(&world, 30u, 1u,
+        (HyrAabb2){(int32_t)(1u * Q16), (int32_t)(1u * Q16),
+            (int32_t)(2u * Q16), (int32_t)(2u * Q16)},
+        4u, 1u) == HYR_BROADPHASE_OK);
+    assert(hyr_broadphase_add(&world, 10u, 3u,
+        (HyrAabb2){0, 0, (int32_t)Q16, (int32_t)Q16}, 1u, 1u)
+        == HYR_BROADPHASE_EXISTS);
+    assert(hyr_broadphase_add(&world, 99u, 1u,
+        (HyrAabb2){0, 0, 0, (int32_t)Q16}, 1u, 1u)
+        == HYR_BROADPHASE_INVALID);
+
+    memset(pairs, 0x5a, sizeof(pairs));
+    const HyrBroadphasePair sentinel_pair = pairs[0];
+    assert(hyr_broadphase_build_pairs(&world, pairs, 1u, &required_pairs)
+        == HYR_BROADPHASE_BUFFER_SMALL);
+    assert(required_pairs == 2u);
+    assert(memcmp(&pairs[0], &sentinel_pair, sizeof(sentinel_pair)) == 0);
+    assert(hyr_broadphase_build_pairs(&world, pairs, 8u, &required_pairs)
+        == HYR_BROADPHASE_OK);
+    assert(required_pairs == 2u);
+    assert(pairs[0].first_entity_id == 10u && pairs[0].second_entity_id == 30u);
+    assert(pairs[1].first_entity_id == 5u && pairs[1].second_entity_id == 10u);
+
+    memset(ids, 0x5a, sizeof(ids));
+    const uint32_t sentinel_id = ids[0];
+    assert(hyr_broadphase_query(&world,
+        (HyrAabb2){0, 0, (int32_t)(4u * Q16), (int32_t)(4u * Q16)},
+        1u, 0x0fu, ids, 2u, &required_ids) == HYR_BROADPHASE_BUFFER_SMALL);
+    assert(required_ids == 3u && ids[0] == sentinel_id);
+    assert(hyr_broadphase_query(&world,
+        (HyrAabb2){0, 0, (int32_t)(4u * Q16), (int32_t)(4u * Q16)},
+        1u, 0x0fu, ids, 8u, &required_ids) == HYR_BROADPHASE_OK);
+    assert(required_ids == 3u);
+    assert(ids[0] == 5u && ids[1] == 10u && ids[2] == 30u);
+    assert(hyr_broadphase_update(&world, 10u, 99u,
+        (HyrAabb2){0, 0, (int32_t)Q16, (int32_t)Q16}) == HYR_BROADPHASE_STALE);
+    assert(hyr_broadphase_update(&world, 10u, 2u,
+        (HyrAabb2){(int32_t)(8u * Q16), 0,
+            (int32_t)(9u * Q16), (int32_t)Q16}) == HYR_BROADPHASE_OK);
+    assert(hyr_broadphase_build_pairs(&world, pairs, 8u, &required_pairs)
+        == HYR_BROADPHASE_OK);
+    assert(required_pairs == 0u);
+    assert(hyr_broadphase_remove(&world, 10u, 99u) == HYR_BROADPHASE_STALE);
+    assert(hyr_broadphase_remove(&world, 10u, 2u) == HYR_BROADPHASE_OK);
+    assert(world.active_count == 3u);
+}
+
 typedef struct TraceState {
     uint32_t *values;
     size_t *count;
@@ -361,6 +427,7 @@ int main(void) {
     test_ai_utility_selection();
     test_particles_and_camera();
     test_system_scheduler();
+    test_broadphase_pairs_and_queries();
     puts("HYR extended runtime tests: PASS");
     return 0;
 }
