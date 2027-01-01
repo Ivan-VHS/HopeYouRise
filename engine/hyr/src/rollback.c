@@ -114,7 +114,6 @@ HyrStatus hyr_input_timeline_submit(
         frame.player_id >= HYR_ROLLBACK_MAX_PLAYERS || frame.sequence == 0u) return HYR_INVALID;
 
     if (frame.sequence <= timeline->latest_sequence[frame.player_id]) return HYR_STALE;
-    if (timeline->count >= timeline->capacity) return HYR_CAPACITY;
 
     insert_at = timeline->count;
     for (index = 0u; index < timeline->count; ++index) {
@@ -131,6 +130,8 @@ HyrStatus hyr_input_timeline_submit(
             break;
         }
     }
+    /* Corrections replace an existing slot even when the bounded timeline is full. */
+    if (timeline->count >= timeline->capacity) return HYR_CAPACITY;
     for (index = timeline->count; index > insert_at; --index) {
         timeline->frames[index] = timeline->frames[index - 1u];
     }
