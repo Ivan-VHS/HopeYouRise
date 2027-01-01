@@ -11,8 +11,13 @@ jobs:
   native:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout branch or pull-request merge ref
         uses: actions/checkout@v4
+        with:
+          # Fetch an advertised ref rather than an older event SHA. This avoids
+          # failures when several commits are pushed before a queued run starts.
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || github.ref }}
+          fetch-depth: 0
 
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTING=ON -DHYR_ENABLE_SANITIZERS=ON
