@@ -1,0 +1,165 @@
+{
+  "schema": "ivhs.system-core.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/HopeYouRise",
+  "product": "HopeYouRise",
+  "domain": "reusable game engine runtime, deterministic world simulation, collision, rendering, replay and host adapters",
+  "runtime": "C17 engine runtime with platform-specific host adapters and Reaper-authored game policy",
+  "architecture": {
+    "entrypoint": "composition",
+    "modules": [
+      {
+        "id": "world-and-entity",
+        "kind": "engine-core",
+        "maturity": "implemented",
+        "sources": [
+          "engine/hyr/src/hyr.c",
+          "engine/hyr/src/scene.c",
+          "engine/hyr/include/hyr/hyr.h"
+        ],
+        "tests": [
+          "integrations/reaper/tests/hope_you_rise_architecture.rpr"
+        ],
+        "depends": [],
+        "owns": "World lifecycle, entity handles and scene ownership."
+      },
+      {
+        "id": "simulation-and-collision",
+        "kind": "simulation-core",
+        "maturity": "partial",
+        "sources": [
+          "engine/hyr/src/collision.c",
+          "engine/hyr/src/broadphase.c",
+          "engine/hyr/src/physics.c",
+          "engine/hyr/include/hyr/hyr_collision.h"
+        ],
+        "tests": [
+          "integrations/reaper/tests/hope_you_rise_architecture.rpr"
+        ],
+        "depends": [
+          "world-and-entity"
+        ],
+        "owns": "Fixed-step state advancement, collision candidates and physics boundaries."
+      },
+      {
+        "id": "system-graph-and-events",
+        "kind": "runtime-services",
+        "maturity": "partial",
+        "sources": [
+          "engine/hyr/src/hyr_system_graph.c",
+          "engine/hyr/src/event_bus.c",
+          "engine/hyr/include/hyr/hyr_system_graph.h"
+        ],
+        "tests": [
+          "integrations/reaper/tests/hope_you_rise_architecture.rpr"
+        ],
+        "depends": [
+          "world-and-entity"
+        ],
+        "owns": "Ordered subsystem graph and bounded event delivery."
+      },
+      {
+        "id": "replay-and-presentation",
+        "kind": "determinism-and-host",
+        "maturity": "partial",
+        "sources": [
+          "engine/hyr/src/replay.c",
+          "engine/hyr/src/rollback.c",
+          "engine/hyr/src/render.c",
+          "integrations/reaper/games/fighter_core.rpr"
+        ],
+        "tests": [
+          "integrations/reaper/tests/hope_you_rise_architecture.rpr"
+        ],
+        "depends": [
+          "simulation-and-collision",
+          "system-graph-and-events"
+        ],
+        "owns": "Replay identity, rollback and renderer adapter contracts."
+      },
+      {
+        "id": "composition",
+        "kind": "composition",
+        "maturity": "implemented",
+        "sources": [
+          "engine/hyr/src/hyr.c",
+          "docs/ARCHITECTURE_V2.md"
+        ],
+        "tests": [
+          "integrations/reaper/tests/hope_you_rise_architecture.rpr"
+        ],
+        "depends": [
+          "system-graph-and-events",
+          "replay-and-presentation"
+        ],
+        "owns": "Reusable HYR engine composition consumed by Potreby and other games."
+      }
+    ],
+    "lifecycle": {
+      "initial": "cold",
+      "states": [
+        "cold",
+        "validating",
+        "ready",
+        "degraded",
+        "stopping",
+        "stopped",
+        "failed"
+      ],
+      "transitions": {
+        "cold": [
+          "validating",
+          "failed"
+        ],
+        "validating": [
+          "ready",
+          "degraded",
+          "failed"
+        ],
+        "ready": [
+          "degraded",
+          "stopping",
+          "failed"
+        ],
+        "degraded": [
+          "ready",
+          "stopping",
+          "failed"
+        ],
+        "failed": [
+          "validating",
+          "stopping"
+        ],
+        "stopping": [
+          "stopped"
+        ],
+        "stopped": []
+      },
+      "readiness_rule": "ready is emitted only after every required dependency has completed its own initialization and verification"
+    }
+  },
+  "invariants": [
+    "HopeYouRise is a reusable game engine; consuming games remain separate applications.",
+    "The engine owns world/entity lifecycle and deterministic simulation primitives; game-specific policy stays in the consuming game or explicit Reaper contract.",
+    "Fixed-step simulation and canonical state identity are independent of presentation timing.",
+    "Platform, GPU, audio and input effects are executed only by qualified host adapters."
+  ],
+  "boundaries": [
+    "The composition root orchestrates owned modules; it does not duplicate their domain algorithms.",
+    "Cross-repository capabilities are consumed through versioned contracts and explicit adapters, never shared mutable state.",
+    "A declared capability is not evidence of execution, hardware access, safety, or production readiness."
+  ],
+  "migration": {
+    "supersedes": [
+      "docs/ROADMAP_0_TO_100.md",
+      "integrations/reaper/backend/game_engine_roadmap_100.rpr",
+      "docs/source/HOPE_YOU_RISE_ARCHITECTURE_STANDARD_V1.md"
+    ],
+    "policy": "The architecture graph is the active source of subsystem ownership and dependency truth. Legacy numeric registers remain historical evidence only; they are not runtime backlogs, completion scores, or independent authorities."
+  },
+  "verification": {
+    "validator": "tools/validate_system_core.py",
+    "command": "python tools/validate_system_core.py",
+    "ci_status": "pending"
+  }
+}
