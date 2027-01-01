@@ -2,6 +2,7 @@
 #include "hyr/hyr_broadphase.h"
 #include "hyr/hyr_camera_rig.h"
 #include "hyr/hyr_combat.h"
+#include "hyr/hyr_event_bus.h"
 #include "hyr/hyr_input.h"
 #include "hyr/hyr_navgrid.h"
 #include "hyr/hyr_particles.h"
@@ -440,6 +441,63 @@ static void test_navgrid_astar(void) {
     assert(required >= 3u && revision == diagonal.revision);
 }
 
+static void test_event_bus_order_and_atomic_drain(void) {
+    HyrEventBus bus;
+    HyrEvent drained[4];
+    HyrEvent peeked;
+    size_t required = 0u;
+    assert(hyr_event_bus_init(&bus) == HYR_EVENT_OK);
+    HyrEvent first = {0};
+    first.tick = 1u;
+    first.type_id = 100u;
+    first.source_id = 10u;
+    first.source_generation = 2u;
+    first.payload_size = 3u;
+    first.payload[0] = 1u;
+    first.payload[1] = 2u;
+    first.payload[2] = 3u;
+    assert(hyr_event_publish(&bus, first) == HYR_EVENT_OK);
+    HyrEvent second = {0};
+    second.tick = 1u;
+    second.type_id = 200u;
+    second.correlation_id = 99u;
+    second.payload_size = 1u;
+    second.payload[0] = 7u;
+    assert(hyr_event_publish(&bus, second) == HYR_EVENT_OK);
+    HyrEvent third = {0};
+    third.tick = 2u;
+    third.type_id = 300u;
+    third.source_id = 12u;
+    third.source_generation = 1u;
+    assert(hyr_event_publish(&bus, third) == HYR_EVENT_OK);
+    assert(hyr_event_pending_count(&bus) == 3u);
+    assert(hyr_event_peek(&bus, 0u, &peeked) == HYR_EVENT_OK);
+    assert(peeked.sequence == 1u && peeked.type_id == 100u);
+    assert(hyr_event_publish(&bus, (HyrEvent){.tick=0u,.type_id=9u})
+        == HYR_EVENT_ORDER);
+
+    memset(drained, 0x5a, sizeof(drained));
+    const HyrEvent sentinel = drained[0];
+    assert(hyr_event_drain_through(&bus, 1u, drained, 1u, &required)
+        == HYR_EVENT_BUFFER_SMALL);
+    assert(required == 2u && hyr_event_pending_count(&bus) == 3u);
+    assert(memcmp(&drained[0], &sentinel, sizeof(sentinel)) == 0);
+    assert(hyr_event_drain_through(&bus, 1u, drained, 4u, &required)
+        == HYR_EVENT_OK);
+    assert(required == 2u && drained[0].sequence == 1u && drained[1].sequence == 2u);
+    assert(drained[0].payload[3] == 0u && drained[1].payload[1] == 0u);
+    assert(hyr_event_pending_count(&bus) == 1u);
+    assert(hyr_event_drain_through(&bus, 1u, drained, 4u, &required)
+        == HYR_EVENT_ORDER);
+    assert(hyr_event_publish(&bus, (HyrEvent){.tick=1u,.type_id=400u})
+        == HYR_EVENT_ORDER);
+    assert(hyr_event_drain_through(&bus, 2u, drained, 4u, &required)
+        == HYR_EVENT_OK);
+    assert(required == 1u && drained[0].type_id == 300u);
+    hyr_event_bus_clear(&bus);
+    assert(hyr_event_pending_count(&bus) == 0u);
+}
+
 typedef struct TraceState {
     uint32_t *values;
     size_t *count;
@@ -504,6 +562,7 @@ int main(void) {
     test_system_scheduler();
     test_broadphase_pairs_and_queries();
     test_navgrid_astar();
+    test_event_bus_order_and_atomic_drain();
     puts("HYR extended runtime tests: PASS");
     return 0;
 }
