@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/HopeYouRise/portfolio-integration-contract.v1.schema.json",
+  "title": "HopeYouRise reusable engine conformance evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "repository",
+    "engine_revision",
+    "runtime_contract",
+    "tick_rate_hz",
+    "world_seed",
+    "rules_revision",
+    "input_records_sha256",
+    "renderer_kind",
+    "test_results",
+    "audio_output_owner",
+    "evidence_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "hyr.engine-conformance/v1"
+    },
+    "repository": {
+      "const": "Ivan-VHS/HopeYouRise"
+    },
+    "engine_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40,64}$"
+    },
+    "runtime_contract": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tick_rate_hz": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 240
+    },
+    "world_seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rules_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_records_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40,64}$"
+    },
+    "checkpoint_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40,64}$"
+    },
+    "renderer_kind": {
+      "enum": [
+        "cpu_reference",
+        "native_backend",
+        "test_stub"
+      ]
+    },
+    "test_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "test_id",
+          "passed"
+        ],
+        "properties": {
+          "test_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "result_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40,64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "audio_output_owner": {
+      "const": "Ivan-VHS/VentuSample"
+    },
+    "evidence_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40,64}$"
+    }
+  },
+  "description": "HYR remains game-agnostic. Potreby owns game content/rules. Audio generation/output remains in VentuSample."
+}
