@@ -1,15 +1,10 @@
 <!-- HopeYouRise README · English · top-tier repository identity v1 -->
+<!-- HopeYouRise / editorial README identity 2027 -->
 <div align="center">
-
-# HopeYouRise — Reusable C17 Game Engine
-
-**Deterministic simulation, bounded runtime primitives and portable game integration.**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Runtime-C17-171717?style=for-the-badge" alt="C17 runtime" />
-<img src="https://img.shields.io/badge/Simulation-Deterministic-d4af37?style=for-the-badge" alt="Deterministic simulation" />
-<img src="https://img.shields.io/badge/Renderer-CPU%20reference-171717?style=for-the-badge" alt="CPU reference renderer" />
+<img src="docs/brand/readme-cover-2027.svg" alt="HopeYouRise editorial identity cover" width="100%" />
+<h1>HopeYouRise — Reusable C17 Game Engine</h1>
+<p><strong>Deterministic simulation, bounded runtime primitives and portable game integration.</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## Overview
@@ -98,3 +93,11 @@ Contributions should preserve the separation between engine runtime, Reaper-owne
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). HopeYouRise is the reusable engine. Games that consume it remain separate projects.</sub>
+
+## Visual identity and evidence
+
+The cover is an editorial brand asset, not an engine screenshot. Architecture diagrams explain runtime boundaries and are not proof that a game build is running. A genuine capture must identify the engine commit, consuming-game commit, host platform, renderer, content fixture and execution mode. The editor, reference renderer and standalone runtime have separate maturity and verification states; evidence for one does not certify the others.
+
+---
+
+> 厚积其基，方成其势。
