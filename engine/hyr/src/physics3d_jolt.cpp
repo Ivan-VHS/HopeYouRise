@@ -679,4 +679,128 @@ HyrPhysics3DStatus hyr_physics3d_raycast(
     return HYR_PHYSICS3D_OK;
 }
 
+HyrPhysics3DStatus hyr_physics3d_state_save(
+    HyrPhysics3D *world, uint8_t *output,
+    size_t output_capacity, size_t *out_required_bytes) {
+    if (world == nullptr || out_required_bytes == nullptr ||
+        ranges_overlap(world, sizeof(*world),
+            out_required_bytes, sizeof(*out_required_bytes)) ||
+        ranges_overlap(world->bodies,
+            static_cast<size_t>(world->body_capacity) * sizeof(HyrPhysics3D::BodySlot),
+            out_required_bytes, sizeof(*out_required_bytes))) {
+        return HYR_PHYSICS3D_INVALID;
+    }
+
+    size_t payload_size = 0u;
+    const HyrPhysics3DStatus measure_status = measure_jolt_state(world, &payload_size);
+    if (measure_status != HYR_PHYSICS3D_OK) return measure_status;
+    const size_t required = HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES + payload_size;
+    *out_required_bytes = required;
+    if (output == nullptr || output_capacity < required) {
+        return HYR_PHYSICS3D_BUFFER_SMALL;
+    }
+    if (ranges_overlap(world, sizeof(*world), output, required) ||
+        ranges_overlap(world->bodies,
+            static_cast<size_t>(world->body_capacity) * sizeof(HyrPhysics3D::BodySlot),
+            output, required) ||
+        ranges_overlap(output, required,
+            out_required_bytes, sizeof(*out_required_bytes))) {
+        return HYR_PHYSICS3D_INVALID;
+    }
+
+    HyrSnapshotRecorder recorder(
+        output + HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES, payload_size, false);
+    world->system.SaveState(recorder);
+    if (recorder.IsFailed() || recorder.position() != payload_size) {
+        return HYR_PHYSICS3D_BACKEND_ERROR;
+    }
+
+    std::memcpy(output, "HYRJPS1\0", 8u);
+    write_u32_le(output + 8u, HYR_PHYSICS3D_SNAPSHOT_VERSION);
+    write_u32_le(output + 12u, HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES);
+    write_u32_le(output + 16u, kJoltVersionMajor);
+    write_u32_le(output + 20u, kJoltVersionMinor);
+    write_u32_le(output + 24u, kJoltVersionPatch);
+    write_u64_le(output + 28u, world->topology_generation);
+    write_u32_le(output + 36u, world->body_capacity);
+    write_u32_le(output + 40u, count_active_bodies(world));
+    write_u32_le(output + 44u, count_active_constraints(world));
+    write_u32_le(output + 48u, static_cast<uint32_t>(payload_size));
+    write_u32_le(output + kSnapshotCrcOffset,
+        snapshot_crc32(output, payload_size));
+    return HYR_PHYSICS3D_OK;
+}
+
+HyrPhysics3DStatus hyr_physics3d_state_restore(
+    HyrPhysics3D *world, const uint8_t *snapshot, size_t snapshot_bytes) {
+    if (world == nullptr || snapshot == nullptr ||
+        snapshot_bytes < HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES ||
+        snapshot_bytes > HYR_PHYSICS3D_SNAPSHOT_MAX_BYTES ||
+        ranges_overlap(world, sizeof(*world), snapshot, snapshot_bytes) ||
+        ranges_overlap(world->bodies,
+            static_cast<size_t>(world->body_capacity) * sizeof(HyrPhysics3D::BodySlot),
+            snapshot, snapshot_bytes)) {
+        return HYR_PHYSICS3D_INVALID;
+    }
+    if (std::memcmp(snapshot, "HYRJPS1\0", 8u) != 0 ||
+        read_u32_le(snapshot + 8u) != HYR_PHYSICS3D_SNAPSHOT_VERSION ||
+        read_u32_le(snapshot + 12u) != HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES) {
+        return HYR_PHYSICS3D_CORRUPT;
+    }
+    if (read_u32_le(snapshot + 16u) != kJoltVersionMajor ||
+        read_u32_le(snapshot + 20u) != kJoltVersionMinor ||
+        read_u32_le(snapshot + 24u) != kJoltVersionPatch) {
+        return HYR_PHYSICS3D_STALE;
+    }
+
+    const uint64_t saved_topology = read_u64_le(snapshot + 28u);
+    const uint32_t saved_capacity = read_u32_le(snapshot + 36u);
+    const uint32_t saved_body_count = read_u32_le(snapshot + 40u);
+    const uint32_t saved_constraint_count = read_u32_le(snapshot + 44u);
+    const uint32_t payload_size = read_u32_le(snapshot + 48u);
+    if (static_cast<size_t>(payload_size) +
+            HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES != snapshot_bytes) {
+        return HYR_PHYSICS3D_CORRUPT;
+    }
+    if (saved_topology != world->topology_generation ||
+        saved_capacity != world->body_capacity ||
+        saved_body_count != count_active_bodies(world) ||
+        saved_constraint_count != count_active_constraints(world)) {
+        return HYR_PHYSICS3D_STALE;
+    }
+    if (read_u32_le(snapshot + kSnapshotCrcOffset) !=
+        snapshot_crc32(snapshot, payload_size)) {
+        return HYR_PHYSICS3D_CORRUPT;
+    }
+
+    /* Keep a bounded rollback copy so a malformed Jolt stream cannot leave
+     * this world half-restored if the backend rejects the payload. */
+    size_t backup_size = 0u;
+    const HyrPhysics3DStatus measure_status =
+        measure_jolt_state(world, &backup_size);
+    if (measure_status != HYR_PHYSICS3D_OK) return measure_status;
+
+    std::vector<uint8_t> backup;
+    try {
+        backup.resize(backup_size);
+    } catch (const std::bad_alloc &) {
+        return HYR_PHYSICS3D_CAPACITY;
+    }
+    HyrSnapshotRecorder backup_writer(
+        backup.empty() ? nullptr : backup.data(), backup_size, false);
+    world->system.SaveState(backup_writer);
+    if (backup_writer.IsFailed() || backup_writer.position() != backup_size) {
+        return HYR_PHYSICS3D_BACKEND_ERROR;
+    }
+
+    if (restore_jolt_state(world,
+            snapshot + HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES, payload_size)) {
+        return HYR_PHYSICS3D_OK;
+    }
+
+    const bool rolled_back = restore_jolt_state(
+        world, backup.empty() ? nullptr : backup.data(), backup_size);
+    return rolled_back ? HYR_PHYSICS3D_CORRUPT : HYR_PHYSICS3D_BACKEND_ERROR;
+}
+
 } // extern "C"
