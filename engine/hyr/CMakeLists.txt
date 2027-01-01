@@ -49,6 +49,8 @@ set_target_properties(hyr PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(hyr PRIVATE src/host_linux.c)
+elseif(WIN32)
+    target_sources(hyr PRIVATE src/host_win32.c)
 endif()
 
 if(HYR_ENABLE_JOLT_PHYSICS)
@@ -216,16 +218,19 @@ if(BUILD_TESTING)
         add_executable(test_host_linux tests/test_host_linux.c)
         target_link_libraries(test_host_linux PRIVATE hyr)
         set_target_properties(test_host_linux PROPERTIES
-            C_STANDARD 17
-            C_STANDARD_REQUIRED ON
-            C_EXTENSIONS OFF
-        )
+            C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
         if(NOT MSVC)
             target_compile_options(test_host_linux PRIVATE
-                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
-            )
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
         endif()
         add_test(NAME hyr-test_host_linux COMMAND test_host_linux)
+    elseif(WIN32)
+        add_executable(test_host_win32 tests/test_host_win32.c)
+        target_link_libraries(test_host_win32 PRIVATE hyr user32)
+        set_target_properties(test_host_win32 PROPERTIES
+            C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+        target_compile_options(test_host_win32 PRIVATE /W4 /UNDEBUG)
+        add_test(NAME hyr-test_host_win32 COMMAND test_host_win32)
     endif()
 
     if(HYR_ENABLE_JOLT_PHYSICS)
