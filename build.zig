@@ -12,6 +12,8 @@ const engine_sources = &.{
     "engine/hyr/src/replay.c",
     "engine/hyr/src/techniques.c",
     "engine/hyr/src/texture_import.c",
+    "engine/hyr/src/hyr_particles.c",
+    "engine/hyr/src/hyr_vfx.c",
 };
 
 const test_sources = .{
@@ -21,6 +23,7 @@ const test_sources = .{
     .{ .name = "test_hyr_systems", .path = "engine/hyr/tests/test_hyr_systems.c" },
     .{ .name = "test_hyr_texture", .path = "engine/hyr/tests/test_hyr_texture.c" },
     .{ .name = "test_hyr_replay", .path = "engine/hyr/tests/test_hyr_replay.c" },
+    .{ .name = "test_hyr_vfx", .path = "engine/hyr/tests/test_hyr_vfx.c" },
 };
 
 pub fn build(b: *std.Build) void {
