@@ -22,6 +22,7 @@ add_library(hyr STATIC
     src/hyr_combat.c
     src/hyr_ai.c
     src/hyr_particles.c
+    src/hyr_vfx.c
     src/hyr_camera_rig.c
     src/hyr_system_graph.c
     src/broadphase.c
@@ -162,6 +163,7 @@ if(BUILD_TESTING)
         test_hyr_replay
         test_hyr_rollback
         test_runtime_expansion
+        test_hyr_vfx
     )
         add_executable(${test_name} tests/${test_name}.c)
         target_link_libraries(${test_name} PRIVATE hyr)
