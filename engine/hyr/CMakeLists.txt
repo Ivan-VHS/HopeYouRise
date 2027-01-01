@@ -9,6 +9,7 @@ include(FetchContent)
 option(HYR_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 option(HYR_ENABLE_ZIG_CONFORMANCE "Run the optional Zig numerical/geometry conformance tests" OFF)
 option(HYR_BUILD_TOOLS "Build native HYR command-line tools" ON)
+option(HYR_BUILD_EXAMPLES "Build standalone HYR consumer examples" ON)
 option(HYR_ENABLE_JOLT_PHYSICS "Build the Jolt-backed 3D rigid-body/CCD/joint backend (downloads Jolt 5.6.0)" OFF)
 
 set(CMAKE_C_STANDARD 17)
@@ -150,7 +151,28 @@ if(HYR_BUILD_TOOLS)
     endif()
 endif()
 
+if(HYR_BUILD_EXAMPLES)
+    add_executable(hyr-minimal-game examples/minimal_game/main.c)
+    target_link_libraries(hyr-minimal-game PRIVATE hyr)
+    set_target_properties(hyr-minimal-game PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(hyr-minimal-game PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(hyr-minimal-game PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+endif()
+
 if(BUILD_TESTING)
+    if(HYR_BUILD_EXAMPLES)
+        add_test(NAME hyr-minimal-game-smoke COMMAND hyr-minimal-game)
+    endif()
+
     foreach(test_name IN ITEMS
         test_hyr
         test_render_plus
