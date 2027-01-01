@@ -139,7 +139,7 @@ The event bus transports immutable event records between runtime/game systems. I
 
 The branch `work/hyr-production-foundation-2027-01-01` adds three native foundations; they remain partial integrations:
 
-- `hyr_scene3d.h` / `scene3d.c`: bounded versioned 3D scene documents with hierarchy, transforms, PBR material values, mesh/camera/light/rigid-body authoring components, CRC and atomic validation. It persists rigid-body descriptors, not a live Jolt solver world.
+- `hyr_scene3d.h` / `scene3d.c`: bounded versioned 3D scene documents with hierarchy, transforms, PBR material values, mesh/camera/light/rigid-body authoring components, CRC and atomic validation. The optional Jolt backend also exposes same-world live-state save/restore; durable fresh-world reconstruction remains open.
 - `hyr_render_device.h` / `render_device.c`: Vulkan/WebGPU provider ABI, capability admission, portable frame packet validation, resize and device-loss lifecycle. No hardware Vulkan or WebGPU provider is implemented in this increment.
 - `hyr_net.h` / `net.c`: session/peer-scoped datagram framing, CRC, sequence/replay filtering and acknowledgement bitmap. No socket provider, cryptographic authentication/encryption, reliable transport, matchmaking or rollback coordinator is implemented.
 
