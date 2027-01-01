@@ -27,6 +27,11 @@ add_library(hyr STATIC
     src/broadphase.c
     src/navgrid.c
     src/event_bus.c
+    src/hyr_ope_n.c
+    src/hyr_framework_suite.c
+    src/hyr_novell.c
+    src/hyr_klini.c
+    src/hyr_uuux.c
     src/render.c
     src/render_plus.c
     src/animation.c
@@ -162,6 +167,7 @@ if(BUILD_TESTING)
         test_hyr_replay
         test_hyr_rollback
         test_runtime_expansion
+        test_framework_suite
     )
         add_executable(${test_name} tests/${test_name}.c)
         target_link_libraries(${test_name} PRIVATE hyr)

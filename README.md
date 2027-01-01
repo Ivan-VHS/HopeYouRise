@@ -48,8 +48,7 @@ One mutable simulation world must have exactly one authority. A game can use HYR
 ## Example consuming-game content
 
 <p align="center"><img src="games/potreby/assets/archive/potreby-arena-keyart.svg" alt="Potreby consumer-game arena artwork illustrating a game that can use HopeYouRise" width="100%" /></p>
-<p align="center"><img src="games/potreby/assets/archive/fighters_atlas.png" alt="Potreby consumer-game fighter atlas, not an engine editor screenshot" width="74%" /></p>
-<p align="center"><sub>Example consuming-game assets under <code>games/potreby/</code>. These assets belong to the game integration and are not presented as HopeYouRise engine UI.</sub></p>
+<p align="center"><sub>Scalable vector artwork from the separate Potreby consumer-game integration under <code>games/potreby/</code>; it is not presented as HopeYouRise engine UI.</sub></p>
 
 The artwork above is part of the separate Potreby game integration located under `games/potreby/`. It demonstrates how a game can own its own roster and visual assets while using an engine runtime; it is not an engine screenshot or a claim that those assets are bundled into the generic runtime API.
 
@@ -94,11 +93,11 @@ zig test engine/hyr/zig/src/hyr.zig
 
 ## Repository guide
 
-- `engine/hyr/` — standalone C17 runtime, versioned editor ABI, public headers and native tests.
+- `engine/hyr/` — standalone C17 runtime, versioned editor ABI, public headers, nine-framework suite and native tests.
 - `editor/HyrEditor/` — C# / Avalonia desktop authoring shell.
 - `engine/hyr/zig/` — optional Zig numeric/geometry conformance module.
 - `integrations/reaper/` — Reaper-owned contracts and policy source snapshots.
-- `docs/` — architecture, maturity, staged roadmap, gameplay profiles, verification and integration boundaries.
+- `docs/` — architecture, maturity, staged roadmap, nine-framework suite, gameplay profiles, verification and integration boundaries.
 - `provenance/` — upstream paths, revisions, licences and transfer notes.
 
 ## Provenance and licensing

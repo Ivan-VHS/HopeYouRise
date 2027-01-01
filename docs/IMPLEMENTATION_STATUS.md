@@ -133,3 +133,20 @@ The navigation primitive returns linear cell IDs and total integer path cost. It
 | Atomic drain-through-tick | `hyr_event_drain_through` | Short buffers do not partially consume queued events |
 
 The event bus transports immutable event records between runtime/game systems. It does not dispatch callbacks, perform network I/O or provide audio/device delivery. Consumers still own interpretation and capability checks.
+
+
+## Added HopeYouRise framework suite v1
+
+| Framework | Executable implementation | Responsibility and boundary |
+|---|---|---|
+| OPE-N | `hyr_ope_n.c`, reusing `hyr_system_graph.c` | Phase-ordered execution façade, stable system graph, strictly increasing tick admission; no second scheduler. |
+| j-callback | `hyr_framework_suite.c`, `hyr_callback_*` | Typed synchronous event callbacks, generation-safe tokens, registration-order dispatch, re-entry/mutation rejection. |
+| j-novell | `hyr_novell.c` | Validated branching narrative graph, flag predicates and deterministic transitions; text/localization remain game-owned. |
+| KLINI | `hyr_klini.c` | Bounded interaction candidate filtering and deterministic priority/distance/tie resolution; no world mutation. |
+| Next-gen Actual | `hyr_capability_*` in `hyr_framework_suite.c` | Capability admission requires declared, implemented, tested and qualified evidence plus dependency closure. |
+| New Modern Beast | `hyr_beast_*` in `hyr_framework_suite.c` | Host-supplied CPU/GPU/memory samples, 1/16 EMA, peaks and over-budget counters; no hidden clock or worker. |
+| CodeHH | `hyr_diagnostic_*` in `hyr_framework_suite.c` | Stable numeric diagnostic IDs in a bounded non-overwriting queue. |
+| UUUX | `hyr_uuux.c` | Bounded semantic UI tree, accessible label IDs, deterministic focus order and activation records; rendering/layout stay in providers. |
+| Passife OPEN | `hyr_extension_*` in `hyr_framework_suite.c` | Passive versioned extension descriptors, host-grant subset validation and explicit event callbacks; no dynamic code loading. |
+
+`test_framework_suite.c` covers positive, negative, stale-token, capacity, branch-lock, deterministic tie, focus-order, ABI/capability denial and monotonic tick cases. These are C17 runtime primitives, not production GPU, online, OS, audio or native-code plugin providers.
