@@ -1,59 +1,68 @@
 # Implementation status and evidence
 
-This file distinguishes code present in the imported source from contracts and future work. It is not a percentage-complete claim.
+This file records executable code and the exact scope of each subsystem.
 
-## Implemented in the imported HYR C17 source
+## Core C17 runtime
 
-| Capability | Evidence location | Boundary |
+| Capability | Evidence | Scope |
 |---|---|---|
-| Caller-owned fixed-capacity world and entity lifecycle | engine/hyr/src/hyr.c; engine/hyr/include/hyr/hyr.h | Bounded runtime; handles include world/slot generations |
-| Fixed-step Q16.16 integration | engine/hyr/src/hyr.c | Authoritative ticks; bounded catch-up and overflow checks |
-| Canonical world-state digest | engine/hyr/src/hyr.c | Deterministic divergence evidence, not authentication |
-| Texture registry and shared draw-command generation | engine/hyr/src/hyr.c; engine/hyr/src/render.c | Host-owned immutable pixel memory |
-| CPU ARGB8888 software renderer | engine/hyr/src/render.c | Reference renderer; not a production GPU backend |
-| Bounded BMP-to-ARGB8888 import | engine/hyr/src/texture_import.c | In-memory decode into caller-provided buffers; no file I/O |
-| 2D AABB contact response | engine/hyr/src/physics.c | Limited solver, not general 2D/3D rigid-body physics |
-| 3D AABB geometry/contact foundation | engine/hyr/src/collision.c | Bounded AABB contact/query primitives only |
-| Native CPU rendering helpers and 2D/3D math | engine/hyr/src/render_plus.c | CPU-side algorithms; not a hardware renderer |
-| Tick-based clip playback | engine/hyr/src/animation.c | Bounded sprite animation clock, not a full skeletal graph |
-| Scene save/load and transform edit history | engine/hyr/src/scene.c | Versioned binary format and bounded command history |
-| Snapshot ring and ordered input timeline | engine/hyr/src/rollback.c | Local deterministic primitives; not public online rollback |
-| 35 bounded graphics techniques | engine/hyr/src/techniques.c; engine/hyr/include/hyr/techniques.h | Several techniques are adapted/reference CPU paths; inspect per-technique maturity |
+| Fixed-capacity world and generation-qualified entity lifecycle | `engine/hyr/src/hyr.c`, `include/hyr/hyr.h` | Bounded entity count; caller-owned state |
+| Fixed-step Q16.16 simulation and state hashing | `engine/hyr/src/hyr.c` | Deterministic tick processing and divergence digest |
+| CPU ARGB8888 reference renderer and draw commands | `engine/hyr/src/render.c` | CPU rendering path |
+| 2D AABB contact response and 3D AABB queries | `engine/hyr/src/physics.c`, `src/collision.c` | Limited geometry; not general 3D rigid-body simulation |
+| Scene serialization and transform edit history | `engine/hyr/src/scene.c` | Versioned save/load and bounded undo/redo model |
+| Snapshot ring and ordered input timeline | `engine/hyr/src/rollback.c` | Local rollback primitives; no network coordinator |
+| Animation, texture import and CPU rendering utilities | `src/animation.c`, `src/texture_import.c`, `src/render_plus.c`, `src/techniques.c` | Bounded CPU/runtime features |
 
-## Added Zig conformance implementation
+## Added native asset pipeline
 
-| Capability | Evidence location | Boundary |
+| Capability | Evidence | Scope |
 |---|---|---|
-| Saturating Q16.16 addition/subtraction | engine/hyr/zig/src/hyr.zig | 32-bit signed bounds; no wraparound |
-| Q16.16 multiplication/division | engine/hyr/zig/src/hyr.zig | Truncation toward zero; divide-by-zero is explicit |
-| Deterministic AABB contact selector | engine/hyr/zig/src/hyr.zig | Positive extents only; edge touch excluded; ties choose X |
-| Independent native test workflow | .github/workflows/zig.yml | Zig 0.17.1; execution result must be observed before verification |
+| Deterministic HYRPAK1 package cooker | `engine/hyr/src/pack.c`, `tools/hyr_pack_cook.c` | Up to 256 inputs; path validation; stable sort and IDs; RLE selected only when smaller |
+| Package directory validation | `hyr_pack_open` | Validates magic/version, entry count, names, canonical paths, IDs, payload bounds, duplicate entries and overlaps |
+| Asset integrity | `hyr_pack_crc32`, `hyr_pack_read`, `hyr_pack_stream_verify` | CRC32 detects accidental corruption; it is not a cryptographic signature |
+| Range-based asset reads | `hyr_pack_read_range`, `hyr_pack_stream_read_range` | Callback-backed reads; compressed assets decoded through a bounded scratch buffer |
+| Cooker CLI | `engine/hyr/tools/hyr_pack_cook.c` | `OUTPUT.pack NAME=FILE [...]`; writes a temporary output before rename |
 
-The Zig module is a conformance surface, not a replacement for the authoritative C17 world/runtime. CI execution is pending until a successful run is reported for the exact branch head.
+The package layer is integrated into CMake as `hyr`; the cooker is installed as `hyr-pack-cook`.
 
-## Partial or specified
+## Added Linux host adapter
 
-| Capability | Current state | What is still needed |
+| Capability | Evidence | Scope |
 |---|---|---|
-| 2.5D rendering | CPU technique primitives and descriptors | Integrated scene/render profile, visual regression and measured targets |
-| 3D rendering | CPU helpers and 3D math/geometry foundations | Complete scene pipeline, materials, depth, lighting, GPU backend and target qualification |
-| Physics | Limited 2D AABB response and 3D AABB contact primitives | More shapes, robust broadphase, CCD, constraints and deterministic cross-target fixtures |
-| Animation | Tick-based clip player | Blend graphs, authoring, skeletal deformation and asset pipeline |
-| Scene tools | Save/load and transform undo/redo model | Complete editor UI, inspector, hierarchy and asset browser |
-| Replay | Deterministic state digest, snapshots and input timeline | Versioned persistent replay product format, automated replay coordinator and cross-target certification |
-| Online play | Reaper policy contracts for packets/session/authentication/storage | Trusted transport, cryptographic provider, authority service, latency/loss testing and coordinated rollback |
-| Graphics pipeline | Shared render intent and CPU reference | Shader compilation, resource upload, GPU synchronization, device-loss handling and presentation provider |
+| Native input polling | `engine/hyr/src/host_linux.c`, `include/hyr/hyr_host_linux.h` | Linux evdev character devices; nonblocking read and bounded queue |
+| Device event recovery signal | `hyr_linux_input_poll` | Detects `SYN_DROPPED`; increments a dropped-event counter and resets the local queue |
+| Process launcher | `hyr_linux_process_spawn` | `posix_spawnp`, explicit argv, no shell command construction |
+| Process supervision primitives | `hyr_linux_process_poll`, `hyr_linux_process_terminate` | WNOHANG status polling and SIGTERM request |
+| Least-privilege transition | `hyr_linux_drop_privileges` | Root may clear supplementary groups and drop UID/GID; no privilege elevation |
 
-## Explicitly delegated
+These Linux functions compile into HYR only on Linux. The process API does not provide a job scheduler, sandbox, service manager, or Windows/macOS implementation.
 
-The engine does not create windows, enumerate HID/controllers, own GPU devices, open sockets, perform filesystem discovery, launch processes, manage OS capabilities or load itself into a kernel. Those functions require a Duck user-space provider or another explicitly qualified host.
+## Reaper and Zig integration
 
-## Excluded from this repository
+- Reaper source under `integrations/reaper/` provides game-domain policy and schemas. Those modules do not replace native graphics, transport, filesystem, or device providers.
+- `engine/hyr/zig/src/hyr.zig` provides independently tested Q16.16 and AABB conformance helpers. The C17 runtime remains the sole owner of world state.
 
-Creative audio generation, DSP, sample manipulation, audio-device callback runtimes and audio asset libraries are outside HYR. Keep those in VentuSample or a separately qualified external provider. This import intentionally omits the historical HYR audio implementation and audio-coupled SDL host layer.
+## Verification
 
-The HopeYouRise build and release path does not depend on Python. This does not authorize deleting Python-owned files or workflows from other portfolio repositories.
+Focused local verification for the added native code:
 
-## Verification status
+- `test_pack`: strict C17 compile with `-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`; run passed.
+- `test_pack`: AddressSanitizer + UndefinedBehaviorSanitizer build; run passed.
+- `hyr-pack-cook`: strict C17 compile and end-to-end package generation for raw and RLE assets; passed.
+- `test_host_linux`: strict C17 compile and run; evdev invalid-path handling, no-op privilege-drop path, spawn and process completion passed.
 
-The repository includes five imported native test programs and a CMake/CTest definition. The source test files were transferred from Reaper; they have **not yet been executed in this new repository**. CI is configured to build and run them after the import. Do not mark the import as verified until the workflow is green on the exact branch head.
+The full repository CMake/CTest suite has not yet been run in this execution environment. CI must be green on the branch head before merge.
+
+## Still requiring major native integration
+
+The repository now has real asset cooking/streaming and Linux host services. The following are not yet completed by these changes and must not be implied by the new modules:
+
+- a full GPU device renderer, swapchain lifecycle, shader compiler and presentation integration across Vulkan, Direct3D 12, Metal and WebGPU;
+- general 3D rigid-body simulation with arbitrary-shape continuous collision detection and production joint constraints;
+- Recast/Detour production navigation mesh build, streaming and path-query integration;
+- authenticated online transport, public matchmaking and a coordinated rollback session service;
+- a full visual scene editor and complete game-authoring IDE;
+- kernel modules or privileged drivers.
+
+These are next engineering integrations, not reasons to withhold or mislabel the subsystems already implemented.
