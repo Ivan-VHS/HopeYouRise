@@ -1,5 +1,7 @@
 # HopeYouRise — Product Completion Profile (2027)
 
+
+> **Portfolio baseline:** [Free Toolchain and Product Quality Standard — 2027](https://github.com/Ivan-VHS/Reaper/blob/docs/free-toolchain-standard-2027/docs/FREE_TOOLCHAIN_AND_PRODUCT_QUALITY_2027.md). The shared contract owns default free toolchains, release evidence and common security gates; this profile defines the product-specific implementation.
 **Product boundary:** Reusable host-agnostic C17 game-engine runtime (HYR). Keep game-specific rosters, combat rules, levels, campaign assets and balance in consuming games. Audio/DSP/sample/device modules remain in VentuSample, not HYR.
 
 ## Approved free stack
