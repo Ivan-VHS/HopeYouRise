@@ -162,6 +162,16 @@ int main(void)
     assert(hyr_editor_scene3d_material_list(
         session, scene3d_materials, 2u, &scene3d_required) == HYR_OK);
     assert(scene3d_required == 1u && scene3d_materials[0].roughness == 0.42f);
+    assert(scene3d_materials[0].emissive_rgb[0] == 0.02f);
+
+    assert(hyr_editor_scene3d_entity_clear_component(
+        session, child3d, HYR_SCENE3D_COMPONENT_LIGHT) == HYR_OK);
+    assert(hyr_editor_scene3d_entity_list(
+        session, scene3d_entities, 4u, &scene3d_required) == HYR_OK);
+    assert((scene3d_entities[1].component_mask &
+        HYR_SCENE3D_COMPONENT_LIGHT) == 0u);
+    assert(hyr_editor_scene3d_entity_clear_component(
+        session, child3d, HYR_SCENE3D_COMPONENT_LIGHT) == HYR_OK);
 
     assert(hyr_editor_scene3d_entity_remove(session, child3d) == HYR_OK);
     assert(hyr_editor_scene3d_entity_remove(session, root3d) == HYR_OK);
