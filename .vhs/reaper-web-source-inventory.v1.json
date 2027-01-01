@@ -1,0 +1,87 @@
+{
+  "schema": "reaper.web.source-inventory.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/HopeYouRise",
+  "default_branch": "main",
+  "repository_role": "Reusable game engine and frame-inspector tooling",
+  "canonical_language": "Reaper",
+  "canonical_source_extension": ".rpr",
+  "source_extensions": [
+    ".html",
+    ".htm",
+    ".css",
+    ".js",
+    ".mjs",
+    ".webmanifest"
+  ],
+  "source_counts": {
+    "html": 1,
+    "htm": 0,
+    "css": 1,
+    "js": 0,
+    "mjs": 2,
+    "webmanifest": 0,
+    "total": 4
+  },
+  "sources": [
+    {
+      "path": "tools/frame-inspector/frame-inspector.css",
+      "kind": "css",
+      "blob_sha": "e4fe6e3cfff3dff2c070faaf564930c78a3465f9ee3c500ad6e7165b989c4aac",
+      "target_path": "reaper-migration/sources/tools/frame-inspector/frame-inspector.css.rpr",
+      "status": "inventory",
+      "scope": "tooling",
+      "legacy_retained": true
+    },
+    {
+      "path": "tools/frame-inspector/frame-inspector.mjs",
+      "kind": "javascript",
+      "blob_sha": "3f76cd25d958b8f0987a61c8321a764cf517d88cac851b4c02ad7ddba7ffb24a",
+      "target_path": "reaper-migration/sources/tools/frame-inspector/frame-inspector.mjs.rpr",
+      "status": "inventory",
+      "scope": "tooling",
+      "legacy_retained": true
+    },
+    {
+      "path": "tools/frame-inspector/index.html",
+      "kind": "html",
+      "blob_sha": "9d8a61f133de88792e43aef03a81ca9be6ae3a2348cc1a7a954c3b3be9530be9",
+      "target_path": "reaper-migration/sources/tools/frame-inspector/index.html.rpr",
+      "status": "inventory",
+      "scope": "tooling",
+      "legacy_retained": true
+    },
+    {
+      "path": "tools/frame-inspector/tests/frame-inspector.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "610733c867a1a292eb1b63ff57c05ae2426ad60e5351143f657f47e1db0a66e2",
+      "target_path": "reaper-migration/sources/tools/frame-inspector/tests/frame-inspector.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "test",
+      "legacy_retained": true
+    }
+  ],
+  "policy": {
+    "status": "inventory_only",
+    "old_sources_must_remain_until_parity_verified": true,
+    "target_paths_are_reserved_not_yet_materialized": true,
+    "required_retirement_evidence": [
+      "source_inventory",
+      "parse",
+      "typed_ui_ir",
+      "behavior_parity",
+      "renderer_parity",
+      "interaction_parity",
+      "accessibility_parity",
+      "capability_audit",
+      "differential_tests",
+      "target_build",
+      "rollback"
+    ]
+  },
+  "audit": {
+    "method": "GitHub recursive git tree",
+    "tree_sha": "29d260e678a4781b9cbd4e92a168da51b359d461f23e7ed56d03a1b9ed9a0162",
+    "interpretation": "Includes screens, styles, JS/MJS, tests, tools, archives and vendored integrations; not a count of active UI screens."
+  }
+}

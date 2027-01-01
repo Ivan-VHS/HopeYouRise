@@ -1,0 +1,74 @@
+# HopeYouRise — Reaper-owned editor/frame request contract.
+# The C17 engine remains the sole owner of simulation and render execution.
+export make FRAME_SCHEMA := "hyr.frame-source.v1"
+export make EDITOR_ACTION_SCHEMA := "hyr.editor-action.v1"
+export make MAX_DIMENSION := 65535
+export make MAX_FRAME_BYTES := 536870912
+
+export craft frame_source(asset_id, local_path, width, height, pixel_format, byte_size) {
+    when kind(asset_id) != "text" or size(trim(asset_id)) == 0 or size(asset_id) > 128 {
+        yield [false, [], "asset-id-invalid"]
+    }
+    when kind(local_path) != "text" or size(trim(local_path)) == 0 or
+         starts_with(local_path, "/") or contains(local_path, "..") or contains(local_path, "://") {
+        yield [false, [], "frame-source-must-be-local-relative"]
+    }
+    when kind(width) != "number" or kind(height) != "number" or
+         width < 1 or height < 1 or width > MAX_DIMENSION or height > MAX_DIMENSION or
+         width % 1 != 0 or height % 1 != 0 {
+        yield [false, [], "frame-dimensions-invalid"]
+    }
+    when pixel_format != "rgba8" and pixel_format != "bgra8" {
+        yield [false, [], "pixel-format-unsupported"]
+    }
+    when kind(byte_size) != "number" or byte_size < width * height * 4 or byte_size > MAX_FRAME_BYTES {
+        yield [false, [], "frame-buffer-size-invalid"]
+    }
+    yield [true, [
+        FRAME_SCHEMA, asset_id, local_path, width, height,
+        pixel_format, byte_size, "local-only"
+    ], "ok"]
+}
+
+export craft inspect_frame_request(frame, same_local_session) {
+    when kind(frame) != "list" or size(frame) != 8 or frame[0] != FRAME_SCHEMA {
+        yield [false, [], "frame-source-invalid"]
+    }
+    when same_local_session != true { yield [false, [], "local-editor-session-required"] }
+    yield [true, [
+        "reaper.web.host-action.v1",
+        "hyr.frame.inspect",
+        "hyr.editor.frame.read",
+        false,
+        frame,
+        "c17-frame-inspector-bridge"
+    ], "ok"]
+}
+
+export craft editor_action(action, asset_id, revision, approval) {
+    when not contains(["scene.create", "entity.create", "entity.delete", "transform.set", "animation.set", "scene.save"], action) {
+        yield [false, [], "editor-action-not-supported"]
+    }
+    when kind(asset_id) != "text" or size(trim(asset_id)) == 0 {
+        yield [false, [], "asset-id-required"]
+    }
+    when kind(revision) != "number" or revision < 0 or revision % 1 != 0 {
+        yield [false, [], "editor-revision-invalid"]
+    }
+    when contains(["entity.delete", "scene.save"], action) and approval != true {
+        yield [false, [], "explicit-editor-approval-required"]
+    }
+    yield [true, [
+        EDITOR_ACTION_SCHEMA, action, asset_id, revision,
+        approval == true, "engine-validates-command-before-apply"
+    ], "prepared"]
+}
+
+export craft dispatch_editor_action(plan, current_revision, same_local_session) {
+    when kind(plan) != "list" or size(plan) != 6 or plan[0] != EDITOR_ACTION_SCHEMA {
+        yield "deny-invalid-editor-action"
+    }
+    when plan[3] != current_revision { yield "deny-stale-editor-revision" }
+    when same_local_session != true { yield "deny-session-mismatch" }
+    yield "dispatch-to-versioned-hyr-editor-abi"
+}
