@@ -1,0 +1,11 @@
+ALL-REPOSITORIES / ZERO-N/A — MANDATORY TASK EXECUTION
+- Repository: Ivan-VHS/HopeYouRise. Product role: Reusable game-engine project: standalone bounded C17 HYR runtime, deterministic simulation, CPU reference rendering and staged 2D/2.5D/3D foundations.
+- Every user-assigned task requires a substantive contribution from all 13 repositories in the Reaper portfolio-work-order.json registry. Never omit or label a repository not applicable.
+- Keep one authoritative owner per capability; HYR must still create a distinct role-fit deliverable for every task: engine implementation, C17 test, deterministic fixture, runtime contract, asset boundary, renderer descriptor, Reaper policy adapter, host-integration contract or verification evidence.
+- For each task inspect all 13 repos, assign a unique shared task_id, update .portfolio/task.json, and ensure Reaper's portfolio-work-order.json contains all 13 contributions.
+- A plan, mention, empty stub, copied generic text or unverifiable claim is not a contribution. Every task record needs real deliverable paths and exact verification evidence.
+- Respect the engine's explicit ownership boundaries: HYR owns reusable engine runtime; consuming games own gameplay rules, roster, levels, assets and balance; Reaper owns game-policy contracts; Duck host integration uses explicit user-space adapters; VentuSample or a qualified provider owns audio.
+- Do not claim production Vulkan/D3D/Metal/WebGPU backends, complete 3D physics, online transport, OS privileges or unfinished blueprint items without actual code and target evidence.
+- Reaper is the portfolio coordinator and global verification owner. Product names: Duck is the OS; DAK is its repository slug. Reaper is the programming language.
+- This mandate supersedes older wording that could be read as permitting a repository to be skipped.
+
