@@ -1,15 +1,10 @@
 <!-- HopeYouRise README · Українська · top-tier repository identity v1 -->
+<!-- HopeYouRise / editorial README identity 2027 -->
 <div align="center">
-
-# HopeYouRise — універсальний ігровий рушій на C17
-
-**Детермінована симуляція, обмежені примітиви середовища виконання та переносна інтеграція ігор.**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Runtime-C17-171717?style=for-the-badge" alt="C17 runtime" />
-<img src="https://img.shields.io/badge/Simulation-Deterministic-d4af37?style=for-the-badge" alt="Deterministic simulation" />
-<img src="https://img.shields.io/badge/Renderer-CPU%20reference-171717?style=for-the-badge" alt="CPU reference renderer" />
+<img src="docs/brand/readme-cover-2027.svg" alt="HopeYouRise editorial identity cover" width="100%" />
+<h1>HopeYouRise — універсальний ігровий рушій на C17</h1>
+<p><strong>Детермінована симуляція, обмежені примітиви середовища виконання та переносна інтеграція ігор.</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## Огляд
@@ -98,3 +93,11 @@ Contributions should preserve the separation between engine runtime, Reaper-owne
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). HopeYouRise є універсальним рушієм. Ігри, що його використовують, залишаються окремими проєктами.</sub>
+
+## Візуальна айдентика та докази
+
+Обкладинка є редакційним бренд-матеріалом, а не скриншотом рушія. Архітектурні схеми пояснюють межі runtime, але не доводять, що ігрова збірка запущена. Справжній кадр має зазначати коміт рушія, коміт гри-споживача, платформу хоста, рендерер, тестовий вміст і режим виконання. Редактор, еталонний рендерер і standalone-runtime мають окремі стани зрілості та перевірки; докази для одного не сертифікують інші.
+
+---
+
+> 厚积其基，方成其势。
