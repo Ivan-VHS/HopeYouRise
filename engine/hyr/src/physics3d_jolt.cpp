@@ -19,6 +19,7 @@
 #include <Jolt/Physics/Constraints/FixedConstraint.h>
 #include <Jolt/Physics/Constraints/HingeConstraint.h>
 #include <Jolt/Physics/PhysicsSystem.h>
+#include <Jolt/Physics/StateRecorder.h>
 #include <Jolt/RegisterTypes.h>
 
 #include <cmath>
@@ -26,6 +27,7 @@
 #include <cstring>
 #include <mutex>
 #include <new>
+#include <vector>
 
 using namespace JPH;
 
@@ -91,6 +93,118 @@ Quat quat4(const float v[4]) {
 }
 bool valid_handle(HyrPhysics3DBodyHandle h) { return h.index != 0 && h.generation != 0; }
 bool valid_handle(HyrPhysics3DConstraintHandle h) { return h.index != 0 && h.generation != 0; }
+
+constexpr uint32_t kJoltVersionMajor = 5u;
+constexpr uint32_t kJoltVersionMinor = 6u;
+constexpr uint32_t kJoltVersionPatch = 0u;
+constexpr size_t kSnapshotCrcOffset = HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES - 4u;
+
+class HyrSnapshotRecorder final : public StateRecorder {
+public:
+    HyrSnapshotRecorder(uint8_t *data, size_t capacity, bool reading)
+        : data_(data), capacity_(capacity), reading_(reading) {}
+
+    void WriteBytes(const void *input, size_t byte_count) override {
+        if (reading_ || failed_) {
+            failed_ = true;
+            return;
+        }
+        if (byte_count > capacity_ - position_ ||
+            (byte_count != 0u && input == nullptr)) {
+            failed_ = true;
+            return;
+        }
+        if (data_ != nullptr && byte_count != 0u) {
+            std::memcpy(data_ + position_, input, byte_count);
+        }
+        position_ += byte_count;
+    }
+
+    void ReadBytes(void *output, size_t byte_count) override {
+        if (!reading_ || failed_) {
+            failed_ = true;
+            eof_ = true;
+            return;
+        }
+        if (byte_count > capacity_ - position_ ||
+            (byte_count != 0u && (data_ == nullptr || output == nullptr))) {
+            failed_ = true;
+            eof_ = true;
+            return;
+        }
+        if (byte_count != 0u) {
+            std::memcpy(output, data_ + position_, byte_count);
+        }
+        position_ += byte_count;
+    }
+
+    bool IsEOF() const override { return eof_; }
+    bool IsFailed() const override { return failed_; }
+    size_t position() const { return position_; }
+
+private:
+    uint8_t *data_ = nullptr;
+    size_t capacity_ = 0u;
+    size_t position_ = 0u;
+    bool reading_ = false;
+    bool failed_ = false;
+    bool eof_ = false;
+};
+
+void write_u32_le(uint8_t *output, uint32_t value) {
+    output[0] = static_cast<uint8_t>(value);
+    output[1] = static_cast<uint8_t>(value >> 8u);
+    output[2] = static_cast<uint8_t>(value >> 16u);
+    output[3] = static_cast<uint8_t>(value >> 24u);
+}
+
+void write_u64_le(uint8_t *output, uint64_t value) {
+    write_u32_le(output, static_cast<uint32_t>(value));
+    write_u32_le(output + 4u, static_cast<uint32_t>(value >> 32u));
+}
+
+uint32_t read_u32_le(const uint8_t *input) {
+    return static_cast<uint32_t>(input[0]) |
+        (static_cast<uint32_t>(input[1]) << 8u) |
+        (static_cast<uint32_t>(input[2]) << 16u) |
+        (static_cast<uint32_t>(input[3]) << 24u);
+}
+
+uint64_t read_u64_le(const uint8_t *input) {
+    return static_cast<uint64_t>(read_u32_le(input)) |
+        (static_cast<uint64_t>(read_u32_le(input + 4u)) << 32u);
+}
+
+uint32_t update_crc32(uint32_t crc, const uint8_t *data, size_t size) {
+    for (size_t index = 0u; index < size; ++index) {
+        crc ^= data[index];
+        for (uint32_t bit = 0u; bit < 8u; ++bit) {
+            const uint32_t mask = static_cast<uint32_t>(-
+                static_cast<int32_t>(crc & 1u));
+            crc = (crc >> 1u) ^ (UINT32_C(0xedb88320) & mask);
+        }
+    }
+    return crc;
+}
+
+uint32_t snapshot_crc32(const uint8_t *snapshot, size_t payload_size) {
+    uint32_t crc = UINT32_C(0xffffffff);
+    crc = update_crc32(crc, snapshot, kSnapshotCrcOffset);
+    crc = update_crc32(crc,
+        snapshot + HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES, payload_size);
+    return ~crc;
+}
+
+bool ranges_overlap(
+    const void *left, size_t left_size,
+    const void *right, size_t right_size) {
+    const uintptr_t left_begin = reinterpret_cast<uintptr_t>(left);
+    const uintptr_t right_begin = reinterpret_cast<uintptr_t>(right);
+    if (left_size > UINTPTR_MAX - left_begin ||
+        right_size > UINTPTR_MAX - right_begin) return true;
+    return left_begin < right_begin + right_size &&
+        right_begin < left_begin + left_size;
+}
 
 } // namespace
 
