@@ -31,7 +31,7 @@ assert(payload["rounding"] == "truncate-toward-zero", "rounding contract mismatc
 assert(size(payload["cases"]) >= 5, "numeric fixture corpus is incomplete")
 
 each item in payload["cases"] {
-    make observed := 0
+    vary observed := 0
     when item["op"] == "add" {
         change observed := item["a"] + item["b"]
     }
