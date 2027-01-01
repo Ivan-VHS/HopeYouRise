@@ -22,6 +22,10 @@ For an absent remote frame, the coordinator repeats the most recent confirmed fr
 
 A late frame that differs from input previously applied to a simulated tick marks the earliest correction. On the next advance, HYR restores that tick's world snapshot and custom game-state snapshot, discards later world snapshots, rebuilds the confirmed-input cache and resimulates to the old head. Identical late frames simply replace the predicted marker with a confirmed record and do not trigger unnecessary replay.
 
+## History maintenance
+
+Call `hyr_session_prune_before` as the oldest correctable tick advances. HYR keeps one latest confirmed pre-floor input per player as a prediction baseline, retains all frames at/after the floor, and releases older world/custom snapshots and applied-input slots. The floor is monotonic; late frames older than it are rejected. Choose the floor consistently with network latency and the rollback budget.
+
 ## Packet and trust boundary
 
 The existing HYR packet codec remains the wire envelope. The caller supplies `authenticated_peer_id` only after the transport has authenticated the sender. HYR checks that every frame in the packet belongs to that peer, checks monotonic packet/frame sequences, validates the entire decoded batch and available timeline capacity before publishing any frame.

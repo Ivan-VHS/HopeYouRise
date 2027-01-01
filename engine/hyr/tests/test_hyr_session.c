@@ -154,6 +154,16 @@ int main(void) {
     assert(report.simulated_steps == 2u);
     assert(game_state.score == 5u);
 
+    assert(hyr_session_prune_before(&session, 2u) == HYR_SESSION_OK);
+    assert(session.history_floor_tick == 2u);
+    assert(session.timeline.count == 4u);
+    {
+        HyrNetInputFrame too_old = local_input;
+        too_old.tick = 1u;
+        too_old.sequence = 5u;
+        assert(hyr_session_submit_local_input(&session, too_old) == HYR_SESSION_TOO_OLD);
+    }
+
     puts("HYR session coordinator tests: PASS");
     return 0;
 }

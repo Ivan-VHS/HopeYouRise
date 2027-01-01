@@ -2,6 +2,16 @@ const std = @import("std");
 
 const engine_sources = &.{
     "engine/hyr/src/hyr.c",
+    "engine/hyr/src/input.c",
+    "engine/hyr/src/hyr_combat.c",
+    "engine/hyr/src/hyr_ai.c",
+    "engine/hyr/src/hyr_particles.c",
+    "engine/hyr/src/hyr_camera_rig.c",
+    "engine/hyr/src/hyr_system_graph.c",
+    "engine/hyr/src/broadphase.c",
+    "engine/hyr/src/navgrid.c",
+    "engine/hyr/src/event_bus.c",
+    "engine/hyr/src/pack.c",
     "engine/hyr/src/render.c",
     "engine/hyr/src/render_plus.c",
     "engine/hyr/src/animation.c",

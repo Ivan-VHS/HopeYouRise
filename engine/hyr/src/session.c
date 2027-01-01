@@ -37,6 +37,7 @@ static HyrSessionStatus session_validate_frame_window(
     const HyrSessionCoordinator *session, HyrNetInputFrame frame) {
     const uint64_t current = session->simulated_tick;
     if (frame.tick < session->initial_tick) return HYR_SESSION_STALE;
+    if (frame.tick < session->history_floor_tick) return HYR_SESSION_TOO_OLD;
     if (frame.tick < current &&
         current - frame.tick > (uint64_t)session->rollback_window_ticks) {
         return HYR_SESSION_TOO_OLD;
@@ -135,6 +136,7 @@ HyrSessionStatus hyr_session_init(
     session->session_id = config->session_id;
     session->world_id = world_id;
     session->initial_tick = config->initial_tick;
+    session->history_floor_tick = config->initial_tick;
     session->simulated_tick = config->initial_tick;
     session->pending_rollback_tick = HYR_SESSION_INVALID_TICK;
     session->player_count = config->player_count;
@@ -231,6 +233,95 @@ HyrSessionStatus hyr_session_submit_authenticated_packet(
     for (index = 0u; index < frame_count; ++index) {
         session_record_applied_input(session, frames[index]);
     }
+    return HYR_SESSION_OK;
+}
+
+
+static int session_frame_before(const HyrNetInputFrame *left, const HyrNetInputFrame *right) {
+    return left->tick < right->tick ||
+        (left->tick == right->tick && left->player_id < right->player_id);
+}
+
+HyrSessionStatus hyr_session_prune_before(HyrSessionCoordinator *session, uint64_t tick) {
+    HyrNetInputFrame baseline[HYR_SESSION_MAX_PLAYERS];
+    uint8_t has_baseline[HYR_SESSION_MAX_PLAYERS] = {0u};
+    size_t read_index;
+    size_t write_index = 0u;
+    size_t index;
+    size_t previous_next_write;
+    uint32_t player;
+
+    if (session == NULL || session->initialized != 1u ||
+        tick < session->history_floor_tick || tick > session->simulated_tick) {
+        return HYR_SESSION_INVALID;
+    }
+    if (tick == session->history_floor_tick) return HYR_SESSION_OK;
+
+    /* Keep the newest pre-floor input per player as the prediction baseline
+       needed if the oldest retained tick later has to be replayed. */
+    for (read_index = 0u; read_index < session->timeline.count; ++read_index) {
+        const HyrNetInputFrame frame = session->timeline.frames[read_index];
+        player = frame.player_id;
+        if (player >= session->player_count || frame.tick >= tick) continue;
+        if (has_baseline[player] == 0u || frame.tick > baseline[player].tick) {
+            baseline[player] = frame;
+            has_baseline[player] = 1u;
+        }
+    }
+
+    /* Compact retained frames first, then insert at most one baseline per player. */
+    for (read_index = 0u; read_index < session->timeline.count; ++read_index) {
+        const HyrNetInputFrame frame = session->timeline.frames[read_index];
+        if (frame.tick >= tick) {
+            session->timeline.frames[write_index] = frame;
+            ++write_index;
+        }
+    }
+    session->timeline.count = write_index;
+
+    for (player = 0u; player < session->player_count; ++player) {
+        size_t insert_at;
+        if (has_baseline[player] == 0u) continue;
+        insert_at = session->timeline.count;
+        while (insert_at > 0u &&
+            session_frame_before(&baseline[player],
+                &session->timeline.frames[insert_at - 1u])) {
+            session->timeline.frames[insert_at] =
+                session->timeline.frames[insert_at - 1u];
+            --insert_at;
+        }
+        session->timeline.frames[insert_at] = baseline[player];
+        ++session->timeline.count;
+    }
+
+    /* Old frames cannot be corrected after the floor moves forward. */
+    previous_next_write = session->rollback.next_write;
+    session->rollback.count = 0u;
+    session->rollback.next_write = session->rollback.capacity;
+    for (index = 0u; index < session->rollback.capacity; ++index) {
+        HyrRollbackEntry *entry = &session->rollback.entries[index];
+        if (entry->valid == 1u && entry->tick < tick) entry->valid = 0u;
+        if (entry->valid == 1u) {
+            ++session->rollback.count;
+        } else if (session->rollback.next_write == session->rollback.capacity) {
+            session->rollback.next_write = index;
+        }
+    }
+    if (session->rollback.next_write == session->rollback.capacity) {
+        session->rollback.next_write = previous_next_write % session->rollback.capacity;
+    }
+
+    for (index = 0u; index < HYR_SESSION_MAX_ROLLBACK_TICKS + 1u; ++index) {
+        if (session->applied[index].valid == 1u &&
+            session->applied[index].tick < tick) {
+            session->applied[index].valid = 0u;
+        }
+        if (session->snapshots[index].valid == 1u &&
+            session->snapshots[index].tick < tick) {
+            session->snapshots[index].valid = 0u;
+        }
+    }
+    session->history_floor_tick = tick;
     return HYR_SESSION_OK;
 }
 

@@ -76,6 +76,7 @@ typedef struct HyrSessionCoordinator {
     uint64_t session_id;
     uint64_t world_id;
     uint64_t initial_tick;
+    uint64_t history_floor_tick;
     uint64_t simulated_tick;
     uint64_t pending_rollback_tick;
     uint32_t player_count;
@@ -136,6 +137,9 @@ HyrSessionStatus hyr_session_submit_authenticated_packet(
     uint64_t authenticated_peer_id,
     const uint8_t *packet,
     size_t packet_bytes);
+
+/* Retain one confirmed baseline frame per player and all frames at/after tick. */
+HyrSessionStatus hyr_session_prune_before(HyrSessionCoordinator *session, uint64_t tick);
 
 HyrSessionStatus hyr_session_advance(
     HyrSessionCoordinator *session,
