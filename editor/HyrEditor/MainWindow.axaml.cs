@@ -438,12 +438,18 @@ public sealed partial class MainWindow : Window
 
     private static int ToQ16(double value)
     {
-        if (!double.IsFinite(value) || value < -32_768 || value > 32_768)
+        if (!double.IsFinite(value))
         {
-            throw new ArgumentOutOfRangeException(nameof(value), "Value must be finite and within the Q16.16 range.");
+            throw new ArgumentOutOfRangeException(nameof(value), "Q16.16 values must be finite.");
         }
 
-        return checked((int)Math.Round(value * 65_536.0, MidpointRounding.AwayFromZero));
+        var rounded = Math.Round(value * 65_536.0, MidpointRounding.AwayFromZero);
+        if (!double.IsFinite(rounded) || rounded < int.MinValue || rounded > int.MaxValue)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), "Value is outside the signed Q16.16 representable range.");
+        }
+
+        return checked((int)rounded);
     }
 
     private static string FromQ16(int value) =>
