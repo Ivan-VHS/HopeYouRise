@@ -38,6 +38,28 @@ The package layer is integrated into CMake as `hyr`; the cooker is installed as 
 
 These Linux functions compile into HYR only on Linux. The process API does not provide a job scheduler, sandbox, service manager, or Windows/macOS implementation.
 
+## Added Jolt 3D rigid-body backend
+
+| Capability | Evidence | Scope |
+|---|---|---|
+| Rigid-body world with generation-checked handles | `engine/hyr/src/physics3d_jolt.cpp`, `include/hyr/hyr_physics3d.h` | Jolt 5.6.0; serialized mutation/step calls per world |
+| 3D body shapes | `hyr_physics3d_create_body` | Box, sphere, capsule and convex hull (bounded to 256 input points) |
+| Continuous collision detection | `BodyCreationSettings::mMotionQuality = LinearCast` | Jolt linear-cast CCD for dynamic bodies; not a claim that every arbitrary concave mesh uses CCD |
+| Rigid-body constraints | `hyr_physics3d_create_fixed_joint`, `hyr_physics3d_create_hinge_joint` | Fixed and angle-limited hinge joints |
+| Forces, impulses, state and ray queries | `hyr_physics3d_add_force`, `add_impulse`, `get_body_state`, `raycast` | Exposed through the HYR C ABI |
+| Dependency/build integration | `engine/hyr/CMakeLists.txt` | Optional, pinned Jolt v5.6.0; `HYR_ENABLE_JOLT_PHYSICS=ON` |
+
+## Added Recast/Detour navigation backend
+
+| Capability | Evidence | Scope |
+|---|---|---|
+| Walkable mesh build from indexed triangles | `engine/hyr/src/navmesh_recast.cpp`, `include/hyr/hyr_navmesh.h` | Recast 1.6.0; slope, clearance, ledge, radius, region and contour pipeline |
+| Polygon/detail mesh generation | `rcBuildPolyMesh`, `rcBuildPolyMeshDetail`, `dtCreateNavMeshData` | One single-tile navigation mesh per build |
+| Nearest polygon and path query | `hyr_navmesh_closest_point`, `hyr_navmesh_find_path` | Detour corridor plus straight-path output; bounded output and query buffers |
+| Dependency/build integration | `engine/hyr/CMakeLists.txt` | Optional, pinned Recast Navigation v1.6.0; `HYR_ENABLE_RECAST_NAVIGATION=ON` |
+
+The navigation adapter currently builds a single tile from static indexed triangle geometry. Streaming/multi-tile world management, dynamic obstacle updates and crowd simulation are separate integration work.
+
 ## Reaper and Zig integration
 
 - Reaper source under `integrations/reaper/` provides game-domain policy and schemas. Those modules do not replace native graphics, transport, filesystem, or device providers.
@@ -52,17 +74,13 @@ Focused local verification for the added native code:
 - `hyr-pack-cook`: strict C17 compile and end-to-end package generation for raw and RLE assets; passed.
 - `test_host_linux`: strict C17 compile and run; evdev invalid-path handling, no-op privilege-drop path, spawn and process completion passed.
 
-The full repository CMake/CTest suite has not yet been run in this execution environment. CI must be green on the branch head before merge.
+The full repository CMake/CTest suite and the new Jolt/Recast C++ integration build have not yet been executed in this container. GitHub Actions now has a dedicated job that configures both pinned dependencies, compiles the backend adapters and runs the native tests; merge verification requires that job to pass on the exact branch head.
 
-## Still requiring major native integration
+## Remaining major integration work
 
-The repository now has real asset cooking/streaming and Linux host services. The following are not yet completed by these changes and must not be implied by the new modules:
+- Hardware GPU device creation, swapchain/presentation and shader compilation across Vulkan, Direct3D 12, Metal and WebGPU. CPU draw commands/reference rendering are not a hardware backend.
+- Authenticated online transport, a matchmaking service and a production rollback session coordinator.
+- A full graphical scene editor and game-authoring IDE.
+- Kernel-mode driver/module integration. The current Linux adapter remains user-space and least-privilege; it does not install or load kernel code.
 
-- a full GPU device renderer, swapchain lifecycle, shader compiler and presentation integration across Vulkan, Direct3D 12, Metal and WebGPU;
-- general 3D rigid-body simulation with arbitrary-shape continuous collision detection and production joint constraints;
-- Recast/Detour production navigation mesh build, streaming and path-query integration;
-- authenticated online transport, public matchmaking and a coordinated rollback session service;
-- a full visual scene editor and complete game-authoring IDE;
-- kernel modules or privileged drivers.
-
-These are next engineering integrations, not reasons to withhold or mislabel the subsystems already implemented.
+These are not marked implemented merely because the runtime now has rendering abstractions, local rollback primitives or native OS adapter interfaces. They require their own backend code and end-to-end tests.
