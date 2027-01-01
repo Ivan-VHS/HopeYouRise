@@ -66,3 +66,17 @@ The repository now has real asset cooking/streaming and Linux host services. The
 - kernel modules or privileged drivers.
 
 These are next engineering integrations, not reasons to withhold or mislabel the subsystems already implemented.
+
+## Added persistent replay envelope (HYRRP1)
+
+| Capability | Evidence | Scope |
+|---|---|---|
+| Versioned little-endian replay header | `engine/hyr/include/hyr/hyr_replay.h`, `engine/hyr/src/replay.c` | Fixed 96-byte header with tick rate, game/runtime/Reaper policy revisions, deterministic seed, world ID, initial tick and initial state digest |
+| Ordered input records and checkpoints | `hyr_replay_encode`, `hyr_replay_decode` | Bounded caller-owned buffers; 65,536 maximum input frames and checkpoints; ordered by tick/player and strictly increasing per-player sequence |
+| Corruption detection | HYRRP1 CRC32 | Detects accidental corruption only; not authenticity, identity, MAC or anti-cheat |
+| Replay regression tests | `engine/hyr/tests/test_hyr_replay.c` | Round-trip, signed axis extrema, buffer bounds/no partial output, invalid versions, corrupted bytes and ordering failures |
+| Build integration | `engine/hyr/CMakeLists.txt`, root `build.zig` | CMake/CTest and a native Zig C17 library/test graph; CMake remains available |
+
+The replay codec is memory-only: it does not allocate, access files, open sockets or mutate a world. Duck owns explicit host file I/O; Reaper owns revision and command admission; Potreby (or another consumer) owns game-state replay semantics. Audio buffers remain outside the replay format.
+
+Focused replay-codec verification passed with strict C17 warnings treated as errors and with AddressSanitizer/UndefinedBehaviorSanitizer. The full repository CMake/CTest suite, Reaper policy suite and Zig build/test still require execution on the exact PR head. The local environment did not have Zig installed.
