@@ -2,15 +2,16 @@
   "schema_version": 1,
   "task_id": "2027-01-01-all-repositories-zero-na-rollout",
   "repository": "Ivan-VHS/HopeYouRise",
-  "contribution": "Translate each portfolio task into an engine-owned runtime primitive, deterministic simulation or replay contract, bounded resource/asset fixture, renderer descriptor, native C17 test or explicit host-integration boundary; keep game-domain rules with consuming games and audio outside HYR.",
+  "contribution": "Add a reproducible release-evidence build for the engine-owned integration contract: validate the manifest, package the real README and contract metadata, bind the archive to the exact commit, and verify a SHA-256 checksum without claiming a nonexistent executable runtime.",
   "deliverables": [
     "README.md",
     "SYSTEM_CONTEXT.prompt",
     "ALL_REPOSITORIES_EXECUTION_STANDARD.md",
     "docs/PORTFOLIO_TASK_INTEGRATION.md",
     ".portfolio/task.json",
-    ".github/workflows/portfolio-task.yml"
+    ".github/workflows/portfolio-task.yml",
+    ".github/workflows/contract-evidence-release.yml"
   ],
-  "evidence": "Existing HopeYouRise Engine README and ownership boundaries inspected; GitHub contents writes establish the engine-specific participation contract and the local CI workflow validates deliverable paths.",
+  "evidence": "Release workflow, repository manifest and README are the concrete task artifacts; GitHub Actions validates archive contents, immutable source identity and SHA-256 before artifact upload.",
   "status": "implemented"
 }
