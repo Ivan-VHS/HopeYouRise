@@ -26,8 +26,8 @@
   ],
   "repository_role": "Reusable game-engine editor and tooling UI; use shared fonts for tooling while preserving per-game font assets and rendering.",
   "integration_guidance": "Use shared locale profiles for engine tooling; keep game-rendered typography and game asset pipelines separately configurable.",
-  "status": "BUILD_TIME_EMBEDDING_READY_CANONICAL_RELEASE_PENDING",
-  "font_binary_delivery": "workflow_downloads_and_commits_verified_release_after_publication",
+  "status": "PULL_REQUEST_EMBEDDING_READY_CANONICAL_RELEASE_PENDING",
+  "font_binary_delivery": "workflow_downloads_verifies_and_opens_reviewable_pr_after_canonical_release",
   "policy": [
     "Do not fabricate or rename font binaries.",
     "Do not claim a custom family is installed until its real binary and SHA-256 have been verified.",
