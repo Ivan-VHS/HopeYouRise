@@ -104,5 +104,19 @@ int main(void) {
     source.materials[0].metallic = 1.5f;
     assert(hyr_scene3d_validate(&source) == HYR_SCENE3D_INVALID);
 
+    /* Inactive component storage is not part of the document and is
+     * canonicalized to zero, even when a caller has not initialized it. */
+    make_document(&source);
+    memset(&source.entities[0].light, 0xFF, sizeof(source.entities[0].light));
+    assert(hyr_scene3d_encode(&source, encoded, sizeof(encoded), &required) ==
+        HYR_SCENE3D_OK);
+    assert(hyr_scene3d_decode(&restored, encoded, required) == HYR_SCENE3D_OK);
+    assert(restored.entities[0].light.intensity == 0.0f);
+    assert(restored.entities[0].light.color_rgb[0] == 0.0f);
+
+    /* Output buffers may not alias the source document or size result. */
+    assert(hyr_scene3d_encode(&source, (uint8_t *)&source,
+        sizeof(source), &required) == HYR_SCENE3D_INVALID);
+
     return 0;
 }
