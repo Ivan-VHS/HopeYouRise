@@ -477,11 +477,12 @@ static void test_event_bus_order_and_atomic_drain(void) {
         == HYR_EVENT_ORDER);
 
     memset(drained, 0x5a, sizeof(drained));
-    const HyrEvent sentinel = drained[0];
+    uint8_t sentinel[sizeof(HyrEvent)];
+    memcpy(sentinel, &drained[0], sizeof(sentinel));
     assert(hyr_event_drain_through(&bus, 1u, drained, 1u, &required)
         == HYR_EVENT_BUFFER_SMALL);
     assert(required == 2u && hyr_event_pending_count(&bus) == 3u);
-    assert(memcmp(&drained[0], &sentinel, sizeof(sentinel)) == 0);
+    assert(memcmp(&drained[0], sentinel, sizeof(sentinel)) == 0);
     assert(hyr_event_drain_through(&bus, 1u, drained, 4u, &required)
         == HYR_EVENT_OK);
     assert(required == 2u && drained[0].sequence == 1u && drained[1].sequence == 2u);
