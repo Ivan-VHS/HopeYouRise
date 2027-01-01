@@ -1,0 +1,185 @@
+{
+  "schema": "ivhs.sovereign-roadmap.binding.v1",
+  "roadmap_id": "ivhs.sovereign-roadmap",
+  "roadmap_version": "2027.1",
+  "canonical": {
+    "repository": "Ivan-VHS/Reaper",
+    "markdown": "SOVEREIGN-ROADMAP.md",
+    "machine_contract": "sovereign-roadmap.v1.json",
+    "url": "https://github.com/Ivan-VHS/Reaper/blob/main/sovereign-roadmap.v1.json"
+  },
+  "repository": {
+    "id": "hope-you-rise",
+    "name": "HopeYouRise",
+    "role": "Reusable C17 game engine; not a game",
+    "focus": "Deterministic simulation, world/entity primitives, collision, CPU reference rendering, serialization, input and rollback foundations.",
+    "first_work": "HYR-001",
+    "constraints": [
+      "Keep engine APIs game-agnostic; Potreby is a separate consumer.",
+      "Keep deterministic fixed-step simulation and stable state hashing.",
+      "Do not claim GPU/renderer/rollback maturity without target evidence.",
+      "Do not add audio-production modules; consume approved assets/events where needed."
+    ],
+    "task_ids": [
+      "HYR-001",
+      "HYR-002",
+      "HYR-003",
+      "HYR-004",
+      "HYR-005",
+      "HYR-006",
+      "HYR-007"
+    ]
+  },
+  "phase_order": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6"
+  ],
+  "task_source": "canonical.tasks filtered by owner == repository.id",
+  "tasks": [
+    {
+      "id": "HYR-001",
+      "owner": "hope-you-rise",
+      "phase": "S5",
+      "title": "Freeze reusable C17 engine core and public API boundaries",
+      "dependencies": [],
+      "acceptance": "game-agnostic API and ABI tests; no Potreby-specific rules in engine",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "HYR-002",
+      "owner": "hope-you-rise",
+      "phase": "S5",
+      "title": "Harden deterministic world, entities, collision and physics",
+      "dependencies": [
+        "HYR-001"
+      ],
+      "acceptance": "fixed-step, entity generations, collision edge cases and state hash tests",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "HYR-003",
+      "owner": "hope-you-rise",
+      "phase": "S5",
+      "title": "Verify CPU reference renderer and render-command contract",
+      "dependencies": [
+        "HYR-001"
+      ],
+      "acceptance": "golden frames and bounded texture/resource tests",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "HYR-004",
+      "owner": "hope-you-rise",
+      "phase": "S5",
+      "title": "Complete asset, scene, input and animation data workflows",
+      "dependencies": [
+        "HYR-002",
+        "HYR-003"
+      ],
+      "acceptance": "versioned serialization, deterministic input and animation fixtures",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "HYR-005",
+      "owner": "hope-you-rise",
+      "phase": "S5",
+      "title": "Verify replay/rollback foundations and consuming game integration",
+      "dependencies": [
+        "HYR-002",
+        "HYR-004"
+      ],
+      "acceptance": "same inputs yield same digest; Potreby consumer integration evidence",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "HYR-006",
+      "owner": "hope-you-rise",
+      "phase": "S5",
+      "title": "Stabilize HopeYouRise Studio editor-to-engine ABI and project contract",
+      "dependencies": [
+        "HYR-001",
+        "HYR-004"
+      ],
+      "acceptance": "editor/engine public ABI, version negotiation, native bridge ownership/lifecycle, project serialization and compatibility policy are documented and covered by native plus editor consumer fixtures; editor is not represented as GPU-capable without provider evidence",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "HYR-007",
+      "owner": "hope-you-rise",
+      "phase": "S2",
+      "title": "Enforce and complete the portfolio SVG asset floor in HopeYouRise",
+      "dependencies": [
+        "RPR-014"
+      ],
+      "acceptance": "Baseline audit: 3 SVG files, 2 below 209920 bytes as of 2027-01-01. all 3 SVG files meet the floor; expand the two undersized brand assets with meaningful vector content/metadata and preserve engine/editor branding output. No meaningless padding, invalid XML or visual/functional regressions.",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "high"
+    }
+  ],
+  "generated_from": {
+    "repository": "Ivan-VHS/Reaper",
+    "path": "sovereign-roadmap.v1.json",
+    "blob_sha": "fd95fe6060b0b294b42e82d220b257b1d670580a",
+    "branch": "governance/sovereign-roadmap-2027-01-01"
+  },
+  "portfolio_policies": {
+    "svg": {
+      "minimum_bytes": 209920,
+      "minimum_kib": 205,
+      "all_repositories": true,
+      "require_well_formed_xml": true,
+      "preserve_rendering_and_accessibility": true,
+      "forbid_meaningless_padding": true,
+      "baseline": {
+        "total_svg": 3,
+        "below_floor": 2
+      }
+    }
+  }
+}

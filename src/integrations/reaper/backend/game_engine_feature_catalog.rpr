@@ -1,9 +1,11 @@
-# Reaper Game Engine Roadmap 0–100 v1.
-# All game-domain source contracts are authored in Reaper (.rpr).
-# This catalog records policy, ownership, maturity and acceptance criteria.
-# It does not claim that delegated OS/GPU/audio/network mechanisms are implemented.
+# HopeYouRise Engine Feature and Evidence Catalogue v1.
+# Stable ENG-000..ENG-100 identifiers classify technical scope; they are not a delivery order.
+# Portfolio priority, dependencies and verified state are governed only by HYR-001..HYR-007 in the Reaper sovereign roadmap.
+# This catalogue is subordinate specification/evidence. It does not claim delegated mechanisms are implemented.
 
-export make GAME_ENGINE_ROADMAP_100_SCHEMA := "reaper.game-engine-roadmap/100-v1"
+export make GAME_ENGINE_FEATURE_CATALOG_SCHEMA := "reaper.game-engine-feature-catalog/1"
+export make GAME_ENGINE_FEATURE_CATALOG_PORTFOLIO_AUTHORITY := "Ivan-VHS/Reaper/sovereign-roadmap.v1.json"
+export make GAME_ENGINE_FEATURE_CATALOG_TASK_PREFIX := "HYR-"
 export make GAME_ENGINE_ROADMAP_100_COUNT := 101
 export make GAME_ENGINE_ROADMAP_100_FIELDS := 10
 export make GAME_ENGINE_ROADMAP_100_MATURITY := [

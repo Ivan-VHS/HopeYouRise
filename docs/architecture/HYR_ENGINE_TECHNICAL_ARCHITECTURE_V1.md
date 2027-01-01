@@ -1,6 +1,8 @@
-# HopeYouRise Technology Roadmap v1
+> **Authority:** This is a subordinate engine architecture/ABI specification, not a delivery roadmap. Portfolio priority and task status are governed by [HYR-001–HYR-006 in the sovereign roadmap](https://github.com/Ivan-VHS/Reaper/blob/main/SOVEREIGN-ROADMAP.md). HopeYouRise is the reusable game engine; Potreby remains a separate consuming game. A contract description does not prove that its native provider is implemented.
 
-**Owner:** Reaper
+# HopeYouRise Engine Technical Architecture Specification v1
+
+**Architecture authority:** Reaper language semantics and versioned engine contracts
 **Product:** HopeYouRise
 **Contract family:** `hope-you-rise.* / v1`
 **Status:** executable Reaper validation contracts added; native render, asset I/O and platform execution remain unqualified.
