@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.20)
 project(HopeYouRise LANGUAGES C)
 
 option(HYR_ENABLE_TESTS "Build the HYR native regression suite" ON)
