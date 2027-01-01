@@ -231,6 +231,7 @@ struct HyrPhysics3D {
     BodySlot *bodies = nullptr;
     ConstraintSlot constraints[HYR_PHYSICS3D_CONSTRAINT_CAPACITY]{};
     uint32_t body_capacity = 0;
+    uint64_t topology_generation = 1u;
 
     HyrPhysics3D(uint32_t max_bodies, uint32_t max_pairs, uint32_t max_contacts, uint32_t workers)
         : jobs(static_cast<int>(kMaxJobs), static_cast<int>(kMaxBarriers),
@@ -280,6 +281,55 @@ struct HyrPhysics3D {
         return slot.alive != 0 && slot.generation == handle.generation ? &slot : nullptr;
     }
 };
+
+namespace {
+
+void advance_topology_generation(HyrPhysics3D *world) {
+    ++world->topology_generation;
+    if (world->topology_generation == 0u) world->topology_generation = 1u;
+}
+
+uint32_t count_active_bodies(const HyrPhysics3D *world) {
+    uint32_t count = 0u;
+    for (uint32_t index = 0u; index < world->body_capacity; ++index) {
+        if (world->bodies[index].alive != 0u) ++count;
+    }
+    return count;
+}
+
+uint32_t count_active_constraints(const HyrPhysics3D *world) {
+    uint32_t count = 0u;
+    for (const HyrPhysics3D::ConstraintSlot &slot : world->constraints) {
+        if (slot.alive != 0u) ++count;
+    }
+    return count;
+}
+
+HyrPhysics3DStatus measure_jolt_state(
+    HyrPhysics3D *world, size_t *out_size) {
+    HyrSnapshotRecorder recorder(nullptr,
+        HYR_PHYSICS3D_SNAPSHOT_MAX_BYTES - HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES,
+        false);
+    world->system.SaveState(recorder);
+    if (recorder.IsFailed() ||
+        recorder.position() >
+            HYR_PHYSICS3D_SNAPSHOT_MAX_BYTES - HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES) {
+        return HYR_PHYSICS3D_CAPACITY;
+    }
+    *out_size = recorder.position();
+    return HYR_PHYSICS3D_OK;
+}
+
+bool restore_jolt_state(
+    HyrPhysics3D *world, const uint8_t *payload, size_t payload_size) {
+    HyrSnapshotRecorder recorder(
+        const_cast<uint8_t *>(payload), payload_size, true);
+    const bool restored = world->system.RestoreState(recorder);
+    return restored && !recorder.IsFailed() &&
+        recorder.position() == payload_size;
+}
+
+} // namespace
 
 extern "C" {
 
@@ -401,6 +451,7 @@ HyrPhysics3DStatus hyr_physics3d_create_body(
     slot.alive = 1;
     out_handle->index = slot_index + 1u;
     out_handle->generation = slot.generation;
+    advance_topology_generation(world);
     return HYR_PHYSICS3D_OK;
 }
 
@@ -415,6 +466,7 @@ HyrPhysics3DStatus hyr_physics3d_destroy_joint(
     slot.alive = 0;
     ++slot.generation;
     if (slot.generation == 0u) slot.generation = 1u;
+    advance_topology_generation(world);
     return HYR_PHYSICS3D_OK;
 }
 
@@ -437,6 +489,7 @@ HyrPhysics3DStatus hyr_physics3d_destroy_body(HyrPhysics3D *world, HyrPhysics3DB
     slot->alive = 0;
     ++slot->generation;
     if (slot->generation == 0u) slot->generation = 1u;
+    advance_topology_generation(world);
     return HYR_PHYSICS3D_OK;
 }
 
@@ -539,6 +592,7 @@ HyrPhysics3DStatus hyr_physics3d_create_fixed_joint(
     slot.alive = 1;
     out_handle->index = index + 1u;
     out_handle->generation = slot.generation;
+    advance_topology_generation(world);
     return HYR_PHYSICS3D_OK;
 }
 
@@ -589,6 +643,7 @@ HyrPhysics3DStatus hyr_physics3d_create_hinge_joint(
     slot.alive = 1;
     out_handle->index = index + 1u;
     out_handle->generation = slot.generation;
+    advance_topology_generation(world);
     return HYR_PHYSICS3D_OK;
 }
 
