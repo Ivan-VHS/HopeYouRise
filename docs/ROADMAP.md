@@ -24,7 +24,7 @@
 - [ ] Performance captures and p50/p95/p99 frame-time gates
 
 ## Stage 4 — world and content systems
-- [ ] Complete 3D broadphase/narrowphase, contacts, constraints and CCD
+- [ ] Qualify optional Jolt 3D backend across supported targets; complete deterministic physics snapshots, broadphase/narrowphase edge cases and constraint stress
 - [ ] Navigation, particles, skeletal animation and animation blending
 - [ ] KTX2/glTF import, bounded package manifests and chunk streaming
 - [ ] Procedural content and deterministic seed/version pipeline
@@ -32,9 +32,10 @@
 
 ## Stage 5 — portfolio-connected production
 - [ ] Reaper gameplay and toolchain integration
-- [ ] Duck host/session/input/window/surface integration
+- [ ] DAK host/session/input/window/surface integration
 - [ ] VentuSample semantic audio-cue to asset/render workflow
-- [ ] Authenticated network transport and production rollback coordinator
+- [x] Bounded peer-bound rollback session coordinator with prediction, late-input restore and resimulation
+- [ ] Authenticated transport implementation, matchmaking, NAT traversal and production session operations
 - [ ] Release matrix, offline packaging and clean-machine install evidence
 
 Audio DSP and mixing remain owned by VentuSample; HYR does not grow a competing audio engine.

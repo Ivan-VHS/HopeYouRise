@@ -27,10 +27,11 @@ HopeYouRise (HYR) is a reusable, standalone game-engine project — not a game-s
 - **Fighting-game simulation:** data-driven move windows, hitbox/hurtbox/pushbox separation, clash/trade resolution, guard, hitstop, stun, cancel classes and event receipts.
 - **Utility AI:** feature curves, bounded action scoring, cooldown admission, stable priority ordering and seeded tie-breaking.
 - **Particles and camera rigs:** bounded runtime primitives for effects and presentation.
+- **Session coordinator:** bounded remote-input prediction, peer-bound packet admission, snapshot rollback and deterministic resimulation; the host supplies authenticated transport identity.
 
 ## Explicit scope boundaries
 
-The current runtime does not claim to provide a complete hardware GPU renderer, a universal 3D scene editor, arbitrary-shape continuous collision detection, joints, production navigation, a complete asset cooker or streaming service, authenticated online transport, matchmaking, or a production rollback coordinator. The 2.5D and 3D paths are staged capabilities: CPU algorithms and descriptors are not a qualified hardware graphics backend.
+The current runtime does not claim to provide a complete hardware GPU renderer, a universal 3D scene editor, full 2.5D authoring, production navigation meshes, authenticated online transport or matchmaking. HYRPAK1 cooking and bounded package reads are implemented. The optional Jolt 5.6.0 backend provides 3D rigid bodies, joints, raycasts and LinearCast CCD when enabled, but still needs broader target and edge-case qualification. The session coordinator provides in-process bounded rollback orchestration; it is not a network transport or hosted multiplayer service.
 
 ## Ownership and integration model
 
@@ -38,7 +39,7 @@ The current runtime does not claim to provide a complete hardware GPU renderer, 
 |---|---|
 | HopeYouRise runtime | World, entity lifecycle, fixed ticks and CPU reference rendering |
 | Reaper | Game-domain policy, deterministic rules, command and replay contracts |
-| Duck host integration | Explicit clock, input, session, window, surface and device providers |
+| DAK host integration | Explicit clock, input, authenticated session identity, window, surface and device providers |
 | Consuming game | Roster, levels, combat rules, authored assets and balance |
 | HopeYouRise Studio | C# / .NET 10 + Avalonia authoring shell through a versioned C ABI |
 | VentuSample | Creative audio, DSP and assets; no HYR mixer or audio callback |
