@@ -32,6 +32,19 @@ Migrate behavior rather than mechanically translating syntax. Keep an old implem
 
 **Important runtime qualification:** this policy is the target architecture, not a false completion claim. The Reaper project itself still has a transitional compatibility host and a partially implemented native/self-hosted backend. A Python-absent production claim is allowed only after the complete native bootstrap and all dependent toolchain gates pass on a clean host.
 
+
+## Remaining legacy source inventory
+
+The current main tree contains 12 tracked `.py` files. Their exact paths, purpose, intended Reaper replacement and evidence status are recorded in [`migration/legacy-python-surfaces.v1.json`](../migration/legacy-python-surfaces.v1.json). The remaining roles are:
+
+- OmniRepo task/receipt validation.
+- OPlague hardware/game report generation and its tests.
+- Python-hosted test harnesses for existing Reaper engine contracts.
+- Portfolio archive and bundle packaging.
+- One Q16.16 test harness; a Reaper-native fixture replacement has been added at [`tests/numeric_fixtures.rpr`](../tests/numeric_fixtures.rpr).
+
+A Reaper-native aggregated test entry point is available at [`integrations/reaper/tests/portfolio_conformance.rpr`](../integrations/reaper/tests/portfolio_conformance.rpr). It imports the engine architecture, combat, runtime v2, gameplay-pack and numeric-fixture contracts. The file has been committed, but its execution result has not yet been observed; it must pass in CI before the Python-hosted harnesses can be retired.
+
 ## Required acceptance gates
 
 1. Every product feature has a canonical Reaper source module and an explicit owning repository path.
