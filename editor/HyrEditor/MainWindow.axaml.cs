@@ -58,6 +58,8 @@ public sealed partial class MainWindow : Window
         FindControl<ListBox>("EntityList")!.SelectionChanged += OnEntitySelectionChanged;
         FindControl<Button>("Add3DEntityButton")!.Click += (_, _) => AddScene3DEntity();
         FindControl<Button>("Delete3DEntityButton")!.Click += (_, _) => DeleteScene3DEntity();
+        FindControl<Button>("Undo3DSceneButton")!.Click += (_, _) => UndoScene3D();
+        FindControl<Button>("Redo3DSceneButton")!.Click += (_, _) => RedoScene3D();
         FindControl<Button>("Apply3DTransformButton")!.Click += (_, _) => ApplyScene3DTransform();
         FindControl<Button>("Add3DMeshButton")!.Click += (_, _) => AddScene3DMesh();
         FindControl<Button>("Add3DCameraButton")!.Click += (_, _) => AddScene3DCamera();
@@ -429,6 +431,38 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private void UndoScene3D()
+    {
+        if (_session is null) return;
+        try
+        {
+            var selectedId = _selectedScene3DEntity?.Id;
+            _session.UndoScene3D();
+            RefreshScene3D(selectedId);
+            AppendConsole("Undid the last 3D scene command.");
+        }
+        catch (Exception exception)
+        {
+            AppendConsole($"3D undo failed: {exception.Message}");
+        }
+    }
+
+    private void RedoScene3D()
+    {
+        if (_session is null) return;
+        try
+        {
+            var selectedId = _selectedScene3DEntity?.Id;
+            _session.RedoScene3D();
+            RefreshScene3D(selectedId);
+            AppendConsole("Redid the last 3D scene command.");
+        }
+        catch (Exception exception)
+        {
+            AppendConsole($"3D redo failed: {exception.Message}");
+        }
+    }
+
     private void DeleteScene3DEntity()
     {
         if (_session is null || _selectedScene3DEntity is not { } selected) return;
@@ -702,6 +736,7 @@ public sealed partial class MainWindow : Window
             FindControl<TextBlock>("Scene3DDocumentStatusText")!.Text =
                 $"Scene {info.SceneId:X} · {info.TickHz} Hz · {entities.Length} entities · {materials.Length} PBR materials";
             RefreshScene3DInspector();
+            RefreshScene3DHistoryState();
         }
         catch (Exception exception)
         {
@@ -783,6 +818,14 @@ public sealed partial class MainWindow : Window
         {
             AppendConsole($"Rigid body update rejected: {exception.Message}");
         }
+    }
+
+    private void RefreshScene3DHistoryState()
+    {
+        if (_session is null) return;
+        var history = _session.GetScene3DHistoryState();
+        FindControl<Button>("Undo3DSceneButton")!.IsEnabled = history.CanUndo;
+        FindControl<Button>("Redo3DSceneButton")!.IsEnabled = history.CanRedo;
     }
 
     private void RefreshScene3DInspector()
