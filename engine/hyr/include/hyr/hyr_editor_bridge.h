@@ -126,6 +126,12 @@ HyrStatus hyr_editor_scene3d_info(
     const HyrEditorSession *session,
     HyrEditorScene3DInfo *out_info);
 HyrStatus hyr_editor_scene3d_reset(HyrEditorSession *session);
+HyrStatus hyr_editor_scene3d_history_status(
+    const HyrEditorSession *session,
+    uint32_t *out_can_undo,
+    uint32_t *out_can_redo);
+HyrStatus hyr_editor_scene3d_undo(HyrEditorSession *session);
+HyrStatus hyr_editor_scene3d_redo(HyrEditorSession *session);
 HyrStatus hyr_editor_scene3d_entity_list(
     const HyrEditorSession *session,
     HyrScene3DEntity *out_entities,
