@@ -87,3 +87,14 @@ These are next engineering integrations, not reasons to withhold or mislabel the
 `engine/hyr/tests/test_runtime_expansion.c` exercises input history and device generations, charge/SOCD recognition, combat hit/block/clash/pushbox behavior, short-event-buffer atomicity, utility AI selection/cooldown/tie determinism, particle lifetime and overflow, camera framing/shake, and system ordering/cycle rejection.
 
 The existing `hyr_pack.c` / `hyr_pack.h` implementation remains the authoritative HYRPAK1 cooker and streaming reader; this expansion does not add a competing pack format. Existing editor bridge, replay, and Linux host modules are retained and integrated in the same CMake target list.
+
+## Added 2D broadphase candidate generation
+
+| Capability | Evidence | Boundary |
+|---|---|---|
+| Sweep-and-prune AABB broadphase | `engine/hyr/src/broadphase.c`, `engine/hyr/include/hyr/hyr_broadphase.h` | Fixed 256 collider slots; stable ordering by min-X/entity/generation |
+| Symmetric category/mask filtering | `hyr_broadphase_build_pairs` | Produces candidates only; narrow phase/game rules make final contact decisions |
+| Generation-qualified collider lifecycle | `hyr_broadphase_add/update/remove` | Stale generations are rejected |
+| Bounded spatial AABB query | `hyr_broadphase_query` | Returns sorted entity IDs; short buffers do not receive partial results |
+
+The broadphase emits up to 32,640 candidate pairs for the configured 256-collider maximum. It does not apply damage, move bodies, or claim continuous collision detection.
