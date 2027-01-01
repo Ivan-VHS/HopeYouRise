@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-hyr-next-gen-vfx-open-systems",
+  "repository": "Ivan-VHS/HopeYouRise",
+  "status": "implemented",
+  "contribution": "Extend the existing bounded C17 particle subsystem into a deterministic VFX runtime, route it through the versioned editor bridge and Studio viewport, and publish open-provider, callback, narrative-cue and preset/service contracts.",
+  "deliverables": [
+    "engine/hyr/include/hyr/hyr_particles.h",
+    "engine/hyr/src/hyr_particles.c",
+    "engine/hyr/include/hyr/hyr_vfx.h",
+    "engine/hyr/src/hyr_vfx.c",
+    "engine/hyr/tests/test_hyr_vfx.c",
+    "engine/hyr/tests/test_editor_bridge.c",
+    "engine/hyr/include/hyr/hyr_editor_bridge.h",
+    "engine/hyr/src/editor_bridge.c",
+    "editor/HyrEditor/Native/HyrNative.cs",
+    "editor/HyrEditor/MainWindow.axaml",
+    "editor/HyrEditor/MainWindow.axaml.cs",
+    "docs/HYR_VFX_OPEN_EXTENSION_V1.md",
+    "docs/VFX_SERVICE_CONTRACT_V1.md",
+    "docs/schemas/hyr-vfx-preset.v1.schema.json",
+    "examples/vfx/ember-burst.hyrvfx.json",
+    "integrations/reaper/games/hope_you_rise/runtime/vfx_narrative.rpr",
+    "integrations/reaper/games/hope_you_rise/runtime/particle_runtime.rpr",
+    "README.md",
+    "README.ru.md"
+  ],
+  "verification": {
+    "status": "pending",
+    "evidence": "The VFX core was previously compiled and exercised with strict C17 warnings locally; the final GitHub branch now also includes passive-provider and system-graph test refinements plus editor bridge tests. Full branch CMake, Zig and .NET CI results have not yet been observed."
+  },
+  "integration_boundaries": {
+    "reaper": "Typed narrative cue adapter; gameplay/story truth remains in Reaper or the consuming game.",
+    "editor": "C ABI v2 exposes burst, clear and VFX diagnostics; preview renders in the CPU viewport.",
+    "providers": "Versioned draw-provider seam is unattached and disabled by default.",
+    "service": "Versioned JSON preset schema only; no hosted SaaS, authentication, billing or network runtime."
+  }
+}
