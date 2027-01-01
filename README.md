@@ -55,7 +55,7 @@ The artwork above is part of the separate Potreby game integration located under
 
 ## Desktop editor
 
-HopeYouRise Studio is a C# / .NET 10 + Avalonia desktop shell connected to the C17 runtime through the versioned `hyr_editor_bridge` ABI. The current authoring slice provides a world hierarchy, sprite creation/deletion, a Q16.16 transform inspector, undo/redo, fixed-step play/pause, a CPU reference viewport, scene save/load and a native VFX authoring/diagnostics tab (ABI v2). File pickers and scene streams are owned by the desktop host; the native runtime receives bounded buffers.
+HopeYouRise Studio is a C# / .NET 10 + Avalonia desktop shell connected to the C17 runtime through the versioned `hyr_editor_bridge` ABI. The current authoring slice provides a world hierarchy, sprite creation/deletion, a Q16.16 transform inspector, undo/redo, fixed-step play/pause, a CPU reference viewport, scene save/load and a native VFX authoring/diagnostics tab (ABI v3) with burst and continuous-emitter controls. File pickers and scene streams are owned by the desktop host; the native runtime receives bounded buffers.
 
 Build the native runtime and editor bridge (CMake 3.16+ and a C17 compiler):
 
