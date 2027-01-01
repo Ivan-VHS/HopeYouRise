@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/HopeYouRise/integrations/duck/host-capability-adapter.v1.schema.json",
+  "title": "HopeYouRise Duck Host Capability Adapter v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "repository",
+    "provider",
+    "consumer_contract",
+    "capability_snapshot",
+    "request_policy",
+    "simulation_authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 80
+    },
+    "repository": {
+      "const": "Ivan-VHS/HopeYouRise"
+    },
+    "provider": {
+      "const": "Ivan-VHS/DAK"
+    },
+    "consumer_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "transport"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "transport": {
+          "enum": [
+            "in-process-table",
+            "versioned-ipc",
+            "test-fixture"
+          ]
+        }
+      }
+    },
+    "capability_snapshot": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "state",
+          "generation"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "granted",
+              "denied",
+              "unavailable",
+              "stale"
+            ]
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "request_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unknown_capability",
+        "stale_generation",
+        "denied_capability"
+      ],
+      "properties": {
+        "unknown_capability": {
+          "const": "fail-closed"
+        },
+        "stale_generation": {
+          "const": "reject"
+        },
+        "denied_capability": {
+          "const": "return-error"
+        }
+      }
+    },
+    "simulation_authority": {
+      "const": "HopeYouRise engine runtime; Duck only supplies host capabilities and services."
+    }
+  }
+}
