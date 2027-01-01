@@ -6,6 +6,7 @@ include(CTest)
 include(GNUInstallDirs)
 
 option(HYR_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(HYR_ENABLE_ZIG_CONFORMANCE "Run the optional Zig numerical/geometry conformance tests" OFF)
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -75,6 +76,17 @@ if(BUILD_TESTING)
         endif()
         add_test(NAME hyr-${test_name} COMMAND ${test_name})
     endforeach()
+
+    if(HYR_ENABLE_ZIG_CONFORMANCE)
+        find_program(HYR_ZIG_EXECUTABLE NAMES zig)
+        if(NOT HYR_ZIG_EXECUTABLE)
+            message(FATAL_ERROR "HYR_ENABLE_ZIG_CONFORMANCE requires Zig; see engine/hyr/zig/README.md")
+        endif()
+        add_test(
+            NAME hyr-zig-conformance
+            COMMAND "${HYR_ZIG_EXECUTABLE}" test "${CMAKE_CURRENT_SOURCE_DIR}/zig/src/hyr.zig"
+        )
+    endif()
 endif()
 
 install(TARGETS hyr ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
