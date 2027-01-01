@@ -65,6 +65,8 @@ public sealed partial class MainWindow : Window
         FindControl<Button>("Add3DBodyButton")!.Click += (_, _) => AddScene3DRigidBody();
         FindControl<Button>("Remove3DMeshButton")!.Click += (_, _) => RemoveScene3DComponent(Scene3DMeshBit);
         FindControl<Button>("Remove3DBodyButton")!.Click += (_, _) => RemoveScene3DComponent(Scene3DRigidBodyBit);
+        FindControl<Button>("Remove3DCameraButton")!.Click += (_, _) => RemoveScene3DComponent(Scene3DCameraBit);
+        FindControl<Button>("Remove3DLightButton")!.Click += (_, _) => RemoveScene3DComponent(Scene3DLightBit);
         FindControl<Button>("Apply3DMaterialButton")!.Click += (_, _) => ApplyScene3DMaterial();
         FindControl<Button>("Save3DSceneButton")!.Click += async (_, _) => await SaveScene3DAsync();
         FindControl<Button>("Load3DSceneButton")!.Click += async (_, _) => await LoadScene3DAsync();
@@ -468,7 +470,7 @@ public sealed partial class MainWindow : Window
             transform.RotationX = ParseFloat(FindControl<TextBox>("Scene3DRotationXBox")!.Text);
             transform.RotationY = ParseFloat(FindControl<TextBox>("Scene3DRotationYBox")!.Text);
             transform.RotationZ = ParseFloat(FindControl<TextBox>("Scene3DRotationZBox")!.Text);
-            transform.RotationW = ParseFloat(FindControl<TextBox>("Scene3DRotationWBox")?.Text ?? "1");
+            transform.RotationW = ParseFloat(FindControl<TextBox>("Scene3DRotationWBox")!.Text);
             transform.ScaleX = ParseFloat(FindControl<TextBox>("Scene3DScaleXBox")!.Text);
             transform.ScaleY = ParseFloat(FindControl<TextBox>("Scene3DScaleYBox")!.Text);
             transform.ScaleZ = ParseFloat(FindControl<TextBox>("Scene3DScaleZBox")!.Text);
@@ -665,6 +667,7 @@ public sealed partial class MainWindow : Window
             var materials = _session.GetScene3DMaterials();
             var list = FindControl<ListBox>("Scene3DEntityList")!;
             _isRefreshingScene3D = true;
+            _selectedScene3DEntity = null;
             list.Items.Clear();
             foreach (var entity in entities)
             {
@@ -723,6 +726,20 @@ public sealed partial class MainWindow : Window
             SetText("Scene3DScaleXBox", "1");
             SetText("Scene3DScaleYBox", "1");
             SetText("Scene3DScaleZBox", "1");
+            SetText("Scene3DBaseColorRBox", FormatFloat(HyrScene3DMaterial.Default.BaseColorR));
+            SetText("Scene3DBaseColorGBox", FormatFloat(HyrScene3DMaterial.Default.BaseColorG));
+            SetText("Scene3DBaseColorBBox", FormatFloat(HyrScene3DMaterial.Default.BaseColorB));
+            SetText("Scene3DMetallicBox", FormatFloat(HyrScene3DMaterial.Default.Metallic));
+            SetText("Scene3DRoughnessBox", FormatFloat(HyrScene3DMaterial.Default.Roughness));
+            SetText("Scene3DNormalScaleBox", FormatFloat(HyrScene3DMaterial.Default.NormalScale));
+            FindControl<Button>("Add3DMeshButton")!.IsEnabled = false;
+            FindControl<Button>("Add3DCameraButton")!.IsEnabled = false;
+            FindControl<Button>("Add3DLightButton")!.IsEnabled = false;
+            FindControl<Button>("Add3DBodyButton")!.IsEnabled = false;
+            FindControl<Button>("Remove3DMeshButton")!.IsEnabled = false;
+            FindControl<Button>("Remove3DBodyButton")!.IsEnabled = false;
+            FindControl<Button>("Remove3DCameraButton")!.IsEnabled = false;
+            FindControl<Button>("Remove3DLightButton")!.IsEnabled = false;
             return;
         }
 
@@ -730,6 +747,14 @@ public sealed partial class MainWindow : Window
         maskText.Text = $"Components: {DescribeScene3DComponents(selected.ComponentMask)} (0x{selected.ComponentMask:X})";
         applyTransform.IsEnabled = true;
         delete.IsEnabled = true;
+        FindControl<Button>("Add3DMeshButton")!.IsEnabled = true;
+        FindControl<Button>("Add3DCameraButton")!.IsEnabled = true;
+        FindControl<Button>("Add3DLightButton")!.IsEnabled = true;
+        FindControl<Button>("Add3DBodyButton")!.IsEnabled = true;
+        FindControl<Button>("Remove3DMeshButton")!.IsEnabled = HasScene3DComponent(selected, Scene3DMeshBit);
+        FindControl<Button>("Remove3DBodyButton")!.IsEnabled = HasScene3DComponent(selected, Scene3DRigidBodyBit);
+        FindControl<Button>("Remove3DCameraButton")!.IsEnabled = HasScene3DComponent(selected, Scene3DCameraBit);
+        FindControl<Button>("Remove3DLightButton")!.IsEnabled = HasScene3DComponent(selected, Scene3DLightBit);
         SetText("Scene3DPositionXBox", FormatFloat(selected.Transform.PositionX));
         SetText("Scene3DPositionYBox", FormatFloat(selected.Transform.PositionY));
         SetText("Scene3DPositionZBox", FormatFloat(selected.Transform.PositionZ));
