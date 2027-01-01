@@ -3,6 +3,7 @@
 #include "hyr/hyr_camera_rig.h"
 #include "hyr/hyr_combat.h"
 #include "hyr/hyr_input.h"
+#include "hyr/hyr_navgrid.h"
 #include "hyr/hyr_particles.h"
 #include "hyr/hyr_system_graph.h"
 
@@ -365,6 +366,65 @@ static void test_broadphase_pairs_and_queries(void) {
     assert(world.active_count == 3u);
 }
 
+static void test_navgrid_astar(void) {
+    HyrNavGrid grid;
+    HyrNavWorkspace workspace;
+    uint32_t path[HYR_NAV_MAX_CELLS];
+    size_t required = 0u;
+    uint32_t total_cost = 0u;
+    uint32_t revision = 0u;
+    assert(hyr_nav_grid_init(&grid, 7u, 7u, 1u) == HYR_NAV_OK);
+    for (uint16_t y = 0u; y < 6u; ++y) {
+        assert(hyr_nav_grid_set_cell(&grid, 3u, y, 0, 0u) == HYR_NAV_OK);
+    }
+    const uint32_t start = 0u;
+    const uint32_t goal = 6u;
+    uint32_t small_path[4] = {0x5a5a5a5au, 0x5a5a5a5au, 0x5a5a5a5au, 0x5a5a5a5au};
+    assert(hyr_nav_find_path(&grid, &workspace, start, goal, 0,
+        small_path, 4u, &required, &total_cost, &revision) == HYR_NAV_BUFFER_SMALL);
+    assert(required == 19u && total_cost == 180u && revision == grid.revision);
+    for (size_t i = 0u; i < 4u; ++i) assert(small_path[i] == 0x5a5a5a5au);
+    assert(hyr_nav_find_path(&grid, &workspace, start, goal, 0,
+        path, HYR_NAV_MAX_CELLS, &required, &total_cost, &revision) == HYR_NAV_OK);
+    assert(required == 19u && path[0] == start && path[required - 1u] == goal);
+    assert(total_cost == 180u);
+    for (size_t i = 0u; i < required; ++i) {
+        const uint16_t x = (uint16_t)(path[i] % grid.width);
+        const uint16_t y = (uint16_t)(path[i] / grid.width);
+        int walkable = 0;
+        uint16_t cell_cost = 0u;
+        assert(hyr_nav_grid_get_cell(&grid, x, y, &walkable, &cell_cost) == HYR_NAV_OK);
+        assert(walkable == 1 && cell_cost == 1u);
+        if (i != 0u) {
+            const uint32_t previous = path[i - 1u];
+            const uint32_t dx = x > previous % grid.width
+                ? x - previous % grid.width : previous % grid.width - x;
+            const uint32_t dy = y > previous / grid.width
+                ? y - previous / grid.width : previous / grid.width - y;
+            assert(dx + dy == 1u);
+        }
+    }
+
+    HyrNavGrid diagonal;
+    assert(hyr_nav_grid_init(&diagonal, 3u, 3u, 1u) == HYR_NAV_OK);
+    assert(hyr_nav_find_path(&diagonal, &workspace, 0u, 8u, 1,
+        path, HYR_NAV_MAX_CELLS, &required, &total_cost, &revision) == HYR_NAV_OK);
+    assert(required == 3u && total_cost == 28u);
+    assert(path[0] == 0u && path[1] == 4u && path[2] == 8u);
+
+    /* A diagonal step cannot cut through two blocked orthogonal neighbours. */
+    assert(hyr_nav_grid_set_cell(&diagonal, 1u, 0u, 0, 0u) == HYR_NAV_OK);
+    assert(hyr_nav_grid_set_cell(&diagonal, 0u, 1u, 0, 0u) == HYR_NAV_OK);
+    assert(hyr_nav_find_path(&diagonal, &workspace, 0u, 4u, 1,
+        path, HYR_NAV_MAX_CELLS, &required, &total_cost, &revision) == HYR_NAV_NO_PATH);
+    assert(required == 0u && total_cost == 0u);
+
+    assert(hyr_nav_grid_set_cell(&diagonal, 0u, 1u, 1, 1u) == HYR_NAV_OK);
+    assert(hyr_nav_find_path(&diagonal, &workspace, 0u, 8u, 1,
+        path, HYR_NAV_MAX_CELLS, &required, &total_cost, &revision) == HYR_NAV_OK);
+    assert(required >= 3u && revision == diagonal.revision);
+}
+
 typedef struct TraceState {
     uint32_t *values;
     size_t *count;
@@ -428,6 +488,7 @@ int main(void) {
     test_particles_and_camera();
     test_system_scheduler();
     test_broadphase_pairs_and_queries();
+    test_navgrid_astar();
     puts("HYR extended runtime tests: PASS");
     return 0;
 }
