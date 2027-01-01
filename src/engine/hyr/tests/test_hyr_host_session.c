@@ -100,7 +100,7 @@ static void test_refresh_and_suspend(void)
     assert(hyr_session_host_guard_refresh(&guard, &next) == HYR_SESSION_HOST_OK);
     assert(hyr_session_host_admit_input(&guard, 7u, 2u, 3u, 1u, 1u, 1u) == HYR_SESSION_HOST_STALE);
 
-    next.capabilities &= ~HYR_HOST_CAP_SURFACE_PRESENT;
+    next.capabilities &= ~(uint64_t)HYR_HOST_CAP_SURFACE_PRESENT;
     assert(hyr_session_host_guard_refresh(&guard, &next) == HYR_SESSION_HOST_STALE);
     next = lease;
     next.input_sequence_floor = 1u;
