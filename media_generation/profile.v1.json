@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "project": "HopeYouRise",
+  "creative_focus": "Provide engine-owned visual documentation examples and verified import/test fixtures for sprites, atlases, animations, textures and rendered gameplay captures. Keep game-authored art, music and characters owned by consuming games.",
+  "modalities": {
+    "image": {
+      "min_long_edge_px": 1536,
+      "preferred_formats": [
+        "png",
+        "webp"
+      ],
+      "preferred_quality": "high or max for docs and reference atlases",
+      "alpha_policy": "preserve alpha and explicit pixel format"
+    },
+    "gif": {
+      "min_frames": 8,
+      "max_frames": 16,
+      "min_short_edge_px": 480,
+      "frame_duration_ms": 80,
+      "loop_policy": "deterministic loop for animation fixture validation"
+    },
+    "video": {
+      "min_width_px": 1920,
+      "min_height_px": 1080,
+      "min_fps": 30,
+      "preferred_video_codecs": [
+        "h264",
+        "prores"
+      ],
+      "require_audio": false,
+      "inspect_with": "ffprobe"
+    },
+    "audio": {
+      "min_sample_rate_hz": 48000,
+      "min_channels": 2,
+      "min_bit_depth": 24,
+      "preferred_format": "wav",
+      "peak_ceiling_dbfs": -1,
+      "scope": "consumer/game-owned audio assets and import conformance fixtures only"
+    }
+  },
+  "provider_capabilities": {
+    "image": "GPT Image 2.6 for illustrative engine documentation and consumer-owned art references; imported runtime assets need explicit metadata and format validation.",
+    "gif": "GPT Image 2.6 can generate GIF previews up to 16 frames; convert/repack to deterministic sprite data when using runtime animation fixtures.",
+    "video": "Sora Web/App and API were discontinued in 2026; use a configured local renderer or provider for engine demos.",
+    "audio": "ChatGPT Work sound generation is interactive, not a public API. HopeYouRise does not gain an audio-generation engine here; audio remains consumer-owned or an explicitly added future capability."
+  },
+  "modality_directions": {
+    "image": "Use neutral engine demo content or clearly marked consumer game references. Preserve pixel format, alpha, bounds, pivot and atlas grid when preparing fixtures.",
+    "gif": "Map frames to deterministic animation ticks, consistent origin and frame dimensions. Preview generation must not be treated as runtime sprite data.",
+    "video": "Capture engine output with fixed simulation seed, tick rate, renderer and build ID; distinguish reference renderer from external capture.",
+    "audio": "Describe audio import/test fixtures only. Do not introduce audio ownership or a runtime sound engine into this core media lane."
+  },
+  "project_guardrails": [
+    "HopeYouRise remains a reusable game engine; games own their characters, levels, authored art and music.",
+    "Generated art and video must not change simulation determinism, collision geometry, rollback state or game rules.",
+    "Runtime conformance requires explicit asset format, dimensions, pivots, frame timing and reproducible fixture hashes."
+  ],
+  "privacy": {
+    "default": "local-first",
+    "upload": "only consumer-authorized public references",
+    "secrets": "never embed model/API credentials"
+  }
+}
