@@ -1,4 +1,5 @@
 #include "hyr/hyr_editor_bridge.h"
+#include "hyr/hyr_scene3d.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -6,6 +7,8 @@
 struct HyrEditorSession {
     HyrWorld world;
     HyrSceneEditor editor;
+    HyrScene3DDocument scene3d;
+    uint64_t next_scene3d_entity_id;
 };
 
 static size_t active_entity_count(const HyrWorld *world)
@@ -40,6 +43,10 @@ HyrStatus hyr_editor_session_create(
     if (status == HYR_OK) {
         status = hyr_scene_editor_init(&session->editor, &session->world);
     }
+    if (status == HYR_OK) {
+        hyr_scene3d_init(&session->scene3d, world_id, tick_hz);
+        session->next_scene3d_entity_id = 1u;
+    }
     if (status != HYR_OK) {
         free(session);
         return status;
@@ -71,7 +78,11 @@ HyrStatus hyr_editor_new_scene(HyrEditorSession *session)
     tick_hz = session->world.tick_hz;
     status = hyr_world_init(&session->world, next_world_id, tick_hz);
     if (status != HYR_OK) return status;
-    return hyr_scene_editor_init(&session->editor, &session->world);
+    status = hyr_scene_editor_init(&session->editor, &session->world);
+    if (status != HYR_OK) return status;
+    hyr_scene3d_init(&session->scene3d, next_world_id, tick_hz);
+    session->next_scene3d_entity_id = 1u;
+    return HYR_OK;
 }
 
 HyrStatus hyr_editor_session_info(
@@ -319,4 +330,294 @@ HyrStatus hyr_editor_render(
     if (session == NULL || pixels == NULL) return HYR_INVALID;
     surface = (HyrSurface){pixels, buffer_bytes, width, height, pitch_pixels};
     return hyr_render(&session->world, surface, camera, clear_argb);
+}
+
+
+static int find_scene3d_entity(
+    const HyrScene3DDocument *document, uint64_t entity_id) {
+    uint32_t index;
+    for (index = 0u; index < document->entity_count; ++index) {
+        if (document->entities[index].id == entity_id) return (int)index;
+    }
+    return -1;
+}
+
+static HyrStatus map_scene3d_status(HyrScene3DStatus status) {
+    switch (status) {
+    case HYR_SCENE3D_OK: return HYR_OK;
+    case HYR_SCENE3D_BUFFER_SMALL: return HYR_BUFFER_SMALL;
+    case HYR_SCENE3D_CAPACITY: return HYR_CAPACITY;
+    case HYR_SCENE3D_INVALID:
+    case HYR_SCENE3D_CORRUPT:
+    case HYR_SCENE3D_UNSUPPORTED_VERSION:
+    default: return HYR_INVALID;
+    }
+}
+
+static HyrStatus validate_scene3d_candidate(
+    const HyrScene3DDocument *candidate) {
+    return map_scene3d_status(hyr_scene3d_validate(candidate));
+}
+
+HyrStatus hyr_editor_scene3d_info(
+    const HyrEditorSession *session,
+    HyrEditorScene3DInfo *out_info) {
+    if (session == NULL || out_info == NULL) return HYR_INVALID;
+    out_info->scene_id = session->scene3d.scene_id;
+    out_info->tick_hz = session->scene3d.tick_hz;
+    out_info->entity_count = session->scene3d.entity_count;
+    out_info->material_count = session->scene3d.material_count;
+    return HYR_OK;
+}
+
+HyrStatus hyr_editor_scene3d_reset(HyrEditorSession *session) {
+    uint64_t next_scene_id;
+    if (session == NULL || session->scene3d.scene_id == UINT64_MAX) return HYR_INVALID;
+    next_scene_id = session->scene3d.scene_id + 1u;
+    hyr_scene3d_init(&session->scene3d, next_scene_id, session->world.tick_hz);
+    session->next_scene3d_entity_id = 1u;
+    return HYR_OK;
+}
+
+HyrStatus hyr_editor_scene3d_entity_list(
+    const HyrEditorSession *session,
+    HyrScene3DEntity *out_entities,
+    size_t capacity,
+    size_t *out_required) {
+    size_t required;
+    if (session == NULL || out_required == NULL) return HYR_INVALID;
+    required = (size_t)session->scene3d.entity_count;
+    *out_required = required;
+    if (capacity < required || (required != 0u && out_entities == NULL)) {
+        return HYR_BUFFER_SMALL;
+    }
+    if (required != 0u) {
+        memcpy(out_entities, session->scene3d.entities,
+            required * sizeof(session->scene3d.entities[0]));
+    }
+    return HYR_OK;
+}
+
+HyrStatus hyr_editor_scene3d_entity_create(
+    HyrEditorSession *session,
+    uint64_t parent_id,
+    const HyrScene3DTransform *transform,
+    uint64_t *out_entity_id) {
+    HyrScene3DDocument staged;
+    HyrScene3DEntity *entity;
+    HyrStatus status;
+    if (session == NULL || transform == NULL || out_entity_id == NULL ||
+        session->scene3d.entity_count >= HYR_SCENE3D_MAX_ENTITIES ||
+        session->next_scene3d_entity_id == 0u ||
+        (parent_id != 0u && find_scene3d_entity(&session->scene3d, parent_id) < 0)) {
+        return HYR_INVALID;
+    }
+
+    staged = session->scene3d;
+    entity = &staged.entities[staged.entity_count];
+    memset(entity, 0, sizeof(*entity));
+    entity->id = session->next_scene3d_entity_id;
+    entity->parent_id = parent_id;
+    entity->generation = 1u;
+    entity->transform = *transform;
+    ++staged.entity_count;
+    status = validate_scene3d_candidate(&staged);
+    if (status != HYR_OK) return status;
+
+    session->scene3d = staged;
+    *out_entity_id = entity->id;
+    ++session->next_scene3d_entity_id;
+    if (session->next_scene3d_entity_id == 0u) {
+        session->next_scene3d_entity_id = 0u;
+    }
+    return HYR_OK;
+}
+
+HyrStatus hyr_editor_scene3d_entity_set_transform(
+    HyrEditorSession *session,
+    uint64_t entity_id,
+    const HyrScene3DTransform *transform) {
+    HyrScene3DDocument staged;
+    int index;
+    HyrStatus status;
+    if (session == NULL || transform == NULL || entity_id == 0u) return HYR_INVALID;
+    index = find_scene3d_entity(&session->scene3d, entity_id);
+    if (index < 0) return HYR_STALE;
+    staged = session->scene3d;
+    staged.entities[(uint32_t)index].transform = *transform;
+    status = validate_scene3d_candidate(&staged);
+    if (status == HYR_OK) session->scene3d = staged;
+    return status;
+}
+
+HyrStatus hyr_editor_scene3d_entity_set_mesh(
+    HyrEditorSession *session,
+    uint64_t entity_id,
+    const HyrScene3DMeshComponent *mesh) {
+    HyrScene3DDocument staged;
+    int index;
+    HyrStatus status;
+    if (session == NULL || mesh == NULL || entity_id == 0u) return HYR_INVALID;
+    index = find_scene3d_entity(&session->scene3d, entity_id);
+    if (index < 0) return HYR_STALE;
+    staged = session->scene3d;
+    staged.entities[(uint32_t)index].mesh = *mesh;
+    staged.entities[(uint32_t)index].component_mask |= HYR_SCENE3D_COMPONENT_MESH;
+    status = validate_scene3d_candidate(&staged);
+    if (status == HYR_OK) session->scene3d = staged;
+    return status;
+}
+
+HyrStatus hyr_editor_scene3d_entity_set_camera(
+    HyrEditorSession *session,
+    uint64_t entity_id,
+    const HyrScene3DCameraComponent *camera) {
+    HyrScene3DDocument staged;
+    int index;
+    HyrStatus status;
+    if (session == NULL || camera == NULL || entity_id == 0u) return HYR_INVALID;
+    index = find_scene3d_entity(&session->scene3d, entity_id);
+    if (index < 0) return HYR_STALE;
+    staged = session->scene3d;
+    staged.entities[(uint32_t)index].camera = *camera;
+    staged.entities[(uint32_t)index].component_mask |= HYR_SCENE3D_COMPONENT_CAMERA;
+    status = validate_scene3d_candidate(&staged);
+    if (status == HYR_OK) session->scene3d = staged;
+    return status;
+}
+
+HyrStatus hyr_editor_scene3d_entity_set_light(
+    HyrEditorSession *session,
+    uint64_t entity_id,
+    const HyrScene3DLightComponent *light) {
+    HyrScene3DDocument staged;
+    int index;
+    HyrStatus status;
+    if (session == NULL || light == NULL || entity_id == 0u) return HYR_INVALID;
+    index = find_scene3d_entity(&session->scene3d, entity_id);
+    if (index < 0) return HYR_STALE;
+    staged = session->scene3d;
+    staged.entities[(uint32_t)index].light = *light;
+    staged.entities[(uint32_t)index].component_mask |= HYR_SCENE3D_COMPONENT_LIGHT;
+    status = validate_scene3d_candidate(&staged);
+    if (status == HYR_OK) session->scene3d = staged;
+    return status;
+}
+
+HyrStatus hyr_editor_scene3d_entity_set_rigid_body(
+    HyrEditorSession *session,
+    uint64_t entity_id,
+    const HyrScene3DRigidBodyComponent *rigid_body) {
+    HyrScene3DDocument staged;
+    int index;
+    HyrStatus status;
+    if (session == NULL || rigid_body == NULL || entity_id == 0u) return HYR_INVALID;
+    index = find_scene3d_entity(&session->scene3d, entity_id);
+    if (index < 0) return HYR_STALE;
+    staged = session->scene3d;
+    staged.entities[(uint32_t)index].rigid_body = *rigid_body;
+    staged.entities[(uint32_t)index].component_mask |= HYR_SCENE3D_COMPONENT_RIGID_BODY;
+    status = validate_scene3d_candidate(&staged);
+    if (status == HYR_OK) session->scene3d = staged;
+    return status;
+}
+
+HyrStatus hyr_editor_scene3d_entity_remove(
+    HyrEditorSession *session,
+    uint64_t entity_id) {
+    HyrScene3DDocument staged;
+    uint32_t index;
+    if (session == NULL || entity_id == 0u) return HYR_INVALID;
+    const int found = find_scene3d_entity(&session->scene3d, entity_id);
+    if (found < 0) return HYR_STALE;
+    index = (uint32_t)found;
+    for (uint32_t child = 0u; child < session->scene3d.entity_count; ++child) {
+        if (session->scene3d.entities[child].parent_id == entity_id) return HYR_BUSY;
+    }
+    staged = session->scene3d;
+    for (; index + 1u < staged.entity_count; ++index) {
+        staged.entities[index] = staged.entities[index + 1u];
+    }
+    --staged.entity_count;
+    memset(&staged.entities[staged.entity_count], 0,
+        sizeof(staged.entities[staged.entity_count]));
+    if (validate_scene3d_candidate(&staged) != HYR_OK) return HYR_INVALID;
+    session->scene3d = staged;
+    return HYR_OK;
+}
+
+HyrStatus hyr_editor_scene3d_material_list(
+    const HyrEditorSession *session,
+    HyrScene3DMaterial *out_materials,
+    size_t capacity,
+    size_t *out_required) {
+    size_t required;
+    if (session == NULL || out_required == NULL) return HYR_INVALID;
+    required = (size_t)session->scene3d.material_count;
+    *out_required = required;
+    if (capacity < required || (required != 0u && out_materials == NULL)) {
+        return HYR_BUFFER_SMALL;
+    }
+    if (required != 0u) {
+        memcpy(out_materials, session->scene3d.materials,
+            required * sizeof(session->scene3d.materials[0]));
+    }
+    return HYR_OK;
+}
+
+HyrStatus hyr_editor_scene3d_material_put(
+    HyrEditorSession *session,
+    uint32_t material_index,
+    const HyrScene3DMaterial *material,
+    uint32_t *out_index) {
+    HyrScene3DDocument staged;
+    uint32_t target;
+    HyrStatus status;
+    if (session == NULL || material == NULL || out_index == NULL) return HYR_INVALID;
+    staged = session->scene3d;
+    if (material_index == UINT32_MAX) {
+        if (staged.material_count >= HYR_SCENE3D_MAX_MATERIALS) return HYR_CAPACITY;
+        target = staged.material_count;
+        ++staged.material_count;
+    } else {
+        if (material_index >= staged.material_count) return HYR_INVALID;
+        target = material_index;
+    }
+    staged.materials[target] = *material;
+    status = validate_scene3d_candidate(&staged);
+    if (status != HYR_OK) return status;
+    session->scene3d = staged;
+    *out_index = target;
+    return HYR_OK;
+}
+
+HyrStatus hyr_editor_scene3d_save(
+    const HyrEditorSession *session,
+    uint8_t *output,
+    size_t output_capacity,
+    size_t *out_required) {
+    if (session == NULL) return HYR_INVALID;
+    return map_scene3d_status(hyr_scene3d_encode(
+        &session->scene3d, output, output_capacity, out_required));
+}
+
+HyrStatus hyr_editor_scene3d_load(
+    HyrEditorSession *session,
+    const uint8_t *encoded,
+    size_t encoded_bytes) {
+    HyrScene3DDocument staged;
+    uint64_t next_id = 1u;
+    if (session == NULL || encoded == NULL) return HYR_INVALID;
+    HyrScene3DStatus status =
+        hyr_scene3d_decode(&staged, encoded, encoded_bytes);
+    if (status != HYR_SCENE3D_OK) return map_scene3d_status(status);
+    for (uint32_t index = 0u; index < staged.entity_count; ++index) {
+        if (staged.entities[index].id >= next_id) {
+            if (staged.entities[index].id == UINT64_MAX) return HYR_CAPACITY;
+            next_id = staged.entities[index].id + 1u;
+        }
+    }
+    session->scene3d = staged;
+    session->next_scene3d_entity_id = next_id;
+    return HYR_OK;
 }
