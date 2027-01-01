@@ -412,7 +412,8 @@ HyrStatus hyr_editor_render(
         &session->vfx, draws, HYR_PARTICLE_MAX_CAPACITY, &draw_count) == HYR_VFX_OK) {
         for (size_t i = 0u; i < draw_count; ++i) {
             const HyrParticleDraw *particle = &draws[i];
-            int64_t size = (int64_t)particle->size_q16 * camera.zoom / HYR_Q16_ONE;
+            int64_t size = (int64_t)particle->size_q16 * camera.zoom /
+                ((int64_t)HYR_Q16_ONE * HYR_Q16_ONE);
             int64_t x;
             int64_t y;
             if (size < 1) size = 1;
