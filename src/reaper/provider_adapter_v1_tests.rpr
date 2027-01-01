@@ -1,0 +1,7 @@
+import "provider_adapter_v1.rpr" as adapter
+make jab := ["jab", 4, 2, 8, 50, 12, 8, 0, 0, 50, 4, 10, 0, 0, "high", []]
+assert(adapter["provider_call"]("fighter.move-valid", [jab]) == true)
+assert(adapter["provider_call"]("combat.action-valid", ["attack_light"]) == true)
+assert(adapter["provider_call"]("combat.profile-valid", [60, 64, 1024, 4096]) == true)
+assert(adapter["provider_call"]("unknown.operation", []) == ["ERR", "HYR_PROVIDER_UNKNOWN_OPERATION"])
+emit "HopeYouRise Reaper provider adapter tests: PASS"
