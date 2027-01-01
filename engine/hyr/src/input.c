@@ -102,7 +102,9 @@ HyrInputStatus hyr_input_submit(HyrInputSystem *input, HyrInputEvent event) {
         return HYR_INPUT_STALE;
     }
     if (event.sequence <= device->last_sequence || event.tick < device->last_tick ||
-        event.tick < input->last_consumed_tick) return HYR_INPUT_ORDER;
+        (input->next_frame_sequence > 1u && event.tick <= input->last_consumed_tick)) {
+        return HYR_INPUT_ORDER;
+    }
     if (event.kind == HYR_INPUT_EVENT_BUTTON && event.control >= 32u) return HYR_INPUT_INVALID;
     if (event.kind == HYR_INPUT_EVENT_AXIS &&
         (event.control >= 2u || event.value < INT16_MIN || event.value > INT16_MAX)) {
@@ -238,7 +240,9 @@ HyrInputStatus hyr_input_consume_tick(
     HyrInputSystem *input, uint64_t tick, HyrInputFrame *out_frame) {
     if (!input_valid(input) || out_frame == NULL) return HYR_INPUT_INVALID;
     if (input->next_frame_sequence == UINT64_MAX) return HYR_INPUT_CAPACITY;
-    if (tick < input->last_consumed_tick) return HYR_INPUT_ORDER;
+    if (input->next_frame_sequence > 1u && tick <= input->last_consumed_tick) {
+        return HYR_INPUT_ORDER;
+    }
     while (input->queue_count != 0u && input->queue[0].tick <= tick) {
         HyrInputEvent event = input->queue[0];
         memmove(&input->queue[0], &input->queue[1],
