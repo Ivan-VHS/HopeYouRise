@@ -19,6 +19,7 @@ add_library(hyr STATIC
     src/hyr.c
     src/scene.c
     src/input.c
+    src/host_session.c
     src/hyr_combat.c
     src/hyr_ai.c
     src/hyr_particles.c
@@ -153,6 +154,7 @@ endif()
 if(BUILD_TESTING)
     foreach(test_name IN ITEMS
         test_hyr
+        test_hyr_host_session
         test_render_plus
         test_techniques
         test_hyr_systems
