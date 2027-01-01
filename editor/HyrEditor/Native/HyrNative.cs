@@ -237,6 +237,12 @@ internal static class HyrNative
     [DllImport(Library, EntryPoint = "hyr_editor_vfx_emit_burst", CallingConvention = CallingConvention.Cdecl)]
     internal static extern int VfxEmitBurst(IntPtr session, ref HyrVfxEmitterConfig config, uint count);
 
+    [DllImport(Library, EntryPoint = "hyr_editor_vfx_stream_start", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int VfxStreamStart(IntPtr session, ref HyrVfxEmitterConfig config);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_vfx_stream_stop", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int VfxStreamStop(IntPtr session);
+
     [DllImport(Library, EntryPoint = "hyr_editor_vfx_get_info", CallingConvention = CallingConvention.Cdecl)]
     internal static extern int VfxGetInfo(IntPtr session, out HyrVfxInfo info);
 
@@ -292,7 +298,7 @@ internal sealed class HyrEditorSession : IDisposable
 
     public HyrEditorSession(ulong worldId, uint tickHz)
     {
-        if (HyrNative.AbiVersion() != 2u)
+        if (HyrNative.AbiVersion() != 3u)
         {
             throw new InvalidOperationException("Unsupported HYR editor bridge ABI version.");
         }
@@ -369,6 +375,12 @@ internal sealed class HyrEditorSession : IDisposable
 
     public void EmitVfxBurst(HyrVfxEmitterConfig config, uint count) =>
         HyrNative.Ensure(HyrNative.VfxEmitBurst(Handle, ref config, count), "Emit VFX burst");
+
+    public void StartVfxStream(HyrVfxEmitterConfig config) =>
+        HyrNative.Ensure(HyrNative.VfxStreamStart(Handle, ref config), "Start VFX stream");
+
+    public void StopVfxStream() =>
+        HyrNative.Ensure(HyrNative.VfxStreamStop(Handle), "Stop VFX stream");
 
     public HyrVfxInfo GetVfxInfo()
     {
