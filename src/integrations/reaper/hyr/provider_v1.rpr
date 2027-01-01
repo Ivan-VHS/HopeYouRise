@@ -1,0 +1,30 @@
+# HopeYouRise native engine provider contract for the Reaper kernel.
+# The engine stays authoritative; this contract only makes its bounded operations discoverable.
+export craft reaper_provider_contract_v1() {
+    yield {
+        "schema": "reaper.repository-provider.v1",
+        "repository": "Ivan-VHS/HopeYouRise",
+        "repository_id": "hope-you-rise",
+        "contract_version": 1,
+        "provider_abi": "ReaperRepositoryProviderV1",
+        "authoritative_runtime": "HopeYouRise reusable game-engine runtime with deterministic simulation, fixed-point state, CPU rendering and replay services",
+        "native_authority_boundary": "HopeYouRise remains the owner of engine algorithms, simulation state, rendering and game-runtime execution. Reaper owns language-level policies, manifests and cross-project orchestration; consuming games remain separate applications.",
+        "capabilities": ["world-and-entity-runtime","q16.16-fixed-step-simulation","deterministic-state-hash","cpu-renderer","collision-and-spatial-queries","animation-and-scene-serialization","input-event-timeline","snapshots-and-replay","asset-integrity","combat-runtime-contracts"],
+        "operations": [["hyr.world.initialize",["state.write","simulation"],32768],["hyr.simulation.step",["simulation"],32768],["hyr.snapshot.capture",["state.read"],32768],["hyr.replay.reconstruct",["simulation"],32768],["hyr.renderer.cpu",["media.render"],32768],["hyr.input.poll",["hardware.read"],8192],["hyr.asset.validate",["state.read"],32768],["hyr.combat.resolve",["simulation"],32768],["hyr.scene.serialize",["state.write"],32768],["hyr.animation.advance",["simulation"],32768]],
+        "provider_state": "contract_only",
+        "runtime_registration": "not_registered",
+        "dispatch_entrypoint": "reaper_repository_call_v1",
+        "requires_explicit_effect_grant": true,
+        "imported_source_auto_execution": false
+    }
+}
+
+export craft reaper_provider_contract_valid_v1() {
+    make contract := reaper_provider_contract_v1()
+    yield contract["schema"] == "reaper.repository-provider.v1"
+        and contract["repository"] == "Ivan-VHS/HopeYouRise"
+        and contract["repository_id"] == "hope-you-rise"
+        and contract["contract_version"] == 1
+        and size(contract["operations"]) == 10
+        and contract["provider_state"] == "contract_only"
+}
