@@ -110,3 +110,26 @@ The broadphase emits up to 32,640 candidate pairs for the configured 256-collide
 | All-or-nothing path output | `hyr_nav_find_path` | Short output buffers report required nodes without partial path writes |
 
 The navigation primitive returns linear cell IDs and total integer path cost. It does not own actor steering, dynamic obstacle prediction, navigation meshes, crowd simulation or game-specific AI decisions.
+
+
+## Added deterministic grid navigation
+
+| Capability | Evidence | Boundary |
+|---|---|---|
+| Bounded A* grid search | `engine/hyr/src/navgrid.c`, `engine/hyr/include/hyr/hyr_navgrid.h` | Maximum 64×64 cells; no heap allocation |
+| Integer traversal cost and deterministic tie-breaking | `hyr_nav_find_path` | Fixed neighbour order and stable heap comparator |
+| 4-way and 8-way movement | `hyr_nav_find_path` | Diagonal movement rejects corner cutting |
+| All-or-nothing path output | `hyr_nav_find_path` | Short output buffers report required nodes without partial path writes |
+
+The navigation primitive returns linear cell IDs and total integer path cost. It does not own actor steering, dynamic obstacle prediction, navigation meshes, crowd simulation or game-specific AI decisions.
+
+## Added deterministic event bus
+
+| Capability | Evidence | Boundary |
+|---|---|---|
+| Fixed-capacity tick-ordered event queue | `engine/hyr/src/event_bus.c`, `engine/hyr/include/hyr/hyr_event_bus.h` | 256 events; no dynamic allocation |
+| Monotonic sequence and source generation | `hyr_event_publish` | Nondecreasing tick order; events at or before a drained tick are rejected |
+| Correlation and bounded payload | `HyrEvent` | 32-byte inline payload; no raw pointers |
+| Atomic drain-through-tick | `hyr_event_drain_through` | Short buffers do not partially consume queued events |
+
+The event bus transports immutable event records between runtime/game systems. It does not dispatch callbacks, perform network I/O or provide audio/device delivery. Consumers still own interpretation and capability checks.
