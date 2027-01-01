@@ -50,6 +50,54 @@ internal struct HyrSprite
     public uint SourceHeight;
 }
 
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct HyrParticleConfig
+{
+    public int OriginXQ16;
+    public int OriginYQ16;
+    public int OriginJitterXQ16;
+    public int OriginJitterYQ16;
+    public int VelocityXMinQ16;
+    public int VelocityXMaxQ16;
+    public int VelocityYMinQ16;
+    public int VelocityYMaxQ16;
+    public int GravityXQ16;
+    public int GravityYQ16;
+    public int SizeMinQ16;
+    public int SizeMaxQ16;
+    public uint LifetimeMinTicks;
+    public uint LifetimeMaxTicks;
+    public uint ColorArgb;
+    public short Layer;
+    public ushort Reserved;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct HyrVfxEmitterConfig
+{
+    public HyrParticleConfig Particle;
+    public uint ParticlesPerSecondQ16;
+    public int WidthQ16;
+    public int HeightQ16;
+    public int RadiusQ16;
+    public byte Shape;
+    public byte Enabled;
+    public ushort Reserved;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct HyrVfxInfo
+{
+    public ulong Tick;
+    public uint ActiveParticles;
+    public uint ActiveEmitters;
+    public uint DroppedParticles;
+    public byte ProviderAttached;
+    public byte ProviderEnabled;
+    private ushort _reserved;
+}
+
 [StructLayout(LayoutKind.Sequential)]
 internal struct HyrEditorSessionInfo
 {
@@ -186,6 +234,15 @@ internal static class HyrNative
     internal static extern int EntityList(
         IntPtr session, IntPtr entities, UIntPtr capacity, out UIntPtr required);
 
+    [DllImport(Library, EntryPoint = "hyr_editor_vfx_emit_burst", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int VfxEmitBurst(IntPtr session, ref HyrVfxEmitterConfig config, uint count);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_vfx_get_info", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int VfxGetInfo(IntPtr session, out HyrVfxInfo info);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_vfx_clear", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int VfxClear(IntPtr session);
+
     [DllImport(Library, EntryPoint = "hyr_editor_undo", CallingConvention = CallingConvention.Cdecl)]
     internal static extern int Undo(IntPtr session);
 
@@ -235,7 +292,7 @@ internal sealed class HyrEditorSession : IDisposable
 
     public HyrEditorSession(ulong worldId, uint tickHz)
     {
-        if (HyrNative.AbiVersion() != 1u)
+        if (HyrNative.AbiVersion() != 2u)
         {
             throw new InvalidOperationException("Unsupported HYR editor bridge ABI version.");
         }
@@ -309,6 +366,17 @@ internal sealed class HyrEditorSession : IDisposable
             Marshal.FreeHGlobal(memory);
         }
     }
+
+    public void EmitVfxBurst(HyrVfxEmitterConfig config, uint count) =>
+        HyrNative.Ensure(HyrNative.VfxEmitBurst(Handle, ref config, count), "Emit VFX burst");
+
+    public HyrVfxInfo GetVfxInfo()
+    {
+        HyrNative.Ensure(HyrNative.VfxGetInfo(Handle, out var info), "Read VFX status");
+        return info;
+    }
+
+    public void ClearVfx() => HyrNative.Ensure(HyrNative.VfxClear(Handle), "Clear VFX");
 
     public void Undo() => HyrNative.Ensure(HyrNative.Undo(Handle), "Undo");
     public void Redo() => HyrNative.Ensure(HyrNative.Redo(Handle), "Redo");
