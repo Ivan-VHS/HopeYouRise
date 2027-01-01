@@ -138,7 +138,7 @@ pub fn build(b: *std.Build) void {
             "engine/hyr/src/editor_bridge.c",
             "engine/hyr/tests/test_editor_bridge.c",
         },
-        .flags = c_flags ++ &.{"-UNDEBUG"},
+        .flags = test_c_flags,
     });
     bridge_module.linkLibrary(engine);
     const bridge_test = b.addExecutable(.{
