@@ -1,0 +1,121 @@
+{
+  "schema": "ivhs.sovereign-roadmap.binding.v1",
+  "roadmap_id": "ivhs.sovereign-roadmap",
+  "roadmap_version": "2027.1",
+  "canonical": {
+    "repository": "Ivan-VHS/Reaper",
+    "markdown": "SOVEREIGN-ROADMAP.md",
+    "machine_contract": "sovereign-roadmap.v1.json",
+    "url": "https://github.com/Ivan-VHS/Reaper/blob/main/sovereign-roadmap.v1.json"
+  },
+  "repository": {
+    "id": "hope-you-rise",
+    "name": "HopeYouRise",
+    "role": "Reusable C17 game engine; not a game",
+    "focus": "Deterministic simulation, world/entity primitives, collision, CPU reference rendering, serialization, input and rollback foundations.",
+    "first_work": "HYR-001",
+    "constraints": [
+      "Keep engine APIs game-agnostic; Potreby is a separate consumer.",
+      "Keep deterministic fixed-step simulation and stable state hashing.",
+      "Do not claim GPU/renderer/rollback maturity without target evidence.",
+      "Do not add audio-production modules; consume approved assets/events where needed."
+    ]
+  },
+  "phase_order": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6"
+  ],
+  "task_source": "canonical.tasks filtered by owner == repository.id",
+  "tasks": [
+    {
+      "id": "HYR-001",
+      "owner": "hope-you-rise",
+      "phase": "S5",
+      "title": "Freeze reusable C17 engine core and public API boundaries",
+      "dependencies": [],
+      "acceptance": "game-agnostic API and ABI tests; no Potreby-specific rules in engine",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "HYR-002",
+      "owner": "hope-you-rise",
+      "phase": "S5",
+      "title": "Harden deterministic world, entities, collision and physics",
+      "dependencies": [
+        "HYR-001"
+      ],
+      "acceptance": "fixed-step, entity generations, collision edge cases and state hash tests",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "HYR-003",
+      "owner": "hope-you-rise",
+      "phase": "S5",
+      "title": "Verify CPU reference renderer and render-command contract",
+      "dependencies": [
+        "HYR-001"
+      ],
+      "acceptance": "golden frames and bounded texture/resource tests",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "HYR-004",
+      "owner": "hope-you-rise",
+      "phase": "S5",
+      "title": "Complete asset, scene, input and animation data workflows",
+      "dependencies": [
+        "HYR-002",
+        "HYR-003"
+      ],
+      "acceptance": "versioned serialization, deterministic input and animation fixtures",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "HYR-005",
+      "owner": "hope-you-rise",
+      "phase": "S5",
+      "title": "Verify replay/rollback foundations and consuming game integration",
+      "dependencies": [
+        "HYR-002",
+        "HYR-004"
+      ],
+      "acceptance": "same inputs yield same digest; Potreby consumer integration evidence",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    }
+  ]
+}
