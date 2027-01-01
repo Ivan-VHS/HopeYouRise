@@ -53,8 +53,11 @@ static void scene3d_commit(
 
 static void scene3d_refresh_next_entity_id(HyrEditorSession *session)
 {
-    uint64_t next_id = 1u;
+    uint64_t next_id = session->next_scene3d_entity_id;
     uint32_t index;
+    /* IDs are monotonic for the lifetime of the editor session. Undo must
+     * not make an ID reusable while stale UI references may still exist. */
+    if (next_id == 0u) return;
     for (index = 0u; index < session->scene3d.entity_count; ++index) {
         uint64_t id = session->scene3d.entities[index].id;
         if (id >= next_id) {
