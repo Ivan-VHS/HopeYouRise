@@ -425,12 +425,30 @@ static HyrCombatStatus resolve_pushboxes(HyrCombatWorld *world) {
 }
 
 static void advance_attackers(HyrCombatWorld *world,
+    const uint16_t hitstop_before[HYR_COMBAT_MAX_FIGHTERS],
+    const uint16_t hitstun_before[HYR_COMBAT_MAX_FIGHTERS],
+    const uint16_t blockstun_before[HYR_COMBAT_MAX_FIGHTERS],
     HyrCombatEvent *events, size_t event_capacity, size_t *event_count) {
     for (uint32_t i = 0u; i < world->fighter_count; ++i) {
         HyrFighter *fighter = &world->fighters[i];
-        if (fighter->health == 0u || fighter->hitstop_remaining != 0u) continue;
-        if (fighter->hitstun_remaining != 0u || fighter->blockstun_remaining != 0u) {
+        if (fighter->health == 0u) continue;
+        if (hitstop_before[i] != 0u) {
+            /* A newly extended hitstop is not consumed by the tick that creates it. */
+            if (fighter->hitstop_remaining != 0u &&
+                fighter->hitstop_remaining <= hitstop_before[i]) {
+                --fighter->hitstop_remaining;
+            }
+            continue;
+        }
+        if (fighter->hitstop_remaining != 0u) continue;
+        if (hitstun_before[i] != 0u || blockstun_before[i] != 0u) {
+            if (fighter->hitstun_remaining > hitstun_before[i] ||
+                fighter->blockstun_remaining > blockstun_before[i]) continue;
             update_timers(fighter);
+            continue;
+        }
+        if (fighter->hitstun_remaining != 0u || fighter->blockstun_remaining != 0u) {
+            /* Newly applied stun begins after the current simulation tick. */
             continue;
         }
         if (fighter->current_move_id == 0u) continue;
@@ -468,6 +486,14 @@ HyrCombatStatus hyr_combat_tick(
     HyrCombatEvent pending[HYR_COMBAT_MAX_EVENTS];
     PendingEffect effects[HYR_COMBAT_MAX_FIGHTERS] = {{0}};
     uint8_t contacts[HYR_COMBAT_MAX_FIGHTERS] = {0};
+    uint16_t hitstop_before[HYR_COMBAT_MAX_FIGHTERS] = {0};
+    uint16_t hitstun_before[HYR_COMBAT_MAX_FIGHTERS] = {0};
+    uint16_t blockstun_before[HYR_COMBAT_MAX_FIGHTERS] = {0};
+    for (uint32_t i = 0u; i < next.fighter_count; ++i) {
+        hitstop_before[i] = next.fighters[i].hitstop_remaining;
+        hitstun_before[i] = next.fighters[i].hitstun_remaining;
+        blockstun_before[i] = next.fighters[i].blockstun_remaining;
+    }
     size_t event_count = 0u;
     if (event_capacity < HYR_COMBAT_MAX_EVENTS && events != NULL) {
         /* The simulation still builds into internal storage; caller capacity is checked before commit. */
@@ -478,7 +504,8 @@ HyrCombatStatus hyr_combat_tick(
     apply_effects(&next, effects, pending, HYR_COMBAT_MAX_EVENTS, &event_count);
     const HyrCombatStatus push_status = resolve_pushboxes(&next);
     if (push_status != HYR_COMBAT_OK) return push_status;
-    advance_attackers(&next, pending, HYR_COMBAT_MAX_EVENTS, &event_count);
+    advance_attackers(&next, hitstop_before, hitstun_before, blockstun_before,
+        pending, HYR_COMBAT_MAX_EVENTS, &event_count);
     *required_events = event_count;
     if (event_count > event_capacity || (event_count != 0u && events == NULL)) {
         return HYR_COMBAT_BUFFER_SMALL;
