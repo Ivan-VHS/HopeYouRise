@@ -30,6 +30,8 @@ HopeYouRise (HYR) is a reusable, standalone game-engine project — not a game-s
 
 ## Explicit scope boundaries
 
+The production-foundation increment adds a validated 3D scene document, a Vulkan/WebGPU provider ABI and a bounded multiplayer datagram protocol core. These are integration foundations, not completed GPU backends, live Jolt-state persistence or secure online multiplayer. See [the production foundation and completion gates](docs/PRODUCTION_ENGINE_FOUNDATION_2027.md).
+
 The current runtime does not claim to provide a complete hardware GPU renderer, a universal 3D scene editor, arbitrary-shape continuous collision detection, joints, production navigation, a complete asset cooker or streaming service, authenticated online transport, matchmaking, or a production rollback coordinator. The 2.5D and 3D paths are staged capabilities: CPU algorithms and descriptors are not a qualified hardware graphics backend.
 
 ## Ownership and integration model
