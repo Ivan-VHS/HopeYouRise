@@ -1,0 +1,169 @@
+{
+  "schema": "reaper.portfolio-peer-bridge.v1",
+  "version": "1.0.0",
+  "peer": {
+    "id": "hope-you-rise",
+    "repository": "Ivan-VHS/HopeYouRise",
+    "role": "Reusable standalone C17 game engine with deterministic simulation, entities, renderer, collision, input and rollback primitives.",
+    "language_surfaces": [
+      "C17 native engine",
+      "Reaper game-policy and integration contracts"
+    ]
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "entrypoint_header": "include/reaper/ecosystem_provider.h",
+    "entrypoint_symbol": "rpr_ecosystem_invoke",
+    "capability_dispatch_symbol": "rpr_ecosystem_invoke_capability",
+    "abi_version": 1
+  },
+  "provider": {
+    "primary_capability": "hope-you-rise.engine",
+    "registration_symbol_required": "rpr_hope_you_rise_provider_v1",
+    "registration": "explicit-at-startup",
+    "status": "contract-only",
+    "runtime_registered": false,
+    "exports": [
+      {
+        "id": "engine.world.create",
+        "summary": "Create or validate bounded world/entity storage.",
+        "maturity": "contract-to-implement"
+      },
+      {
+        "id": "engine.simulation.step",
+        "summary": "Advance deterministic fixed-step simulation.",
+        "maturity": "contract-to-implement"
+      },
+      {
+        "id": "engine.collision.query",
+        "summary": "Run bounded AABB/contact queries.",
+        "maturity": "contract-to-implement"
+      },
+      {
+        "id": "engine.render.reference",
+        "summary": "Generate CPU reference render commands or ARGB output.",
+        "maturity": "contract-to-implement"
+      },
+      {
+        "id": "engine.rollback.snapshot",
+        "summary": "Create/read deterministic snapshots and input timelines.",
+        "maturity": "contract-to-implement"
+      }
+    ],
+    "allowed_effects": [
+      "filesystem.read",
+      "filesystem.write"
+    ]
+  },
+  "imports_through_reaper": [
+    {
+      "dependency": "Reaper provider ABI, target profiles and typed game-policy contracts",
+      "route": "Reaper provider registry",
+      "availability": "requires-provider-registration"
+    },
+    {
+      "dependency": "DAK target ABI and build packaging",
+      "route": "Reaper provider registry",
+      "availability": "requires-provider-registration"
+    },
+    {
+      "dependency": "Builder-UPT reproducible build and artifact verification",
+      "route": "Reaper provider registry",
+      "availability": "requires-provider-registration"
+    }
+  ],
+  "peer_routes": [
+    {
+      "repository_id": "pytyliki",
+      "capability": "pytyliki.profile",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "oplague",
+      "capability": "oplague.inspect",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "ventusample",
+      "capability": "ventusample.audio",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "dak",
+      "capability": "dak.system",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "kaskad",
+      "capability": "kaskad.research",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "sam",
+      "capability": "sam.delivery",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "kungen",
+      "capability": "kungen.knowledge",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "potreby",
+      "capability": "potreby.game",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "dind",
+      "capability": "dind.production",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "noi",
+      "capability": "noi.media",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "builder-upt",
+      "capability": "builder.build",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    }
+  ],
+  "ownership_boundary": "HopeYouRise is a reusable engine, not a consumer game. Potreby and other games own game-specific rules, roster, levels, assets and campaigns; no game-specific content is moved into the engine.",
+  "security": {
+    "default_effect_grants": [],
+    "effects_are_per_invocation": true,
+    "unregistered_provider": "deny",
+    "unknown_abi": "deny",
+    "native_provider_isolation": "in-process trusted code; this ABI is not a sandbox"
+  },
+  "promotion_gates": [
+    "implement the exported provider callback against Reaper ABI v1",
+    "add owner-side positive, negative and malformed-input tests",
+    "enforce declared effects and bounded request/response sizes",
+    "verify target ABI and deterministic behavior",
+    "pass pair-level Reaper-to-provider runtime CI before setting maturity to verified"
+  ]
+}
