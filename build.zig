@@ -2,6 +2,7 @@ const std = @import("std");
 
 const engine_sources = &.{
     "engine/hyr/src/hyr.c",
+    "engine/hyr/src/ecs.c",
     "engine/hyr/src/render.c",
     "engine/hyr/src/render_plus.c",
     "engine/hyr/src/animation.c",
@@ -16,6 +17,7 @@ const engine_sources = &.{
 
 const test_sources = .{
     .{ .name = "test_hyr", .path = "engine/hyr/tests/test_hyr.c" },
+    .{ .name = "test_hyr_ecs", .path = "engine/hyr/tests/test_hyr_ecs.c" },
     .{ .name = "test_render_plus", .path = "engine/hyr/tests/test_render_plus.c" },
     .{ .name = "test_techniques", .path = "engine/hyr/tests/test_techniques.c" },
     .{ .name = "test_hyr_systems", .path = "engine/hyr/tests/test_hyr_systems.c" },

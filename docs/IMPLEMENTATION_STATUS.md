@@ -133,3 +133,19 @@ The navigation primitive returns linear cell IDs and total integer path cost. It
 | Atomic drain-through-tick | `hyr_event_drain_through` | Short buffers do not partially consume queued events |
 
 The event bus transports immutable event records between runtime/game systems. It does not dispatch callbacks, perform network I/O or provide audio/device delivery. Consumers still own interpretation and capability checks.
+
+
+## Added bounded archetype/chunk ECS v1
+
+| Capability | Evidence | Scope |
+|---|---|---|
+| Archetype signatures and fixed component registry | `engine/hyr/include/hyr/hyr_ecs.h`, `engine/hyr/src/ecs.c` | 32 stable component IDs; registry freezes after the first entity |
+| SoA chunk storage | `HyrEcsChunk`, `HyrEcsArchetype` | 4 KiB target chunk storage; at most 64 entities per chunk; no runtime heap allocation |
+| Generation-qualified entity handles | `HyrEcsEntity`, `hyr_ecs_entity_destroy` | World-qualified IDs; stale generations rejected; exhausted generations retired |
+| Archetype migration | `hyr_ecs_component_add`, `hyr_ecs_component_remove` | Added columns are zero-initialized; existing component bytes are preserved |
+| Deterministic query traversal | `hyr_ecs_query_begin`, `hyr_ecs_query_next` | Stable archetype/chunk/row walk; query is invalidated by any world mutation |
+| Bounds and failure handling | `engine/hyr/tests/test_hyr_ecs.c` | Component alignment/size, chunk capacity, short buffers, stale entities and mutation invalidation |
+
+The new `HyrEcsWorld` is an opt-in storage/query API. The legacy `HyrWorld` lifecycle and existing game-facing APIs remain unchanged; migration of existing simulation systems onto archetype queries is a separate integration step. Calls mutating a world must currently be serialized by its owner.
+
+The focused ECS test is wired into both CMake/CTest and the root Zig test step. Full repository CMake/CTest and Zig results must be taken from the current branch workflows before merge.
