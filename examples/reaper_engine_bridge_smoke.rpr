@@ -1,0 +1,23 @@
+import "../reaper-migration/editor_frame_bridge.v1.rpr" as hyr
+
+make frame := hyr["frame_source"](
+    "rendered-frame-1", "renders/frame-0001.png", 1920, 1080, "rgba8", 8294400
+)
+assert(frame[0], "bounded local frame source validates")
+assert(not hyr["frame_source"]("bad", "https://example.com/frame.png", 1920, 1080, "rgba8", 8294400)[0], "network frame source is rejected")
+assert(not hyr["frame_source"]("bad", "renders/frame.png", 65536, 1080, "rgba8", 9000000)[0], "oversized dimensions are rejected")
+assert(not hyr["frame_source"]("bad", "renders/frame.png", 1920, 1080, "rgb24", 6220800)[0], "unsupported pixel formats are rejected")
+
+make inspect := hyr["inspect_frame_request"](frame[1], true)
+assert(inspect[0] and inspect[1][0] == "reaper.web.host-action.v1", "frame inspection uses the C17 bridge")
+assert(not hyr["inspect_frame_request"](frame[1], false)[0], "frame access is local-session bound")
+
+make edit := hyr["editor_action"]("transform.set", "entity-1", 7, false)
+assert(edit[0], "non-destructive editor action is prepared")
+assert(not hyr["editor_action"]("entity.delete", "entity-1", 7, false)[0], "destructive editor action requires approval")
+make deletion := hyr["editor_action"]("entity.delete", "entity-1", 7, true)
+assert(deletion[0], "approved delete action can be prepared")
+assert(hyr["dispatch_editor_action"](deletion[1], 8, true) == "deny-stale-editor-revision", "stale editor revisions are rejected")
+assert(hyr["dispatch_editor_action"](deletion[1], 7, true) == "dispatch-to-versioned-hyr-editor-abi", "current approved action dispatches through versioned engine ABI")
+
+emit "HopeYouRise Reaper editor bridge checks passed"
