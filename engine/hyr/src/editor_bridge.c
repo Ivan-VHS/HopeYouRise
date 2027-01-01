@@ -51,6 +51,24 @@ void hyr_editor_session_destroy(HyrEditorSession *session)
     free(session);
 }
 
+HyrStatus hyr_editor_new_scene(HyrEditorSession *session)
+{
+    uint64_t next_world_id;
+    uint32_t tick_hz;
+    HyrStatus status;
+
+    if (session == NULL) return HYR_INVALID;
+    if (session->world.world_id == UINT64_MAX) return HYR_OVERFLOW;
+
+    /* A new scene gets a new world identity so every handle from the old
+       document becomes stale even when the same entity slots are reused. */
+    next_world_id = session->world.world_id + 1u;
+    tick_hz = session->world.tick_hz;
+    status = hyr_world_init(&session->world, next_world_id, tick_hz);
+    if (status != HYR_OK) return status;
+    return hyr_scene_editor_init(&session->editor, &session->world);
+}
+
 HyrStatus hyr_editor_session_info(
     const HyrEditorSession *session,
     HyrEditorSessionInfo *out_info)

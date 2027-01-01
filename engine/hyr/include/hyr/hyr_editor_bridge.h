@@ -41,6 +41,8 @@ HyrStatus hyr_editor_session_create(
     HyrEditorSession **out_session);
 void hyr_editor_session_destroy(HyrEditorSession *session);
 
+HyrStatus hyr_editor_new_scene(HyrEditorSession *session);
+
 HyrStatus hyr_editor_session_info(
     const HyrEditorSession *session,
     HyrEditorSessionInfo *out_info);

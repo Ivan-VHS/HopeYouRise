@@ -71,7 +71,12 @@ int main(void)
         session, UINT64_C(16666667), 4u, &report, &physics) == HYR_OK);
     assert(report.steps == 1u && report.tick == 1u);
 
-    assert(hyr_editor_entity_destroy(session, entity) == HYR_OK);
+    assert(hyr_editor_new_scene(session) == HYR_OK);
+    assert(hyr_editor_session_info(session, &info) == HYR_OK);
+    assert(info.entity_count == 0u && info.world_id != entity.world_id);
+    assert(hyr_editor_entity_snapshot(session, entity, &snapshot) == HYR_STALE);
+
+    assert(hyr_editor_entity_destroy(session, entity) == HYR_STALE);
     assert(hyr_editor_entity_snapshot(session, entity, &snapshot) == HYR_STALE);
     assert(hyr_editor_session_info(session, &info) == HYR_OK);
     assert(info.entity_count == 0u);
