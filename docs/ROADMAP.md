@@ -12,7 +12,8 @@
 - [x] Versioned 3D scene document with hierarchy, transforms, PBR material values and mesh/camera/light/rigid-body authoring descriptors
 - [x] Native Studio ABI and Avalonia 3D entity/component/material inspector with dedicated scene save/load
 - [ ] 3D viewport, camera navigation, picking, transform gizmos and material preview
-- [ ] Full scene/component inspector and validated property schemas
+- [x] Native-backed camera, light and rigid-body property editors with staged component validation
+- [ ] Component schema registry, per-version migrations and property metadata for custom/game-defined components
 - [ ] Asset browser, import queue, metadata editor and thumbnail cache
 - [ ] Prefab/variant workflow and transactional scene hot reload
 - [ ] Reaper source editor, diagnostics, debugger and game-policy preview
