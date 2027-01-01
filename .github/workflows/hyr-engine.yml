@@ -9,6 +9,8 @@ on:
       - "docs/TECH_STACK_AND_OWNERSHIP_V1.md"
       - "docs/ARCHITECTURE_V2.md"
       - "docs/IMPLEMENTATION_STATUS.md"
+      - "docs/PRODUCTION_ENGINE_FOUNDATION_2027.md"
+      - "docs/ROADMAP.md"
       - "docs/HYR_ENGINE_PORTFOLIO_DELIVERY_V1.md"
       - "README.md"
       - ".github/workflows/hyr-engine.yml"
@@ -20,6 +22,8 @@ on:
       - "docs/TECH_STACK_AND_OWNERSHIP_V1.md"
       - "docs/ARCHITECTURE_V2.md"
       - "docs/IMPLEMENTATION_STATUS.md"
+      - "docs/PRODUCTION_ENGINE_FOUNDATION_2027.md"
+      - "docs/ROADMAP.md"
       - "docs/HYR_EDITOR_PORTFOLIO_DELIVERY_V1.md"
       - "README.md"
       - ".github/workflows/hyr-engine.yml"
@@ -73,3 +77,21 @@ jobs:
           path: artifacts/editor/
           if-no-files-found: error
           retention-days: 14
+
+  jolt-physics-snapshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure Jolt 5.6.0 backend and snapshot tests
+        run: >
+          cmake -S engine/hyr -B build/hyr-jolt
+          -DCMAKE_BUILD_TYPE=Debug
+          -DBUILD_TESTING=ON
+          -DHYR_ENABLE_JOLT_PHYSICS=ON
+
+      - name: Build Jolt-backed HYR
+        run: cmake --build build/hyr-jolt --parallel 2
+
+      - name: Run Jolt physics and snapshot tests
+        run: ctest --test-dir build/hyr-jolt --output-on-failure
