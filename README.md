@@ -93,11 +93,11 @@ zig test engine/hyr/zig/src/hyr.zig
 
 ## Repository guide
 
-- `engine/hyr/` — standalone C17 runtime, versioned editor ABI, public headers and native tests.
+- `engine/hyr/` — standalone C17 runtime, versioned editor ABI, public headers, nine-framework suite and native tests.
 - `editor/HyrEditor/` — C# / Avalonia desktop authoring shell.
 - `engine/hyr/zig/` — optional Zig numeric/geometry conformance module.
 - `integrations/reaper/` — Reaper-owned contracts and policy source snapshots.
-- `docs/` — architecture, maturity, staged roadmap, gameplay profiles, verification and integration boundaries.
+- `docs/` — architecture, maturity, staged roadmap, nine-framework suite, gameplay profiles, verification and integration boundaries.
 - `provenance/` — upstream paths, revisions, licences and transfer notes.
 
 ## Provenance and licensing

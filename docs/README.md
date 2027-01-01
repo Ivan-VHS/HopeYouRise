@@ -14,3 +14,5 @@
 - integrations/POTREBY.md — separate fighting-game consumer and world authority contract.
 - archive/ — historical HYR engine v1 and v2 architecture snapshots.
 - ../provenance/SOURCES.md — origins, revisions, licensing and transfer exclusions.
+
+- FRAMEWORK_SUITE_V1.md — nine coordinated engine frameworks, C17 APIs, ownership and verification boundaries.
