@@ -1,65 +1,95 @@
-# HopeYouRise Engine (HYR)
+# HopeYouRise (HYR)
 
-**HopeYouRise** is a reusable game-engine project. **HYR** is its standalone, bounded C17 runtime. It is not a game-specific product build: consuming games own their characters, rules, levels, assets, campaigns and balance.
+**HopeYouRise is a general-purpose game engine.** It is not a standalone game. Games built with HYR own their own characters, levels, combat rules, campaigns, authored assets and balance.
 
-This repository consolidates the HYR runtime work, Reaper game-policy contracts, the 2D / 2.5D / 3D engine blueprint, deterministic simulation and fighting-game research, plus documented host-integration boundaries.
+HYR is designed as one reusable engine architecture for **2D, 2.5D and 3D**. The same world/runtime contracts serve different projection, camera, physics and rendering paths.
 
-## Current implementation
+## What is consolidated here
 
-The initial import includes the current non-audio HYR C17 implementation and focused native tests:
+This repository brings the engine runtime and its game-engine ecosystem work into one home:
 
-- caller-owned world storage, generation-qualified entities and bounded Q16.16 fixed-step simulation;
-- deterministic state hashing, stable draw-command generation and a CPU ARGB8888 reference renderer;
-- texture registration and bounded BMP import;
-- 2D AABB contact response and 3D AABB contact/query foundations;
-- native CPU 2D/3D rendering utilities and a bounded catalog of 35 graphics techniques;
-- tick-based sprite animation, scene serialization/edit-command history, and snapshot/input-timeline rollback primitives.
+- Native C17 runtime: bounded world storage, generation-safe entities, Q16.16 fixed-step simulation and canonical state digest.
+- CPU/reference rendering: shared render commands, textured and solid sprites, clipping, alpha composition and additional 2D/3D CPU rendering algorithms.
+- Physics foundations: 2D AABB contact response and 3D AABB contact/query helpers; not a full general-purpose 3D solver.
+- Animation and authoring foundations: tick-based sprite animation, scene serialization, transform command history and rollback/input timeline primitives.
+- Reaper integration: scene/math/projection, RenderIR, asset/pipeline metadata, gameplay policy and deterministic contracts.
+- Pytyliki integration: separate native validation and optional low-level physics/provider boundaries.
+- OPlague integration: read-only device/GPU evidence for diagnostics and target qualification.
+- Separate game consumers and reference work: Potreby remains under games/potreby/, outside the engine core.
+- Engineering integrations for numerical conformance, visual review, motion authoring, build evidence and audio handoff.
 
-These are runtime foundations, not a claim that every feature in the full 0–100 blueprint is finished.
+## Current executable baseline
+
+The native C17 target under engine/hyr/ includes:
+
+- fixed-capacity world/entity storage and generation-qualified handles;
+- Q16.16 deterministic fixed-step motion and bounded catch-up;
+- AABB candidate queries and a bounded sequential 2D AABB contact solver;
+- generation-checked texture registry and bounded BMP import;
+- a shared renderer-neutral draw list and CPU reference renderer;
+- 2D/3D CPU rendering primitives and a bounded catalogue of rendering techniques;
+- tick-based sprite animation, scene serialization/editor command history and snapshot/input rollback primitives.
+
+These are implemented foundations, not feature-parity claims for the full 0→100 engine blueprint.
 
 ## Explicitly not claimed
 
-- No production Vulkan, Direct3D 12, Metal or WebGPU renderer, swapchain or shader compiler.
-- No complete 3D rigid-body physics system, arbitrary-shape CCD, joints or production navigation.
-- No complete content cooker, general asset streaming service, full scene editor or game-authoring IDE.
-- No authenticated online transport, matchmaking service or production rollback coordinator.
-- No operating-system privileges, kernel module, built-in device polling or process launcher.
+- Production Vulkan, Direct3D 12, Metal or WebGPU rendering, swapchains or shader compilation.
+- Complete 3D rigid-body physics, arbitrary-shape CCD, joints, constraints or production navigation.
+- A complete 3D skeletal animation graph or authoring editor.
+- A production asset cooker, general asynchronous streaming service or mod runtime.
+- Authenticated online transport, matchmaking, server authority or production rollback networking.
+- Operating-system privileges, kernel modules, device polling or process launching.
 
-The 2.5D / 3D paths are staged capabilities. CPU algorithms and descriptors must not be confused with a qualified hardware backend.
-
-## Ownership boundaries
-
-| Layer | Owner | Responsibility |
-|---|---|---|
-| World, entity lifecycle, fixed ticks, CPU reference rendering | HYR | Standalone C17 runtime |
-| Game-domain rules, deterministic policy, command and replay contracts | Reaper | .rpr policy modules and validation |
-| Clock/input/session/window/surface/device providers | Duck host integration | Explicit user-space adapters |
-| Roster, levels, combat rules, authored assets and balance | Consuming game | Authoritative application state |
-| Creative audio, DSP and audio assets | VentuSample or a separately qualified provider | Outside the HYR runtime |
-
-One mutable simulation world must have exactly one authority. A game may use HYR as its world runtime, or consume a read-only HYR presentation projection; those modes must not compete.
+A descriptor, plan, policy module or integration seam is not evidence of a working native provider.
 
 ## Build and test
 
+Requirements: CMake 3.16+ and a C17 compiler.
+
 ~~~sh
-cmake -S engine/hyr -B build/hyr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/hyr --parallel
-ctest --test-dir build/hyr --output-on-failure
+cmake -S . -B build -DHYR_ENABLE_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
 ~~~
 
-The standalone native target has no mandatory third-party dependencies. Optional platform integrations must be enabled only after their providers and dependencies are qualified.
+Sanitizer build:
+
+~~~sh
+cmake -S . -B build-asan -DHYR_ENABLE_TESTS=ON -DHYR_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+cmake --build build-asan --parallel
+ctest --test-dir build-asan --output-on-failure
+~~~
+
+## Ownership boundaries
+
+| Concern | Owner |
+|---|---|
+| World state, entity lifecycle, fixed ticks, engine collision and CPU rendering | HYR |
+| Game rules, action admission, deterministic policy and scripting contracts | Reaper |
+| Host clock/input/session/window/surface/device services | Duck / DAK integration |
+| Low-level native validation and qualified hardware mechanisms | Pytyliki |
+| GPU/device evidence and diagnostics | OPlague |
+| Game characters, levels, match rules, campaign and assets | Each consuming game |
+| Audio creation, DSP authoring and audio assets | VentuSample |
+
+HYR does not embed a second audio engine or DSP workstation. Audio is an external, versioned game/host integration concern; VentuSample is the specialist audio owner.
 
 ## Repository guide
 
-- engine/hyr/ — standalone C17 runtime, public headers, and native tests.
-- integrations/reaper/ — Reaper-owned contracts and policy source snapshots; run them with the matching Reaper toolchain.
-- docs/ — architecture, maturity, staged roadmap, gameplay profiles, verification and integration boundaries.
-- provenance/ — upstream paths, revisions, license and transfer notes.
+- engine/hyr/ — the standalone C17 engine runtime and tests.
+- integrations/reaper/ — Reaper contracts and policy sources.
+- integrations/pytyliki/ — native validation and optional physics boundary.
+- integrations/oplague/ — read-only hardware evidence integration.
+- games/ — separate game consumers and samples.
+- docs/ — architecture, roadmap, research and maturity notes.
+- provenance/ — source revisions, licensing and transfer records.
+- tools/ — repository validators and integration utilities.
 
-## License and provenance
+## Provenance
 
-The imported HYR/Reaper source is redistributed under Apache-2.0; see LICENSE. Upstream origin and file-level provenance are recorded in provenance/SOURCES.md. External host code with a different reuse status is linked, not silently copied.
+Imported code retains its originating repository's license and source attribution. See provenance/SOURCES.md and provenance/manifest.v1.json. DAK and DIND source files are not copied where reuse permission is absent or unclear; their integration points are represented by separately authored contracts and references.
 
 ## Project rule
 
-A capability is **implemented** only when its owning code, contract, failure behavior, tests and target evidence agree. A roadmap row, descriptor, reference policy or open integration is not proof of a working native provider.
+A capability is marked implemented only when owning code, contract, failure behavior, tests and target evidence agree. See docs/ARCHITECTURE.md and docs/ROADMAP.md.

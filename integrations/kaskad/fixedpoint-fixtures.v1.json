@@ -1,0 +1,12 @@
+{
+  "schema": "hyr.numeric-fixtures/v1",
+  "arithmetic": "signed-Q16.16",
+  "rounding": "truncate-toward-zero",
+  "cases": [
+    {"id":"one-plus-half","op":"add","a":65536,"b":32768,"expected":98304},
+    {"id":"three-halves-times-two","op":"mul","a":98304,"b":131072,"expected":196608},
+    {"id":"negative-half-times-two","op":"mul","a":-32768,"b":131072,"expected":-65536},
+    {"id":"three-divided-by-two","op":"div","a":196608,"b":131072,"expected":98304},
+    {"id":"zero-times-max","op":"mul","a":0,"b":2147483647,"expected":0}
+  ]
+}

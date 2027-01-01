@@ -1,0 +1,112 @@
+{
+  "schema": "hyr.provenance-manifest/v1",
+  "product": "HopeYouRise",
+  "snapshot_date": "2027-01-01",
+  "repository_policy": "Every participating repository has a substantive, path-backed contribution. A repository without reuse permission contributes through a locally authored contract and upstream references, not copied source.",
+  "integrations": [
+    {
+      "repository": "Ivan-VHS/HopeYouRise",
+      "revision": "target",
+      "license": "destination",
+      "role": "Canonical game-engine home, build, tests, architecture and provenance.",
+      "transfer": "native-project",
+      "artifacts": ["README.md", "engine/hyr/CMakeLists.txt", "docs/ARCHITECTURE.md", "docs/ROADMAP.md"]
+    },
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "revision": "25f51cd78f49012757c7853a8b16650b217dedf9",
+      "license": "Apache-2.0",
+      "role": "HYR runtime source, Reaper-native scene/render/game-policy contracts and deterministic conformance.",
+      "transfer": "source-import",
+      "artifacts": ["engine/hyr/src/hyr.c", "integrations/reaper/stdlib/hope_you_rise.rpr", "integrations/reaper/tests/test_hope_you_rise.py"]
+    },
+    {
+      "repository": "Ivan-VHS/Potreby",
+      "revision": "bb735ae4adf36077a84496e71adf9ac81f506844f252392091036f2d95e43e78",
+      "license": "Apache-2.0",
+      "role": "Independent reference game consumer: combat runtime, gameplay tests, roster data and HYR adapter documentation.",
+      "transfer": "separate-game-import",
+      "artifacts": ["games/potreby/CMakeLists.txt", "games/potreby/src/combat_simulation.cpp", "games/potreby/data/fighters.v1.json"]
+    },
+    {
+      "repository": "Ivan-VHS/Pytyliki",
+      "revision": "e3d17b369d8d321e6956fcddd4c990b19d3c30b1",
+      "license": "MIT",
+      "role": "Independent native validation boundary and optional 2D physics backend.",
+      "transfer": "source-import",
+      "artifacts": ["integrations/pytyliki/hyr_native/hope_you_rise_native.c", "integrations/pytyliki/physics2d/src/physics2d.c"]
+    },
+    {
+      "repository": "Ivan-VHS/OPlague",
+      "revision": "c7339b8f3e38e9d2b306a5225533947a0401e2c5",
+      "license": "Apache-2.0",
+      "role": "Read-only GPU/device capability evidence, manifest audit and performance diagnostics.",
+      "transfer": "source-import",
+      "artifacts": ["integrations/oplague/tools/hardware_game_stack.py", "integrations/oplague/HARDWARE_GAME_STACK.md"]
+    },
+    {
+      "repository": "Ivan-VHS/Kaskad",
+      "revision": "c651ba3ec193bbf7eeb9fed403137c3822a76a05",
+      "license": "Apache-2.0",
+      "role": "Exact numerical oracle role for fixed-point arithmetic, geometry boundaries and deterministic replay fixtures.",
+      "transfer": "local-conformance-adapter",
+      "artifacts": ["integrations/kaskad/NUMERIC_CONFORMANCE_V1.md", "integrations/kaskad/fixedpoint-fixtures.v1.json"]
+    },
+    {
+      "repository": "Ivan-VHS/SAM",
+      "revision": "16a23629bbcc974906afd02114321a84985d498c532eee356372f6a59b118226",
+      "license": "Apache-2.0",
+      "role": "Auditable merge/provenance release gate and reconciliation evidence for the engine consolidation.",
+      "transfer": "local-delivery-adapter",
+      "artifacts": ["integrations/sam/DELIVERY_EVIDENCE_V1.md", "tools/validate_consolidation.py", ".github/workflows/engine-ci.yml"]
+    },
+    {
+      "repository": "Ivan-VHS/Kungen",
+      "revision": "28c2b9766df4e3e90aeb846ad9febcc9627e31032fbc780544c2d0294329a9b3",
+      "license": "Apache-2.0",
+      "role": "Martial-motion vocabulary and deterministic authored motion profile handoff for game animation.",
+      "transfer": "local-motion-adapter",
+      "artifacts": ["integrations/kungen/MOTION_PROFILE_ADAPTER_V1.md", "integrations/kungen/motion-profile.schema.json"]
+    },
+    {
+      "repository": "Ivan-VHS/DIND",
+      "revision": "ff3e5bce63172cc18d951502f047ccd621ab0ea085dd2c1b52c369fb79186c33",
+      "license": "unknown-no-license-file",
+      "role": "Cinematic, storyboard and animation-provider boundary; the engine defines a neutral handoff contract only.",
+      "transfer": "interface-only-no-source-copy",
+      "artifacts": ["integrations/dind/DIND_MOTION_HANDOFF_V1.md", "integrations/dind/potreby-motion-export.v1.json"]
+    },
+    {
+      "repository": "Ivan-VHS/Noi",
+      "revision": "bed77f7dc3d0ef36ea373b8ac15a3a61e71126c39e9570a606d455f3cf781eb6",
+      "license": "MIT",
+      "role": "Offline media inspection and visual-review manifest for animation/render regression evidence.",
+      "transfer": "local-visual-qa-adapter",
+      "artifacts": ["integrations/noi/VISUAL_REVIEW_V1.md", "integrations/noi/visual-review.schema.json"]
+    },
+    {
+      "repository": "Ivan-VHS/Builder-UPT",
+      "revision": "18e05fca816cebac6940f9e0ba7517f6bb215c5150cd7de4ae01d5785d408b10",
+      "license": "MIT",
+      "role": "Deterministic CMake/game build plan and artifact receipt contract.",
+      "transfer": "local-build-adapter",
+      "artifacts": ["integrations/builder-upt/BUILD_PROFILE_V1.md", "integrations/builder-upt/build-profile.v1.json"]
+    },
+    {
+      "repository": "Ivan-VHS/VentuSample",
+      "revision": "05d40ed1c168d0c08b074cf3732e3dceb8004705",
+      "license": "Apache-2.0",
+      "role": "Single specialist owner for game audio authoring, DSP, music/SFX generation and rights-aware asset handoff.",
+      "transfer": "external-domain-contract",
+      "artifacts": ["integrations/ventusample/AUDIO_HANDOFF_V1.md"]
+    },
+    {
+      "repository": "Ivan-VHS/DAK",
+      "revision": "096f32215394b7eb18ee1b68d48175f08cc203e0",
+      "license": "no-reuse-license-granted",
+      "role": "External Duck host boundary for clock/input/session/window/surface and launch integration.",
+      "transfer": "interface-only-no-source-copy",
+      "artifacts": ["integrations/dak/DAK_HOST_BOUNDARY_V1.md"]
+    }
+  ]
+}

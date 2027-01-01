@@ -1,0 +1,10 @@
+HopeYouRise source consolidation notice
+
+The HYR engine source and Reaper policy sources include material from Ivan-VHS/Reaper under Apache-2.0.
+The separate Potreby game sample includes material from Ivan-VHS/Potreby under Apache-2.0.
+Native validation and physics integration code includes material from Ivan-VHS/Pytyliki under MIT.
+Read-only hardware-evidence integration code includes material from Ivan-VHS/OPlague under Apache-2.0.
+
+Corresponding license texts are retained in provenance/licenses/. The provenance manifest records the imported paths and pinned upstream revisions.
+
+No DAK source code has been copied. No DIND source code has been copied. The local contracts for those integrations are newly authored interface documentation because reuse permission was absent or unclear.

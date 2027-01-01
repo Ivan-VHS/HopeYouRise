@@ -1,0 +1,63 @@
+name: HopeYouRise Engine CI
+
+on:
+  push:
+    branches: [main, "consolidation/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        build_type: [Debug, Release]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure HYR
+        run: cmake -S . -B build -DHYR_ENABLE_TESTS=ON -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+      - name: Build HYR
+        run: cmake --build build --config ${{ matrix.build_type }} --parallel
+      - name: Test HYR
+        run: ctest --test-dir build -C ${{ matrix.build_type }} --output-on-failure
+      - name: Configure Potreby consumer
+        run: cmake -S games/potreby -B build-potreby -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+      - name: Build Potreby consumer
+        run: cmake --build build-potreby --config ${{ matrix.build_type }} --parallel
+      - name: Test Potreby consumer
+        run: ctest --test-dir build-potreby -C ${{ matrix.build_type }} --output-on-failure
+
+  provenance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate repository contribution map
+        run: python tools/validate_consolidation.py
+      - name: Validate numerical oracle fixtures
+        run: python -m unittest tests.test_numeric_fixtures -v
+      - name: Parse all JSON files
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = sorted(Path(".").rglob("*.json"))
+          failures = []
+          for path in files:
+              if any(part in {".git", "build", "build-potreby"} for part in path.parts):
+                  continue
+              try:
+                  json.loads(path.read_text(encoding="utf-8"))
+              except Exception as exc:
+                  failures.append(f"{path}: {exc}")
+          if failures:
+              raise SystemExit("\n".join(failures))
+          print(f"Parsed {len(files)} JSON files.")
+          PY

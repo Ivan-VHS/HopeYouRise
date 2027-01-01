@@ -1,0 +1,24 @@
+{
+  "schema_version":1,
+  "profile_id":"hopeyourrise-native-c17",
+  "project_root":".",
+  "configure":{
+    "tool":"cmake",
+    "arguments":["-S",".","-B","build","-DHYR_ENABLE_TESTS=ON","-DCMAKE_BUILD_TYPE=Release"]
+  },
+  "build":{
+    "tool":"cmake",
+    "arguments":["--build","build","--parallel"]
+  },
+  "test":{
+    "tool":"ctest",
+    "arguments":["--test-dir","build","--output-on-failure"]
+  },
+  "expected_targets":["hyr","hyr-core-tests","hyr-systems-tests","hyr-texture-tests","hyr-render-plus-tests","hyr-techniques-tests","hyr-physics-tests"],
+  "receipt":{
+    "hash_algorithm":"sha256",
+    "must_record_compiler":true,
+    "must_record_tool_versions":true,
+    "must_record_test_exit_code":true
+  }
+}
