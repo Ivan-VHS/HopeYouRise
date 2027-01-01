@@ -151,9 +151,19 @@ static void test_combat_hit_block_clash_and_pushboxes(void) {
     assert(hyr_combat_get_fighter(&fight, 2u, &defender) == HYR_COMBAT_OK);
     assert(defender.health == 90u);
     assert(defender.hitstun_remaining == 3u);
+    assert(defender.hitstop_remaining == 1u);
     int hit_found = 0;
     for (size_t i = 0u; i < required; ++i) if (events[i].kind == HYR_COMBAT_EVENT_HIT) hit_found = 1;
     assert(hit_found == 1);
+    assert(hyr_combat_tick(&fight, inputs, 2u, events,
+        HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
+    assert(hyr_combat_get_fighter(&fight, 2u, &defender) == HYR_COMBAT_OK);
+    assert(defender.hitstop_remaining == 0u);
+    assert(defender.hitstun_remaining == 3u);
+    assert(hyr_combat_tick(&fight, inputs, 2u, events,
+        HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
+    assert(hyr_combat_get_fighter(&fight, 2u, &defender) == HYR_COMBAT_OK);
+    assert(defender.hitstun_remaining == 2u);
 
     setup_fight(&fight, 0, 1);
     inputs[0].pressed = attack_bit;
