@@ -24,7 +24,7 @@ The current project does not claim:
 
 - production Vulkan, Direct3D 12, Metal, or WebGPU rendering, a swapchain, or a shader compiler;
 - a complete 3D rigid-body physics system, arbitrary-shape continuous collision detection, joints, or production navigation;
-- a complete asset cooker, general asset-streaming service, scene editor, or game-authoring IDE;
+- a complete asset cooker, general asset-streaming service, full authoring suite, or parity with mature commercial editors;
 - authenticated online transport, matchmaking, or a production rollback coordinator;
 - operating-system privileges, kernel modules, built-in device polling, or a process launcher.
 
@@ -38,8 +38,33 @@ The 2.5D and 3D paths are staged capabilities. CPU algorithms and descriptors mu
 | Game-domain rules, deterministic policy, command and replay contracts | Reaper | `.rpr` policy modules and validation |
 | Clock, input, session, window, surface, and device providers | Duck host integration | Explicit user-space adapters |
 | Roster, levels, combat rules, authored assets, and balance | Consuming game | Authoritative application state |
+| Desktop authoring UI | HopeYouRise Studio | C# / .NET 10 + Avalonia through a versioned C ABI |
+| Numerical/geometry conformance helpers | HYR Zig module | Pure checks only; no second world or simulation owner |
+| Creative audio, DSP and assets | VentuSample | Semantic cue consumer; no HYR mixer or audio callback |
 
 One mutable simulation world must have exactly one authority. A game can use HYR as its world runtime or consume a read-only HYR presentation projection; the two modes must not compete for ownership.
+
+## Desktop editor
+
+HopeYouRise Studio is a C# / .NET 10 + Avalonia desktop shell connected to the C17 runtime through the versioned `hyr_editor_bridge` ABI. The current authoring slice provides a world hierarchy, sprite creation/deletion, a Q16.16 transform inspector, undo/redo, fixed-step play/pause, a CPU reference viewport and scene save/load. File pickers and scene streams are owned by the desktop host; the native runtime receives only bounded buffers.
+
+Build the native runtime and editor bridge:
+
+~~~sh
+cmake -S engine/hyr -B build/hyr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/hyr --parallel
+ctest --test-dir build/hyr --output-on-failure
+~~~
+
+Build and run the desktop editor:
+
+~~~sh
+dotnet restore editor/HyrEditor/HyrEditor.csproj
+dotnet build editor/HyrEditor/HyrEditor.csproj -c Release
+dotnet run --project editor/HyrEditor/HyrEditor.csproj
+~~~
+
+Place the platform-specific `hyr_editor_bridge` library in the editor output's `native/` directory, or set `HYR_NATIVE_LIBRARY`. See [editor/HyrEditor/README.md](editor/HyrEditor/README.md).
 
 ## Build and test
 
@@ -49,13 +74,19 @@ The standalone native target has no mandatory third-party dependencies. From the
 cmake -S engine/hyr -B build/hyr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/hyr --parallel
 ctest --test-dir build/hyr --output-on-failure
+
+# Optional Zig 0.17.1 numeric/geometry conformance
+zig fmt --check engine/hyr/zig/src/hyr.zig
+zig test engine/hyr/zig/src/hyr.zig
 ```
 
 Optional platform integrations should be enabled only after their providers and dependencies have been qualified.
 
 ## Repository guide
 
-- `engine/hyr/` — standalone C17 runtime, public headers, and native tests.
+- `engine/hyr/` — standalone C17 runtime, versioned editor ABI, public headers, and native tests.
+- `editor/HyrEditor/` — C# / Avalonia desktop authoring shell.
+- `engine/hyr/zig/` — optional Zig numeric/geometry conformance module.
 - `integrations/reaper/` — Reaper-owned contracts and policy source snapshots.
 - `docs/` — architecture, maturity, staged roadmap, gameplay profiles, verification, and integration boundaries.
 - `provenance/` — upstream paths, revisions, license, and transfer notes.
