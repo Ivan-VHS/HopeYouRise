@@ -137,7 +137,7 @@ endif()
 
 # Native module consumed by Reaper's portfolio provider loader.
 set(HYR_REAPER_PROVIDER_INCLUDE_DIR
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../../integrations/reaper/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../integrations/reaper/include
 )
 add_library(hyr_reaper_provider SHARED src/reaper_provider.c)
 target_include_directories(hyr_reaper_provider
