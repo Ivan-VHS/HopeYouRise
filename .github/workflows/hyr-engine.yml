@@ -73,3 +73,21 @@ jobs:
           path: artifacts/editor/
           if-no-files-found: error
           retention-days: 14
+
+  jolt-ccd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure optional Jolt 3D backend
+        run: >
+          cmake -S engine/hyr -B build/hyr-jolt
+          -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_TESTING=ON
+          -DHYR_ENABLE_JOLT_PHYSICS=ON
+
+      - name: Build Jolt-backed HYR
+        run: cmake --build build/hyr-jolt --parallel 2
+
+      - name: Run 3D rigid-body and high-speed CCD regression
+        run: ctest --test-dir build/hyr-jolt --output-on-failure -R hyr-test_physics3d
