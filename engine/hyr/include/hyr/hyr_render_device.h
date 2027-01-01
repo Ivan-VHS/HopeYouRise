@@ -119,6 +119,7 @@ typedef struct HyrRenderDevice {
 /* Provider table and provider_context must outlive the open device.
  * Vulkan/WebGPU implementations are separate host/provider modules; the
  * engine never creates a window, surface, instance, adapter or socket itself. */
+void hyr_render_device_init(HyrRenderDevice *device);
 HyrRenderDeviceStatus hyr_render_frame_validate(const HyrRenderFrameV1 *frame);
 HyrRenderDeviceStatus hyr_render_device_open(
     HyrRenderDevice *device,
