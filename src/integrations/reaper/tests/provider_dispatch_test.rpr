@@ -1,0 +1,13 @@
+import "../provider_dispatch.rpr" as provider
+
+make hyr_policy_runtime_valid := provider["provider_dispatch"]("hyr.policy_runtime_valid", [])
+assert(hyr_policy_runtime_valid[0] == "reaper.provider-result.v1" and hyr_policy_runtime_valid[3] == "ok" and hyr_policy_runtime_valid[4] == true, "hyr.policy_runtime_valid dispatch failed")
+make hyr_contract_valid := provider["provider_dispatch"]("hyr.contract_valid", [])
+assert(hyr_contract_valid[0] == "reaper.provider-result.v1" and hyr_contract_valid[3] == "ok" and hyr_contract_valid[4] == true, "hyr.contract_valid dispatch failed")
+make hyr_profile_valid := provider["provider_dispatch"]("hyr.profile_valid", [120,256,4096,32768])
+assert(hyr_profile_valid[0] == "reaper.provider-result.v1" and hyr_profile_valid[3] == "ok" and hyr_profile_valid[4] == true, "hyr.profile_valid dispatch failed")
+make bad_arity := provider["provider_dispatch"]("hyr.policy_runtime_valid", [])
+assert(bad_arity[3] == "error" and bad_arity[4] == "invalid-arity", "argument arity must be validated")
+make unknown := provider["provider_dispatch"]("unknown.operation", [])
+assert(unknown[3] == "error" and unknown[4] == "unknown-operation", "unknown operation must fail closed")
+emit "HOPEYOURISE_REAPER_PROVIDER_DISPATCH_V1:PASS"
