@@ -28,6 +28,8 @@
 - [ ] Performance captures and p50/p95/p99 frame-time gates
 
 ## Stage 4 — world and content systems
+- [x] Bounded Jolt 5.6.0 live-state snapshot/restore with world identity, topology guard and CRC
+- [ ] Durable physics save/load with HYR-owned body/joint descriptors and fresh-world reconstruction
 - [ ] Complete 3D broadphase/narrowphase, contacts, constraints and CCD
 - [ ] Navigation, particles, skeletal animation and animation blending
 - [ ] KTX2/glTF import, bounded package manifests and chunk streaming
