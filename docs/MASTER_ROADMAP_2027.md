@@ -135,3 +135,17 @@ These are candidate commands from project docs, not current pass claims. Record 
 ## 9. Maintenance and promotion
 
 Every item needs stable ID, owner, source, dependency, acceptance gate and status. Keep projections synchronized. Update provider and consumer tests together. Retain old implementation until parity. Promote to verified only with exact SHA, named platform, CI/run logs and output digest. Historical docs remain available as provenance.
+
+## 11. Complete legacy planning-source inventory
+
+The following source paths were present in this repository tree when this master was rebuilt. Their requirements, architecture decisions, lists and acceptance constraints are consolidated in the master sections above. They remain available as detailed source/history; their original maturity words are not implementation evidence. If a source changes, update this inventory and the relevant master requirement together.
+
+- docs/ARCHITECTURE.md
+- docs/ARCHITECTURE_V2.md
+- docs/IMPLEMENTATION_STATUS.md
+- docs/REAPER_FIRST_ARCHITECTURE_V1.md
+- docs/ROADMAP.md
+- docs/ROADMAP_0_TO_100.md
+- docs/archive/chatgpt-library/POTREBY_ROADMAP.md
+- docs/source/HOPE_YOU_RISE_ARCHITECTURE_STANDARD_V1.md
+- docs/source/HOPE_YOU_RISE_TECHNOLOGY_ROADMAP_V1.md
