@@ -135,6 +135,32 @@ else()
     )
 endif()
 
+# Native module consumed by Reaper's portfolio provider loader.
+set(HYR_REAPER_PROVIDER_INCLUDE_DIR
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../integrations/reaper/include
+)
+add_library(hyr_reaper_provider SHARED src/reaper_provider.c)
+target_include_directories(hyr_reaper_provider
+    PUBLIC
+        include
+        ${HYR_REAPER_PROVIDER_INCLUDE_DIR}
+)
+target_link_libraries(hyr_reaper_provider PRIVATE hyr)
+set_target_properties(hyr_reaper_provider PROPERTIES
+    OUTPUT_NAME "hyr_reaper_provider"
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(hyr_reaper_provider PRIVATE /W4 /sdl)
+else()
+    target_compile_options(hyr_reaper_provider PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
 if(HYR_BUILD_TOOLS)
     add_executable(hyr-pack-cook tools/hyr_pack_cook.c)
     target_link_libraries(hyr-pack-cook PRIVATE hyr)
@@ -179,6 +205,22 @@ if(BUILD_TESTING)
         endif()
         add_test(NAME hyr-${test_name} COMMAND ${test_name})
     endforeach()
+
+    add_executable(test_reaper_provider tests/test_reaper_provider.c)
+    target_link_libraries(test_reaper_provider PRIVATE hyr_reaper_provider hyr)
+    set_target_properties(test_reaper_provider PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(test_reaper_provider PRIVATE /W4 /UNDEBUG)
+    else()
+        target_compile_options(test_reaper_provider PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+        )
+    endif()
+    add_test(NAME hyr-reaper-provider COMMAND test_reaper_provider)
 
     # The optional browser inspection tool has a dependency-free Node contract suite.
     find_program(HYR_NODE_EXECUTABLE NAMES node)
@@ -256,4 +298,13 @@ install(TARGETS hyr_editor_bridge
 if(HYR_BUILD_TOOLS)
     install(TARGETS hyr-pack-cook RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
+install(TARGETS hyr_reaper_provider
+    RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR}/reaper/providers
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/reaper/providers
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}/reaper/providers
+)
+install(FILES
+    ${HYR_REAPER_PROVIDER_INCLUDE_DIR}/reaper/ecosystem_provider.h
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/reaper
+)
 install(DIRECTORY include/hyr/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/hyr)
