@@ -1,13 +1,18 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-dak-anthem-mobile-os-platform",
+  "task_id": "2027-01-01-hyr-cinematic-render-graph-v1",
   "repository": "Ivan-VHS/HopeYouRise",
-  "contribution": "Specify a bounded mobile host bridge allowing the reusable C17 game engine to consume DAK Anthem surfaces, normalized input, monotonic time, audio endpoints and lifecycle events without taking ownership of OS drivers or app permissions.",
+  "contribution": "Add the authoritative bounded C17 render-graph compiler, deterministic dependency/hazard scheduling, resource transition records, transient lifetime alias planning, strict regression tests, CMake integration and explicit visual-pipeline maturity documentation.",
   "deliverables": [
-    "docs/DAK_ANTHEM_ENGINE_HOST_BRIDGE_V1.md",
-    "docs/DAK_ANTHEM_ENGINE_HOST_BRIDGE_V1.schema.json",
+    "src/engine/hyr/include/hyr/hyr_render_graph.h",
+    "src/engine/hyr/src/render_graph.c",
+    "src/engine/hyr/tests/test_render_graph.c",
+    "src/engine/hyr/CMakeLists.txt",
+    "docs/RENDER_GRAPH_AND_POSTFX_V1.md",
+    "docs/IMPLEMENTATION_STATUS.md",
+    "docs/superpowers/plans/2027-01-01-hyr-cinematic-render-graph-v1.md",
     ".portfolio/task.json"
   ],
-  "evidence": "HYR mobile host bridge contract and schema committed to main: document 5f9f6b92f7b434ab7302013ceb3c7e526abc949c017e2081fc39175cddfe5678 and schema 1a82f176be902c38900e32ea0f0bd622a63f6a6f3c12c7e77c8817be22e24e4a. No running mobile backend was added to the game engine.",
+  "evidence": "Added on feat/2027-01-01-hyr-cinematic-render-graph-v1. Focused native translation unit compiled with C17 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror; focused tests passed. ASan/UBSan run passed and Clang static analysis produced no diagnostics in the local isolated test harness. Full repository CMake/CTest, branch CI, actual GPU backend, shader compiler, and hardware qualification remain pending.",
   "status": "implemented"
 }

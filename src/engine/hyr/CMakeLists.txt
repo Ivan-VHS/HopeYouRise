@@ -29,6 +29,7 @@ add_library(hyr STATIC
     src/event_bus.c
     src/render.c
     src/render_plus.c
+    src/render_graph.c
     src/animation.c
     src/collision.c
     src/physics.c
@@ -154,6 +155,7 @@ if(BUILD_TESTING)
     foreach(test_name IN ITEMS
         test_hyr
         test_render_plus
+        test_render_graph
         test_techniques
         test_hyr_systems
         test_hyr_texture
