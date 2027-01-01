@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b0e">
+  <title>HopeYouRise · Frame Inspector</title>
+  <link rel="stylesheet" href="./frame-inspector.css">
+  <script type="module" src="./frame-inspector.mjs"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="HopeYouRise Frame Inspector home">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span><strong>HOPE YOU RISE</strong><small>FRAME INSPECTOR / CPU RENDER OUTPUT</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="runtime-tag">LOCAL · NO UPLOAD</span>
+        <button class="button quiet" id="openFile" type="button">Open frame</button>
+        <button class="button primary" id="exportFrame" type="button" disabled>Export PNG</button>
+      </div>
+    </header>
+
+    <section class="workspace" aria-label="Frame inspection workspace">
+      <aside class="inspector-panel">
+        <div class="panel-heading">
+          <span class="eyebrow">SOURCE</span>
+          <h1>Frame details</h1>
+        </div>
+        <label class="dropzone" id="dropzone" for="fileInput" tabindex="0">
+          <span class="drop-icon" aria-hidden="true">↥</span>
+          <strong>Drop a rendered frame</strong>
+          <span>or choose PNG, JPEG, WebP, BMP or GIF</span>
+          <small>Files stay in this browser tab.</small>
+        </label>
+        <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,.bmp" hidden>
+
+        <section class="detail-card" aria-labelledby="sourceHeading">
+          <div class="card-title" id="sourceHeading">SOURCE METADATA</div>
+          <dl class="metadata">
+            <div><dt>File</dt><dd id="fileName">No frame loaded</dd></div>
+            <div><dt>Dimensions</dt><dd id="dimensions">—</dd></div>
+            <div><dt>Format</dt><dd id="format">—</dd></div>
+            <div><dt>File size</dt><dd id="fileSize">—</dd></div>
+          </dl>
+        </section>
+
+        <section class="detail-card" aria-labelledby="pixelHeading">
+          <div class="card-title" id="pixelHeading">PIXEL PROBE</div>
+          <div class="pixel-preview"><span id="pixelSwatch"></span><code id="pixelHex">#———</code></div>
+          <dl class="metadata compact">
+            <div><dt>Position</dt><dd id="pixelPosition">Move over the frame</dd></div>
+            <div><dt>RGBA</dt><dd id="pixelRgba">—</dd></div>
+          </dl>
+          <button class="button full" id="copyColor" type="button" disabled>Copy color</button>
+        </section>
+
+        <section class="detail-card" aria-labelledby="viewHeading">
+          <div class="card-title" id="viewHeading">VIEW OPTIONS</div>
+          <label class="toggle-row"><span>Pixel grid</span><input id="pixelGrid" type="checkbox"><i></i></label>
+          <label class="toggle-row"><span>Transparency checker</span><input id="checkerboard" type="checkbox" checked><i></i></label>
+          <div class="zoom-row">
+            <label for="zoomRange">Zoom</label>
+            <output id="zoomValue" for="zoomRange">100%</output>
+          </div>
+          <input id="zoomRange" type="range" min="10" max="800" step="5" value="100" disabled>
+          <div class="zoom-actions">
+            <button class="button" id="zoomOut" type="button" disabled aria-label="Zoom out">−</button>
+            <button class="button" id="fitFrame" type="button" disabled>Fit</button>
+            <button class="button" id="zoomIn" type="button" disabled aria-label="Zoom in">+</button>
+            <button class="button" id="actualSize" type="button" disabled>1:1</button>
+          </div>
+        </section>
+        <p class="privacy-note">Inspection is offline. No telemetry, account connection or remote file transfer.</p>
+      </aside>
+
+      <section class="preview-column" aria-label="Rendered frame preview">
+        <div class="preview-toolbar">
+          <div><span class="eyebrow">RENDER SURFACE</span><strong id="previewTitle">Awaiting frame</strong></div>
+          <span class="render-state" id="renderState" role="status" aria-live="polite">NO SOURCE</span>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-glyph" aria-hidden="true">▧</div>
+            <h2>Inspect the pixels, not a placeholder.</h2>
+            <p>Open a PNG or BMP frame exported by HopeYouRise and inspect its actual dimensions, colors and transparency.</p>
+            <button class="button primary" id="emptyOpen" type="button">Choose a frame</button>
+          </div>
+          <canvas id="frameCanvas" aria-label="Loaded image frame preview" tabindex="0" hidden></canvas>
+        </div>
+        <footer class="preview-footer">
+          <span id="cursorStatus">X — · Y —</span>
+          <span class="push"></span>
+          <span id="canvasStatus">No source loaded</span>
+        </footer>
+      </section>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+</body>
+</html>
