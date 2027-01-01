@@ -307,7 +307,6 @@ HyrVfxStatus hyr_vfx_step(HyrVfxSystem *system, uint32_t ticks)
 
     for (uint32_t step = 0u; step < ticks; ++step) {
         const uint32_t before = staged.particles.active_count;
-        uint32_t emitted = 0u;
         for (uint32_t i = 0u; i < HYR_VFX_MAX_EMITTERS; ++i) {
             HyrVfxEmitter *emitter = &staged.emitters[i];
             if (emitter->active != 1u || emitter->config.enabled == 0u ||
@@ -332,7 +331,6 @@ HyrVfxStatus hyr_vfx_step(HyrVfxSystem *system, uint32_t ticks)
             HyrVfxStatus status = emit_shaped(
                 &staged, &emitter->config, (uint32_t)due, &staged.shape_random_state);
             if (status != HYR_VFX_OK) return status;
-            emitted += (uint32_t)due;
             emitted_by_emitter[i] += due;
         }
         if (hyr_particles_step(&staged.particles, 1u) != HYR_PARTICLE_OK) {
