@@ -83,24 +83,55 @@ pub fn aabbContact(left: Aabb, right: Aabb) ?Contact {
 }
 
 test "Q16.16 addition and subtraction saturate instead of wrapping" {
-    try std.testing.expectEqual(@as(i32, 2_147_483_647), q16Add(2_147_483_647, 1));
-    try std.testing.expectEqual(@as(i32, -2_147_483_648), q16Sub(-2_147_483_648, 1));
-    try std.testing.expectEqual(@as(i32, 65_536), q16Sub(131_072, 65_536));
+    try std.testing.expectEqual(
+        @as(i32, 2_147_483_647),
+        q16Add(2_147_483_647, 1),
+    );
+    try std.testing.expectEqual(
+        @as(i32, -2_147_483_648),
+        q16Sub(-2_147_483_648, 1),
+    );
+    try std.testing.expectEqual(
+        @as(i32, 65_536),
+        q16Sub(131_072, 65_536),
+    );
 }
 
 test "Q16.16 multiply truncates toward zero" {
-    try std.testing.expectEqual(@as(i32, 49_152), q16Mul(98_304, 32_768));
-    try std.testing.expectEqual(@as(i32, -49_152), q16Mul(98_304, -32_768));
+    try std.testing.expectEqual(
+        @as(i32, 49_152),
+        q16Mul(98_304, 32_768),
+    );
+    try std.testing.expectEqual(
+        @as(i32, -49_152),
+        q16Mul(98_304, -32_768),
+    );
 }
 
 test "Q16.16 division is bounded and rejects zero" {
-    try std.testing.expectEqual(@as(?i32, 21_845), q16Div(65_536, 196_608));
-    try std.testing.expectEqual(@as(?i32, null), q16Div(65_536, 0));
+    try std.testing.expectEqual(
+        @as(?i32, 21_845),
+        q16Div(65_536, 196_608),
+    );
+    try std.testing.expectEqual(
+        @as(?i32, null),
+        q16Div(65_536, 0),
+    );
 }
 
 test "AABB contact chooses X on equal penetration" {
-    const left = Aabb{ .center_x = 0, .center_y = 0, .half_width = 65_536, .half_height = 65_536 };
-    const right = Aabb{ .center_x = 0, .center_y = 0, .half_width = 65_536, .half_height = 65_536 };
+    const left = Aabb{
+        .center_x = 0,
+        .center_y = 0,
+        .half_width = 65_536,
+        .half_height = 65_536,
+    };
+    const right = Aabb{
+        .center_x = 0,
+        .center_y = 0,
+        .half_width = 65_536,
+        .half_height = 65_536,
+    };
     const contact = aabbContact(left, right).?;
     try std.testing.expectEqual(@as(i64, 131_072), contact.penetration_q16);
     try std.testing.expectEqual(@as(i32, 1), contact.normal_x);
@@ -108,13 +139,33 @@ test "AABB contact chooses X on equal penetration" {
 }
 
 test "AABB edge touching is not a contact" {
-    const left = Aabb{ .center_x = 0, .center_y = 0, .half_width = 65_536, .half_height = 65_536 };
-    const right = Aabb{ .center_x = 131_072, .center_y = 0, .half_width = 65_536, .half_height = 65_536 };
+    const left = Aabb{
+        .center_x = 0,
+        .center_y = 0,
+        .half_width = 65_536,
+        .half_height = 65_536,
+    };
+    const right = Aabb{
+        .center_x = 131_072,
+        .center_y = 0,
+        .half_width = 65_536,
+        .half_height = 65_536,
+    };
     try std.testing.expect(aabbContact(left, right) == null);
 }
 
 test "AABB rejects non-positive extents" {
-    const left = Aabb{ .center_x = 0, .center_y = 0, .half_width = 0, .half_height = 65_536 };
-    const right = Aabb{ .center_x = 0, .center_y = 0, .half_width = 65_536, .half_height = 65_536 };
+    const left = Aabb{
+        .center_x = 0,
+        .center_y = 0,
+        .half_width = 0,
+        .half_height = 65_536,
+    };
+    const right = Aabb{
+        .center_x = 0,
+        .center_y = 0,
+        .half_width = 65_536,
+        .half_height = 65_536,
+    };
     try std.testing.expect(aabbContact(left, right) == null);
 }
