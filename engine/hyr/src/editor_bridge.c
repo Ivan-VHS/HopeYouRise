@@ -562,7 +562,7 @@ HyrStatus hyr_editor_scene3d_entity_set_mesh(
     staged.entities[(uint32_t)index].mesh = *mesh;
     staged.entities[(uint32_t)index].component_mask |= HYR_SCENE3D_COMPONENT_MESH;
     status = validate_scene3d_candidate(&staged);
-    if (status == HYR_OK) session->scene3d = staged;
+    if (status == HYR_OK) scene3d_commit(session, &staged);
     return status;
 }
 
@@ -580,7 +580,7 @@ HyrStatus hyr_editor_scene3d_entity_set_camera(
     staged.entities[(uint32_t)index].camera = *camera;
     staged.entities[(uint32_t)index].component_mask |= HYR_SCENE3D_COMPONENT_CAMERA;
     status = validate_scene3d_candidate(&staged);
-    if (status == HYR_OK) session->scene3d = staged;
+    if (status == HYR_OK) scene3d_commit(session, &staged);
     return status;
 }
 
@@ -598,7 +598,7 @@ HyrStatus hyr_editor_scene3d_entity_set_light(
     staged.entities[(uint32_t)index].light = *light;
     staged.entities[(uint32_t)index].component_mask |= HYR_SCENE3D_COMPONENT_LIGHT;
     status = validate_scene3d_candidate(&staged);
-    if (status == HYR_OK) session->scene3d = staged;
+    if (status == HYR_OK) scene3d_commit(session, &staged);
     return status;
 }
 
@@ -616,7 +616,7 @@ HyrStatus hyr_editor_scene3d_entity_set_rigid_body(
     staged.entities[(uint32_t)index].rigid_body = *rigid_body;
     staged.entities[(uint32_t)index].component_mask |= HYR_SCENE3D_COMPONENT_RIGID_BODY;
     status = validate_scene3d_candidate(&staged);
-    if (status == HYR_OK) session->scene3d = staged;
+    if (status == HYR_OK) scene3d_commit(session, &staged);
     return status;
 }
 
@@ -648,7 +648,7 @@ HyrStatus hyr_editor_scene3d_entity_clear_component(
         memset(&entity->rigid_body, 0, sizeof(entity->rigid_body));
     }
     if (validate_scene3d_candidate(&staged) != HYR_OK) return HYR_INVALID;
-    session->scene3d = staged;
+    scene3d_commit(session, &staged);
     return HYR_OK;
 }
 
@@ -672,7 +672,7 @@ HyrStatus hyr_editor_scene3d_entity_remove(
     memset(&staged.entities[staged.entity_count], 0,
         sizeof(staged.entities[staged.entity_count]));
     if (validate_scene3d_candidate(&staged) != HYR_OK) return HYR_INVALID;
-    session->scene3d = staged;
+    scene3d_commit(session, &staged);
     return HYR_OK;
 }
 
@@ -716,7 +716,7 @@ HyrStatus hyr_editor_scene3d_material_put(
     staged.materials[target] = *material;
     status = validate_scene3d_candidate(&staged);
     if (status != HYR_OK) return status;
-    session->scene3d = staged;
+    scene3d_commit(session, &staged);
     *out_index = target;
     return HYR_OK;
 }
