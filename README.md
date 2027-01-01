@@ -85,15 +85,15 @@ HopeYouRise owns bounded world state, entity lifecycle, fixed ticks, CPU referen
 ## Documentation
 
 - [Engine architecture and staged roadmap](docs/)
-- [Editor project](editor/HyrEditor/HyrEditor.csproj)
-- [Editor guide](editor/HyrEditor/README.md)
-- [Reaper integration contracts](integrations/reaper/)
-- [Source provenance](provenance/SOURCES.md)
+- [Editor project](src/editor/HyrEditor/HyrEditor.csproj)
+- [Editor guide](src/editor/HyrEditor/README.md)
+- [Reaper integration contracts](src/integrations/reaper/)
+- [Source provenance](src/provenance/SOURCES.md)
 - [License](LICENSE)
 
 ## Contributing and license
 
-Contributions should preserve the separation between engine runtime, Reaper-owned game policy, host services and consuming-game content. See [LICENSE](LICENSE) and the provenance records in [provenance/SOURCES.md](provenance/SOURCES.md).
+Contributions should preserve the separation between engine runtime, Reaper-owned game policy, host services and consuming-game content. See [LICENSE](LICENSE) and the provenance records in [provenance/SOURCES.md](src/provenance/SOURCES.md).
 
 ---
 
