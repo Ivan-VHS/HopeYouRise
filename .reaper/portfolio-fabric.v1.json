@@ -1,0 +1,44 @@
+{
+  "schema": "ivan-vhs.reaper-portfolio-peer.v1",
+  "version": "1.0.0",
+  "repository": {
+    "id": "hope-you-rise",
+    "full_name": "Ivan-VHS/HopeYouRise"
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "fabric_schema": "ivan-vhs.reaper-portfolio-fabric.v1",
+    "registry_revision": "81f9a3b8688e337fe5cdfa9fec817692ab048cd4"
+  },
+  "role": "Reusable standalone C17 game engine with deterministic simulation, bounded runtime primitives and CPU reference rendering.",
+  "authority": "HopeYouRise owns reusable engine runtime primitives; Reaper owns game-domain policy and integration contracts; consuming games own content and balance.",
+  "exports": [
+    "hyr.engine-capability.v1",
+    "hyr.simulation-receipt.v1"
+  ],
+  "imports": [
+    "reaper.project-context.v1",
+    "reaper.runtime-target.v1",
+    "potreby.game-content-manifest.v1"
+  ],
+  "routes": [
+    "hub-context-hope-you-rise",
+    "hub-export-hope-you-rise-engine-capability",
+    "hub-export-hope-you-rise-simulation-receipt",
+    "hub-special-hope-you-rise-runtime-target",
+    "peer-hope-you-rise-potreby-engine-capability",
+    "peer-potreby-hope-you-rise-game-content-manifest"
+  ],
+  "guardrails": [
+    "HopeYouRise is a reusable engine, not a game-specific application.",
+    "Consuming-game content and balance remain outside the engine.",
+    "No audio engine is embedded; audio functionality remains in VentuSample."
+  ],
+  "verification": {
+    "files": [
+      "README.md"
+    ],
+    "validator": "scripts/validate_portfolio_fabric.py",
+    "mode": "contract-only"
+  }
+}
