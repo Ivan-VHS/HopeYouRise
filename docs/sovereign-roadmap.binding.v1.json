@@ -26,7 +26,8 @@
       "HYR-003",
       "HYR-004",
       "HYR-005",
-      "HYR-006"
+      "HYR-006",
+      "HYR-007"
     ]
   },
   "phase_order": [
@@ -142,12 +143,29 @@
         "artifact_or_test_evidence"
       ],
       "risk": "medium"
+    },
+    {
+      "id": "HYR-007",
+      "owner": "hope-you-rise",
+      "phase": "S2",
+      "title": "Enforce and complete the portfolio SVG asset floor in HopeYouRise",
+      "dependencies": [
+        "RPR-014"
+      ],
+      "acceptance": "Baseline audit: 3 SVG files, 2 below 209920 bytes as of 2027-01-01. all 3 SVG files meet the floor; expand the two undersized brand assets with meaningful vector content/metadata and preserve engine/editor branding output. No meaningless padding, invalid XML or visual/functional regressions.",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "high"
     }
   ],
   "generated_from": {
     "repository": "Ivan-VHS/Reaper",
     "path": "sovereign-roadmap.v1.json",
-    "blob_sha": "c34b5f187a8f27f731089bf490698934e52e8b80",
+    "blob_sha": "fd95fe6060b0b294b42e82d220b257b1d670580a",
     "branch": "governance/sovereign-roadmap-2027-01-01"
   },
   "portfolio_policies": {
@@ -157,7 +175,11 @@
       "all_repositories": true,
       "require_well_formed_xml": true,
       "preserve_rendering_and_accessibility": true,
-      "forbid_meaningless_padding": true
+      "forbid_meaningless_padding": true,
+      "baseline": {
+        "total_svg": 3,
+        "below_floor": 2
+      }
     }
   }
 }
