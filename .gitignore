@@ -1,0 +1,15 @@
+/build/
+/cmake-build-*/
+/.cache/
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+*.exe
+*.pdb
+*.ilk
+*.tmp
+*.log

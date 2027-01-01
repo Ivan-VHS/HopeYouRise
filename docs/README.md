@@ -1,0 +1,13 @@
+# Documentation map
+
+- ARCHITECTURE.md — ownership, runtime layers and 2D/2.5D/3D model.
+- IMPLEMENTATION_STATUS.md — implemented code, partial providers and open qualification gates.
+- ROADMAP_0_TO_100.md — consolidated staged capability roadmap.
+- DETERMINISM_AND_REPLAY.md — authoritative tick, input, state digest and rollback rules.
+- FIGHTING_GAME_PROFILE.md — optional real-time fighting-game profile and related gameplay research.
+- COMPATIBILITY_AND_LAUNCH.md — separation between an engine and DuckBridge/Illidia game launch.
+- integrations/REAPER.md — Reaper policy contracts and imported source map.
+- integrations/DUCK_OS.md — user-space host integration boundary and upstream references.
+- integrations/POTREBY.md — separate fighting-game consumer and world authority contract.
+- archive/ — historical HYR engine v1 and v2 architecture snapshots.
+- ../provenance/SOURCES.md — origins, revisions, licensing and transfer exclusions.
