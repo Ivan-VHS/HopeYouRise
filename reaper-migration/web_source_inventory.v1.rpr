@@ -1,0 +1,19 @@
+# Reaper source inventory for HopeYouRise. Inventory only; no conversion or parity is claimed.
+make REAPER_WEB_SOURCE_INVENTORY_SCHEMA := "reaper.web.source-inventory.v1"
+make REAPER_WEB_SOURCE_RECORD_SCHEMA := "reaper.web.source-record.v1"
+make REPOSITORY_FULL_NAME := "Ivan-VHS/HopeYouRise"
+make REPOSITORY_ROLE := "Reusable game engine and frame-inspector tooling"
+make SOURCE_RECORDS := [
+    ["reaper.web.source-record.v1", "tools/frame-inspector/frame-inspector.css", "css", "e4fe6e3cfff3dff2c070faaf564930c78a3465f9ee3c500ad6e7165b989c4aac", "reaper-migration/sources/tools/frame-inspector/frame-inspector.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/frame-inspector/frame-inspector.mjs", "javascript", "3f76cd25d958b8f0987a61c8321a764cf517d88cac851b4c02ad7ddba7ffb24a", "reaper-migration/sources/tools/frame-inspector/frame-inspector.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/frame-inspector/index.html", "html", "9d8a61f133de88792e43aef03a81ca9be6ae3a2348cc1a7a954c3b3be9530be9", "reaper-migration/sources/tools/frame-inspector/index.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/frame-inspector/tests/frame-inspector.test.mjs", "javascript", "610733c867a1a292eb1b63ff57c05ae2426ad60e5351143f657f47e1db0a66e2", "reaper-migration/sources/tools/frame-inspector/tests/frame-inspector.test.mjs.rpr", "inventory", []]
+]
+
+export craft inspect_web_source_inventory() {
+    yield [REAPER_WEB_SOURCE_INVENTORY_SCHEMA, REPOSITORY_FULL_NAME, REPOSITORY_ROLE, SOURCE_RECORDS]
+}
+
+export craft web_source_count() {
+    yield size(SOURCE_RECORDS)
+}
