@@ -190,6 +190,10 @@
                 <Button x:Name="Add3DEntityButton" Classes="primary" Content="+ ENTITY" />
                 <Button x:Name="Delete3DEntityButton" Content="DELETE SELECTED" />
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                  <Button x:Name="Undo3DSceneButton" Content="UNDO 3D" />
+                  <Button x:Name="Redo3DSceneButton" Grid.Column="1" Content="REDO 3D" />
+                </Grid>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
                   <Button x:Name="Save3DSceneButton" Content="SAVE 3D" />
                   <Button x:Name="Load3DSceneButton" Grid.Column="1" Content="OPEN 3D" />
                 </Grid>
