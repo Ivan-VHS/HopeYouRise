@@ -1,0 +1,10 @@
+# Aggregated Reaper-native conformance entry point for HopeYouRise.
+# Each imported test executes its own assertions and fails closed on the first defect.
+
+import "hope_you_rise_architecture.rpr" as architecture
+import "hope_you_rise_combat_conformance.rpr" as combat
+import "hope_you_rise_runtime_v2.rpr" as runtime
+import "hope_you_rise_gameplay_rpr_pack.rpr" as gameplay
+import "numeric_fixtures.rpr" as numeric
+
+emit "HOPE_YOU_RISE_REAPER_CONFORMANCE_SUITE:PASS"
