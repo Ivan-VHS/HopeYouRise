@@ -10,6 +10,9 @@ extern "C" {
 
 #define HYR_PHYSICS3D_MAX_HULL_POINTS 256u
 #define HYR_PHYSICS3D_CONSTRAINT_CAPACITY 4096u
+#define HYR_PHYSICS3D_SNAPSHOT_VERSION 1u
+#define HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES 64u
+#define HYR_PHYSICS3D_SNAPSHOT_MAX_BYTES (16u * 1024u * 1024u)
 
 typedef struct HyrPhysics3D HyrPhysics3D;
 
@@ -18,7 +21,10 @@ typedef enum HyrPhysics3DStatus {
     HYR_PHYSICS3D_INVALID,
     HYR_PHYSICS3D_CAPACITY,
     HYR_PHYSICS3D_NOT_FOUND,
-    HYR_PHYSICS3D_BACKEND_ERROR
+    HYR_PHYSICS3D_BACKEND_ERROR,
+    HYR_PHYSICS3D_BUFFER_SMALL,
+    HYR_PHYSICS3D_CORRUPT,
+    HYR_PHYSICS3D_STALE
 } HyrPhysics3DStatus;
 
 typedef enum HyrPhysics3DShape {
@@ -128,6 +134,23 @@ HyrPhysics3DStatus hyr_physics3d_destroy_joint(
 HyrPhysics3DStatus hyr_physics3d_raycast(
     HyrPhysics3D *world, const float origin[3], const float direction[3],
     float max_distance, HyrPhysics3DRayHit *out_hit, int *out_hit_found);
+
+/* Bounded live-world snapshots use Jolt 5.6.0 SaveState/RestoreState. A
+ * snapshot is valid only for the same world topology (no body or joint
+ * creation/destruction since capture). Callers must serialize all mutation,
+ * step, save and restore operations on a world. The Jolt state blob is pinned
+ * to the backend version recorded in the envelope; it is not a portable scene
+ * format. output==NULL or insufficient capacity returns BUFFER_SMALL and
+ * reports the exact required size. */
+HyrPhysics3DStatus hyr_physics3d_state_save(
+    HyrPhysics3D *world,
+    uint8_t *output,
+    size_t output_capacity,
+    size_t *out_required_bytes);
+HyrPhysics3DStatus hyr_physics3d_state_restore(
+    HyrPhysics3D *world,
+    const uint8_t *snapshot,
+    size_t snapshot_bytes);
 
 #ifdef __cplusplus
 }

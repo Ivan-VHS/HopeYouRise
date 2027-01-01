@@ -3,6 +3,7 @@
 
 #include "hyr/hyr_physics.h"
 #include "hyr/hyr_scene.h"
+#include "hyr/hyr_scene3d.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -18,6 +19,13 @@ typedef struct HyrEditorSessionInfo {
     uint32_t tick_hz;
     uint32_t entity_count;
 } HyrEditorSessionInfo;
+
+typedef struct HyrEditorScene3DInfo {
+    uint64_t scene_id;
+    uint32_t tick_hz;
+    uint32_t entity_count;
+    uint32_t material_count;
+} HyrEditorScene3DInfo;
 
 typedef struct HyrEditorEntityInfo {
     uint32_t index;
@@ -109,6 +117,77 @@ HyrStatus hyr_editor_render(
     uint32_t pitch_pixels,
     HyrCamera camera,
     uint32_t clear_argb);
+
+/* Versioned 3D authoring document. Component setters validate a staged copy
+ * before committing. Entity and material list APIs never partially write.
+ * Material index UINT32_MAX appends a new material; any other index replaces
+ * the existing slot. */
+HyrStatus hyr_editor_scene3d_info(
+    const HyrEditorSession *session,
+    HyrEditorScene3DInfo *out_info);
+HyrStatus hyr_editor_scene3d_reset(HyrEditorSession *session);
+HyrStatus hyr_editor_scene3d_history_status(
+    const HyrEditorSession *session,
+    uint32_t *out_can_undo,
+    uint32_t *out_can_redo);
+HyrStatus hyr_editor_scene3d_undo(HyrEditorSession *session);
+HyrStatus hyr_editor_scene3d_redo(HyrEditorSession *session);
+HyrStatus hyr_editor_scene3d_entity_list(
+    const HyrEditorSession *session,
+    HyrScene3DEntity *out_entities,
+    size_t capacity,
+    size_t *out_required);
+HyrStatus hyr_editor_scene3d_entity_create(
+    HyrEditorSession *session,
+    uint64_t parent_id,
+    const HyrScene3DTransform *transform,
+    uint64_t *out_entity_id);
+HyrStatus hyr_editor_scene3d_entity_set_transform(
+    HyrEditorSession *session,
+    uint64_t entity_id,
+    const HyrScene3DTransform *transform);
+HyrStatus hyr_editor_scene3d_entity_set_mesh(
+    HyrEditorSession *session,
+    uint64_t entity_id,
+    const HyrScene3DMeshComponent *mesh);
+HyrStatus hyr_editor_scene3d_entity_set_camera(
+    HyrEditorSession *session,
+    uint64_t entity_id,
+    const HyrScene3DCameraComponent *camera);
+HyrStatus hyr_editor_scene3d_entity_set_light(
+    HyrEditorSession *session,
+    uint64_t entity_id,
+    const HyrScene3DLightComponent *light);
+HyrStatus hyr_editor_scene3d_entity_set_rigid_body(
+    HyrEditorSession *session,
+    uint64_t entity_id,
+    const HyrScene3DRigidBodyComponent *rigid_body);
+HyrStatus hyr_editor_scene3d_entity_clear_component(
+    HyrEditorSession *session,
+    uint64_t entity_id,
+    uint32_t component_bit);
+HyrStatus hyr_editor_scene3d_entity_remove(
+    HyrEditorSession *session,
+    uint64_t entity_id);
+HyrStatus hyr_editor_scene3d_material_list(
+    const HyrEditorSession *session,
+    HyrScene3DMaterial *out_materials,
+    size_t capacity,
+    size_t *out_required);
+HyrStatus hyr_editor_scene3d_material_put(
+    HyrEditorSession *session,
+    uint32_t material_index,
+    const HyrScene3DMaterial *material,
+    uint32_t *out_index);
+HyrStatus hyr_editor_scene3d_save(
+    const HyrEditorSession *session,
+    uint8_t *output,
+    size_t output_capacity,
+    size_t *out_required);
+HyrStatus hyr_editor_scene3d_load(
+    HyrEditorSession *session,
+    const uint8_t *encoded,
+    size_t encoded_bytes);
 
 #ifdef __cplusplus
 }

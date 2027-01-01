@@ -51,6 +51,117 @@ internal struct HyrSprite
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal struct HyrScene3DInfo
+{
+    public ulong SceneId;
+    public uint TickHz;
+    public uint EntityCount;
+    public uint MaterialCount;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct HyrScene3DTransform
+{
+    public float PositionX, PositionY, PositionZ;
+    public float RotationX, RotationY, RotationZ, RotationW;
+    public float ScaleX, ScaleY, ScaleZ;
+
+    public static HyrScene3DTransform Identity => new()
+    {
+        RotationW = 1.0f,
+        ScaleX = 1.0f,
+        ScaleY = 1.0f,
+        ScaleZ = 1.0f
+    };
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct HyrScene3DMeshComponent
+{
+    public ulong MeshAsset;
+    public uint MaterialIndex;
+    public uint Flags;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct HyrScene3DCameraComponent
+{
+    public float VerticalFovRadians;
+    public float NearPlane;
+    public float FarPlane;
+    public float Exposure;
+    public uint Flags;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct HyrScene3DLightComponent
+{
+    public uint Type;
+    public float ColorR, ColorG, ColorB;
+    public float Intensity;
+    public float Range;
+    public float InnerConeRadians;
+    public float OuterConeRadians;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct HyrScene3DRigidBodyComponent
+{
+    public uint Shape;
+    public uint Motion;
+    public float HalfExtentX, HalfExtentY, HalfExtentZ;
+    public float Radius;
+    public float HalfHeight;
+    public float Mass;
+    public float Friction;
+    public float Restitution;
+    public float LinearDamping;
+    public float AngularDamping;
+    public uint Flags;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct HyrScene3DMaterial
+{
+    public float BaseColorR, BaseColorG, BaseColorB, BaseColorA;
+    public float EmissiveR, EmissiveG, EmissiveB;
+    public float Metallic;
+    public float Roughness;
+    public float NormalScale;
+    public ulong BaseColorTexture;
+    public ulong NormalTexture;
+    public ulong MetallicRoughnessTexture;
+    public ulong EmissiveTexture;
+    public uint Flags;
+
+    public static HyrScene3DMaterial Default => new()
+    {
+        BaseColorR = 0.72f,
+        BaseColorG = 0.78f,
+        BaseColorB = 0.92f,
+        BaseColorA = 1.0f,
+        Metallic = 0.05f,
+        Roughness = 0.42f,
+        NormalScale = 1.0f
+    };
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct HyrScene3DEntity
+{
+    public ulong Id;
+    public ulong ParentId;
+    public uint Generation;
+    public uint Flags;
+    public uint ComponentMask;
+    public HyrScene3DTransform Transform;
+    public HyrScene3DMeshComponent Mesh;
+    public HyrScene3DCameraComponent Camera;
+    public HyrScene3DLightComponent Light;
+    public HyrScene3DRigidBodyComponent RigidBody;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal struct HyrEditorSessionInfo
 {
     public ulong WorldId;
@@ -199,6 +310,73 @@ internal static class HyrNative
     [DllImport(Library, EntryPoint = "hyr_editor_scene_load", CallingConvention = CallingConvention.Cdecl)]
     internal static extern int SceneLoad(IntPtr session, IntPtr encoded, UIntPtr encodedBytes);
 
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_info", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DInfo(IntPtr session, out HyrScene3DInfo info);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_reset", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DReset(IntPtr session);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_history_status", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DHistoryStatus(
+        IntPtr session, out uint canUndo, out uint canRedo);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_undo", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DUndo(IntPtr session);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_redo", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DRedo(IntPtr session);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_entity_list", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DEntityList(
+        IntPtr session, IntPtr entities, UIntPtr capacity, out UIntPtr required);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_entity_create", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DEntityCreate(
+        IntPtr session, ulong parentId, ref HyrScene3DTransform transform, out ulong entityId);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_entity_set_transform", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DEntitySetTransform(
+        IntPtr session, ulong entityId, ref HyrScene3DTransform transform);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_entity_set_mesh", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DEntitySetMesh(
+        IntPtr session, ulong entityId, ref HyrScene3DMeshComponent mesh);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_entity_set_camera", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DEntitySetCamera(
+        IntPtr session, ulong entityId, ref HyrScene3DCameraComponent camera);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_entity_set_light", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DEntitySetLight(
+        IntPtr session, ulong entityId, ref HyrScene3DLightComponent light);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_entity_set_rigid_body", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DEntitySetRigidBody(
+        IntPtr session, ulong entityId, ref HyrScene3DRigidBodyComponent rigidBody);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_entity_clear_component", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DEntityClearComponent(
+        IntPtr session, ulong entityId, uint componentBit);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_entity_remove", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DEntityRemove(IntPtr session, ulong entityId);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_material_list", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DMaterialList(
+        IntPtr session, IntPtr materials, UIntPtr capacity, out UIntPtr required);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_material_put", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DMaterialPut(
+        IntPtr session, uint materialIndex, ref HyrScene3DMaterial material, out uint outIndex);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_save", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DSave(
+        IntPtr session, IntPtr output, UIntPtr capacity, out UIntPtr required);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_load", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DLoad(IntPtr session, IntPtr encoded, UIntPtr encodedBytes);
+
     [DllImport(Library, EntryPoint = "hyr_editor_advance", CallingConvention = CallingConvention.Cdecl)]
     internal static extern int Advance(
         IntPtr session, ulong elapsedNs, uint maxSteps,
@@ -235,6 +413,13 @@ internal sealed class HyrEditorSession : IDisposable
 
     public HyrEditorSession(ulong worldId, uint tickHz)
     {
+        if (Marshal.SizeOf<HyrScene3DTransform>() != 40 ||
+            Marshal.SizeOf<HyrScene3DMaterial>() != 80 ||
+            Marshal.SizeOf<HyrScene3DEntity>() != 192)
+        {
+            throw new InvalidOperationException("Managed 3D interop layout does not match the native ABI.");
+        }
+
         if (HyrNative.AbiVersion() != 1u)
         {
             throw new InvalidOperationException("Unsupported HYR editor bridge ABI version.");
@@ -309,6 +494,173 @@ internal sealed class HyrEditorSession : IDisposable
             Marshal.FreeHGlobal(memory);
         }
     }
+
+
+    public HyrScene3DInfo GetScene3DInfo()
+    {
+        HyrNative.Ensure(HyrNative.Scene3DInfo(Handle, out var info), "Read 3D scene");
+        return info;
+    }
+
+    public HyrScene3DEntity[] GetScene3DEntities()
+    {
+        var status = HyrNative.Scene3DEntityList(
+            Handle, IntPtr.Zero, UIntPtr.Zero, out var required);
+        var count = checked((int)required.ToUInt64());
+        if (status != 0 && !(status == 4 && count > 0))
+        {
+            HyrNative.Ensure(status, "Count 3D entities");
+        }
+
+        if (count == 0) return Array.Empty<HyrScene3DEntity>();
+        var itemSize = Marshal.SizeOf<HyrScene3DEntity>();
+        var memory = Marshal.AllocHGlobal(checked(itemSize * count));
+        try
+        {
+            HyrNative.Ensure(HyrNative.Scene3DEntityList(
+                Handle, memory, new UIntPtr((uint)count), out required), "List 3D entities");
+            var entities = new HyrScene3DEntity[count];
+            for (var index = 0; index < count; ++index)
+            {
+                entities[index] = Marshal.PtrToStructure<HyrScene3DEntity>(
+                    IntPtr.Add(memory, checked(index * itemSize)));
+            }
+            return entities;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(memory);
+        }
+    }
+
+    public HyrScene3DMaterial[] GetScene3DMaterials()
+    {
+        var status = HyrNative.Scene3DMaterialList(
+            Handle, IntPtr.Zero, UIntPtr.Zero, out var required);
+        var count = checked((int)required.ToUInt64());
+        if (status != 0 && !(status == 4 && count > 0))
+        {
+            HyrNative.Ensure(status, "Count 3D materials");
+        }
+
+        if (count == 0) return Array.Empty<HyrScene3DMaterial>();
+        var itemSize = Marshal.SizeOf<HyrScene3DMaterial>();
+        var memory = Marshal.AllocHGlobal(checked(itemSize * count));
+        try
+        {
+            HyrNative.Ensure(HyrNative.Scene3DMaterialList(
+                Handle, memory, new UIntPtr((uint)count), out required), "List 3D materials");
+            var materials = new HyrScene3DMaterial[count];
+            for (var index = 0; index < count; ++index)
+            {
+                materials[index] = Marshal.PtrToStructure<HyrScene3DMaterial>(
+                    IntPtr.Add(memory, checked(index * itemSize)));
+            }
+            return materials;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(memory);
+        }
+    }
+
+    public ulong CreateScene3DEntity(ulong parentId, HyrScene3DTransform transform)
+    {
+        HyrNative.Ensure(HyrNative.Scene3DEntityCreate(
+            Handle, parentId, ref transform, out var entityId), "Create 3D entity");
+        return entityId;
+    }
+
+    public void SetScene3DTransform(ulong entityId, HyrScene3DTransform transform) =>
+        HyrNative.Ensure(HyrNative.Scene3DEntitySetTransform(
+            Handle, entityId, ref transform), "Set 3D transform");
+
+    public void SetScene3DMesh(ulong entityId, HyrScene3DMeshComponent mesh) =>
+        HyrNative.Ensure(HyrNative.Scene3DEntitySetMesh(
+            Handle, entityId, ref mesh), "Set mesh component");
+
+    public void SetScene3DCamera(ulong entityId, HyrScene3DCameraComponent camera) =>
+        HyrNative.Ensure(HyrNative.Scene3DEntitySetCamera(
+            Handle, entityId, ref camera), "Set camera component");
+
+    public void SetScene3DLight(ulong entityId, HyrScene3DLightComponent light) =>
+        HyrNative.Ensure(HyrNative.Scene3DEntitySetLight(
+            Handle, entityId, ref light), "Set light component");
+
+    public void SetScene3DRigidBody(ulong entityId, HyrScene3DRigidBodyComponent rigidBody) =>
+        HyrNative.Ensure(HyrNative.Scene3DEntitySetRigidBody(
+            Handle, entityId, ref rigidBody), "Set rigid body component");
+
+    public void ClearScene3DComponent(ulong entityId, uint componentBit) =>
+        HyrNative.Ensure(HyrNative.Scene3DEntityClearComponent(
+            Handle, entityId, componentBit), "Remove 3D component");
+
+    public void RemoveScene3DEntity(ulong entityId) =>
+        HyrNative.Ensure(HyrNative.Scene3DEntityRemove(Handle, entityId), "Remove 3D entity");
+
+    public uint PutScene3DMaterial(uint materialIndex, HyrScene3DMaterial material)
+    {
+        HyrNative.Ensure(HyrNative.Scene3DMaterialPut(
+            Handle, materialIndex, ref material, out var index), "Update 3D material");
+        return index;
+    }
+
+    public byte[] SaveScene3D()
+    {
+        var status = HyrNative.Scene3DSave(
+            Handle, IntPtr.Zero, UIntPtr.Zero, out var required);
+        if (status != 4) HyrNative.Ensure(status, "Measure 3D scene");
+        var length = checked((int)required.ToUInt64());
+        var memory = Marshal.AllocHGlobal(length);
+        try
+        {
+            HyrNative.Ensure(HyrNative.Scene3DSave(
+                Handle, memory, new UIntPtr((uint)length), out required), "Save 3D scene");
+            var bytes = new byte[length];
+            Marshal.Copy(memory, bytes, 0, length);
+            return bytes;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(memory);
+        }
+    }
+
+    public void LoadScene3D(byte[] bytes)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        if (bytes.Length < 36 || bytes.Length > 65_536)
+        {
+            throw new ArgumentOutOfRangeException(nameof(bytes), "3D scene input is outside the editor's bounded size.");
+        }
+        var memory = Marshal.AllocHGlobal(bytes.Length);
+        try
+        {
+            Marshal.Copy(bytes, 0, memory, bytes.Length);
+            HyrNative.Ensure(HyrNative.Scene3DLoad(
+                Handle, memory, new UIntPtr((uint)bytes.Length)), "Load 3D scene");
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(memory);
+        }
+    }
+
+    public (bool CanUndo, bool CanRedo) GetScene3DHistoryState()
+    {
+        HyrNative.Ensure(HyrNative.Scene3DHistoryStatus(
+            Handle, out var canUndo, out var canRedo), "Read 3D undo history");
+        return (canUndo != 0u, canRedo != 0u);
+    }
+
+    public void UndoScene3D() =>
+        HyrNative.Ensure(HyrNative.Scene3DUndo(Handle), "Undo 3D change");
+
+    public void RedoScene3D() =>
+        HyrNative.Ensure(HyrNative.Scene3DRedo(Handle), "Redo 3D change");
+
+    public void ResetScene3D() =>
+        HyrNative.Ensure(HyrNative.Scene3DReset(Handle), "Reset 3D scene");
 
     public void Undo() => HyrNative.Ensure(HyrNative.Undo(Handle), "Undo");
     public void Redo() => HyrNative.Ensure(HyrNative.Redo(Handle), "Redo");
