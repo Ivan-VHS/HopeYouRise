@@ -1,0 +1,1 @@
+"""HopeYouRise repository validation tests."""

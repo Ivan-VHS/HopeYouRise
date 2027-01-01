@@ -50,10 +50,12 @@ HopeYouRise Studio is a C# / .NET 10 + Avalonia desktop shell connected to the C
 
 Build the native runtime and editor bridge:
 
+Requirements: CMake 3.16+ and a C17 compiler.
+
 ~~~sh
-cmake -S engine/hyr -B build/hyr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/hyr --parallel
-ctest --test-dir build/hyr --output-on-failure
+cmake -S . -B build -DHYR_ENABLE_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
 ~~~
 
 Build and run the desktop editor:
@@ -91,7 +93,7 @@ Optional platform integrations should be enabled only after their providers and 
 - `docs/` — architecture, maturity, staged roadmap, gameplay profiles, verification, and integration boundaries.
 - `provenance/` — upstream paths, revisions, license, and transfer notes.
 
-## License and provenance
+## Provenance
 
 The imported HYR/Reaper source is redistributed under Apache-2.0; see [LICENSE](LICENSE). Upstream origin and file-level provenance are recorded in [provenance/SOURCES.md](provenance/SOURCES.md). External host code with a different reuse status is linked, not silently copied.
 

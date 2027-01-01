@@ -1,95 +1,80 @@
-# HYR engine architecture
+# HopeYouRise Engine Architecture
 
-## Product boundary
+**Canonical identity:** reusable game engine (HYR).  
+**Runtime anchor:** standalone C17 library in engine/hyr/.  
+**Policy language:** Reaper.  
+**Host boundary:** Duck / DAK user-space services.  
+**Target geometry:** one common architecture with 2D, 2.5D and 3D paths.
 
-HopeYouRise is the engine project. HYR is its reusable C17 runtime. Games built with HYR remain separate products and own their domain state, authored content and balance. The engine must not absorb a consuming game's roster, moves, campaign, level definitions or competitive rules.
+## 1. Product boundary
 
-The architecture is one shared deterministic runtime with selectable 2D, 2.5D and 3D capabilities. These are profiles over shared world, entity, input, timing and presentation contracts, not three unrelated engines.
+HYR is not a game and does not own a consuming game's roster, characters, moves, arenas, story, progression, assets or balance. Potreby is one independent game consumer. Other games can use the same engine without importing Potreby-specific rules.
 
-## Runtime layers
+The engine must remain independently buildable and usable headlessly. It must not acquire devices, create processes, open files, make network requests or claim operating-system privileges.
 
-1. **Platform and host boundary.** A host supplies monotonic time, ordered input, caller-owned surfaces, file/resource access, worker scheduling and device providers. HYR consumes explicit callbacks and does not discover devices or obtain operating-system privileges.
-2. **Core world.** Fixed-capacity caller-owned state, generation-qualified entity handles, transforms, scene hierarchy, typed component data, event queues, fixed-point arithmetic and canonical serialization.
-3. **Simulation and collision.** Authoritative fixed ticks, motion integration, broad-phase candidate queries, narrow-phase geometry and bounded contact response. Game-specific damage and combat adjudication stay in the consuming game or its policy layer.
-4. **Rendering.** A renderer-neutral draw-command model feeds the CPU reference renderer and future qualified backends. The shared runtime must not fork transform, clipping or sort semantics per renderer.
-5. **Camera, animation and presentation.** Orthographic and perspective camera profiles, sprite clips, animation events, visual interpolation, overlays and presentation-only effects.
-6. **Tools, replay and networking contracts.** Scene inspection/edit commands, save envelopes, rollback snapshots, ordered input timelines, headless tests, profiling and host-facing network contracts.
+## 2. Six cooperating layers
 
-The simulation can run headlessly. Rendering frequency, interpolation, camera effects and visual polish must not advance or mutate authoritative simulation state.
+1. **Platform contracts and HAL:** host callbacks for monotonic time, normalized input, surfaces, resource handles, memory and worker scheduling. OS resources remain host-owned.
+2. **Core runtime and world data:** fixed-capacity storage, generation-qualified entity handles, transforms, component views, typed event queues, fixed-point math and state serialization.
+3. **Simulation and physics:** fixed-step movement, collision candidate generation, bounded contact response, 2D/2.5D/3D geometry and deterministic game-state progression.
+4. **Rendering:** shared render-intent/RenderIR model with sprites and tilemaps, depth/parallax for 2.5D, meshes/materials for 3D, visibility, batching, lighting and post-processing contracts.
+5. **Camera, animation and presentation:** orthographic, rail/perspective and free-3D camera contracts; sprite and future skeletal animation; HUD/SDF and presentation effects.
+6. **Tools, replay and online contracts:** scene/debug inspectors, hitbox/navigation overlays, hot reload, profiling, headless tests, replay and future network adapters.
 
-## Spatial profiles
+No audio engine or DSP authoring subsystem is embedded in HYR. Games may emit typed cue intent for an external audio provider. VentuSample owns audio creation, DSP and audio assets. Any playback device service must be a separate host integration and must not mutate authoritative simulation state.
 
-### 2D
+## 3. One simulation authority
 
-- Gameplay coordinates and collision are authoritative in the XY plane.
-- Orthographic cameras are the default.
-- Z is a presentation layer/depth value unless a game explicitly defines another contract.
-- The CPU renderer is the reference path for deterministic sprite ordering, clipping, sampling and blending.
+A session uses exactly one mutable authoritative world:
 
-### 2.5D
+- **HYR-owned world mode:** the game advances the HYR world through the C17 runtime.
+- **External-world presentation mode:** the game/host owns simulation; HYR consumes a generation-bound read-only snapshot for presentation.
 
-- Gameplay may remain constrained to a deterministic 2D plane.
-- A perspective camera, depth layers, parallax and 3D scenery provide visual depth.
-- Collision and gameplay rules remain defined by the selected simulation profile; perspective projection does not silently change hit geometry.
-- The current technique catalog includes bounded CPU methods such as grid ray casting, BSP ordering, visibility bitsets and span/tile helpers. These are not a production 3D GPU pipeline.
+These modes cannot compete inside the same match. A render projection is never a second authoritative ECS.
 
-### 3D
+Simulation advances in integer fixed steps. Render frame cadence, camera shake, interpolation, effects and visual-only AI displays must not change authoritative state. State hashes are deterministic divergence diagnostics, not authentication or anti-cheat proof.
 
-- Full 3D transforms, AABB bounds, camera/projection math, spatial queries and 3D presentation can share the common world identity and fixed-tick model.
-- A 3D AABB query/contact primitive is not a full rigid-body solver.
-- A CPU raster/presentation helper is not evidence of Vulkan, Direct3D 12, Metal or WebGPU support.
-- General 3D physics, navigation, material/shader pipelines and production GPU presentation remain staged work.
+## 4. Coordinate and presentation modes
 
-## Authoritative flow
+- **2D:** XY simulation plane and orthographic projection; Z is available for draw ordering.
+- **2.5D:** deterministic gameplay may stay on a 2D plane while camera perspective, depth layers, 3D scenery, lighting and shadows provide depth.
+- **3D:** full 3D transforms, bounds, spatial queries, navigation, cameras and physically based materials.
 
-~~~text
-host clock + normalized input
-            |
-            v
-bounded ordered input batch
-            |
-            v
-fixed simulation tick
-            |
-            v
-world/entity update and collision evidence
-            |
-            v
-game-owned rules and deterministic policy
-            |
-            v
-render snapshot / draw-command list
-            |
-            v
-CPU reference renderer or qualified host backend
-~~~
+All modes use shared identity, resource-generation and frame-admission contracts. A 2D game should not pay for an unused 3D editor or platform provider.
 
-A game chooses one world authority per session:
+## 5. Current executable foundation
 
-- **HYR-owned world:** HYR is the only mutable world for that session.
-- **External-world presentation:** the game owns simulation and provides HYR a generation-bound read-only snapshot.
+| Capability | Evidence in this repository | Limitation |
+|---|---|---|
+| World/entity lifecycle | engine/hyr/src/hyr.c | fixed capacity; no general dynamic ECS archetype manager |
+| Fixed-step simulation | Q16.16 world accumulator and motion integration | bounded 2D movement foundation |
+| Collision | AABB candidate queries, AABB contacts and bounded 2D response | no full 3D rigid-body solver or arbitrary-shape CCD |
+| CPU rendering | shared draw list, sprite/texture CPU rendering and 2D/3D CPU primitives | no production GPU provider or swapchain |
+| Asset import | bounded BMP decode/import and caller-owned texture registry | no production package cooker or asynchronous stream service |
+| Animation | tick-based sprite clip playback | no complete skeletal graph/retargeting runtime |
+| Scene tools | serialization and transform command undo/redo model | no full visual editor |
+| Replay | snapshot ring and ordered input timeline primitives | no authenticated online rollback service |
+| Reaper | policy, camera/projection, pipeline and delivery contracts | policy does not execute GPU or OS effects |
+| Pytyliki | native validation and optional physics boundary | provider qualification is separate |
+| Host | integration contracts and bridge descriptions | concrete window/input/GPU/session providers remain separate gates |
 
-Never maintain two mutable ECS/worlds as competing authorities for one match.
+## 6. Integration rules
 
-## Ownership table
+- Reaper validates intent and deterministic policy; native owners validate again.
+- Host capabilities are granted by the host, never by a Reaper descriptor.
+- Render packets are data, not permission to access devices or memory.
+- Asset IDs are opaque identities, not file paths, pointers or permissions.
+- Hardware evidence is read-only unless a separate approved host transaction exists.
+- A missing capability is reported as missing; no inferred provider is advertised as available.
+- Every cross-repository adapter has a versioned contract, explicit owner, bounded inputs, failure semantics and fixtures.
+- Consuming games own game-domain content and state transitions.
 
-| Concern | Owner |
-|---|---|
-| Entity/world storage, fixed clock, shared draw-list generation, CPU reference rendering | HYR |
-| Gameplay policy, deterministic command admission, replay schemas and game-domain contracts | Reaper |
-| Clock/input/session/window/surface/device providers | Duck host integration |
-| Match state, roster, content, campaign and balance | Consuming game |
-| Creative audio, DSP, sample processing and audio assets | VentuSample or separately qualified provider |
+## 7. Audio boundary
 
-Audio is intentionally not a HYR runtime subsystem. Game events may carry stable cue identifiers, but rendering, DSP, asset decoding and device playback belong outside this repository's runtime.
+Audio generation, sample authoring, DSP and audio assets remain outside the engine and are owned by VentuSample. HYR must not introduce an embedded mixer, codec library, audio device callback or parallel creative audio stack. Game-specific cue IDs can be expressed as metadata and passed across a versioned external boundary.
 
-## Engineering invariants
+## 8. Security and provenance
 
-- Bounded storage and explicit capacity reporting on hot paths.
-- Generation checks on entity and resource identities; stale references fail closed.
-- Integer fixed-point authoritative state wherever deterministic replay requires it.
-- No variable render delta in the authoritative simulation.
-- No hidden file, network, process, device or kernel effects.
-- Every external action crosses a versioned host contract and is independently authorized.
-- Broad-phase collision candidates are diagnostic evidence, not a gameplay verdict.
-- A descriptor, schema or roadmap entry is never reported as an implemented provider.
+No untrusted game asset or script becomes native code. Package manifests, asset ranges, generations and checksums are validated before admission. Native device access belongs to host/provider layers. Every copied file retains source/license attribution in provenance/.
+
+DAK currently declares no reuse license for its repository source; DIND has no identified repository license. Their source code is not copied into this repository without permission. HYR contains separately authored integration contracts and links to their upstream specifications.

@@ -22,13 +22,15 @@ add_library(hyr STATIC
     src/animation.c
     src/collision.c
     src/physics.c
-    src/scene.c
     src/rollback.c
     src/replay.c
     src/techniques.c
     src/texture_import.c
     src/pack.c
 )
+target_include_directories(hyr PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_features(hyr PUBLIC c_std_17)
+set_target_properties(hyr PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(hyr PRIVATE src/host_linux.c)
@@ -93,9 +95,6 @@ if(MSVC)
     target_compile_options(hyr PRIVATE /W4 /sdl)
 else()
     target_compile_options(hyr PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    if(UNIX)
-        target_link_libraries(hyr PUBLIC m)
-    endif()
 endif()
 
 if(HYR_ENABLE_SANITIZERS AND NOT MSVC)
@@ -190,6 +189,7 @@ if(BUILD_TESTING)
     add_test(NAME hyr-test_hyr_replay COMMAND test_hyr_replay)
 endif()
 
+include(GNUInstallDirs)
 install(TARGETS hyr ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
 if(HYR_BUILD_TOOLS)
     install(TARGETS hyr-pack-cook RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
