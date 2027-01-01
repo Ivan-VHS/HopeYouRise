@@ -30,9 +30,11 @@ The existing CPU 3D algorithms remain reference primitives; they are not a compl
 
 ### 3D physics serialization
 
-The 3D scene format persists a **rigid-body authoring descriptor** (shape, motion kind, dimensions, mass and material response parameters). It does not serialize a live Jolt world. It does not preserve Jolt body/constraint IDs, body generations, linear/angular velocity, accumulated forces, contacts, manifolds, sleep state, constraint warm-start data or solver internals.
+The 3D scene format persists **rigid-body authoring descriptors** (shape, motion kind, dimensions, mass and material response parameters). In addition, the optional Jolt 5.6.0 backend now exposes `hyr_physics3d_state_save/restore` using Jolt's `PhysicsSystem::SaveState/RestoreState` APIs. It writes a bounded `HYRJPS1` envelope with explicit Jolt version, unique in-process world identity, topology generation, body/constraint counts, payload size and CRC32. Restore validates the envelope before touching Jolt and keeps a bounded pre-restore snapshot so a failed Jolt restore can be rolled back.
 
-Production live-world persistence needs a Jolt-versioned state adapter with stable engine-side body/entity IDs, a versioned snapshot schema, staged restore, dependency-order reconstruction, deterministic state checks and compatibility tests across supported Jolt versions. Do not load untrusted state directly into Jolt without validation and resource budgets.
+This is a **same-world live-state snapshot**, not durable cross-process world persistence. It is intentionally rejected on another world instance, after any body/joint topology mutation, or with a different Jolt backend version. The Jolt state recorder does not replace the scene's body/joint descriptors, stable asset/entity IDs or the reconstruction of a world after process restart. Callers must serialize all access to an individual physics world.
+
+Remaining work: add a HYR-owned stable body/entity and joint descriptor registry, persist body shapes/materials/motion settings and joint definitions alongside the live solver state, reconstruct bodies/constraints in deterministic order into a fresh world, and prove restore parity across clean process restarts and supported Jolt upgrades. Never load untrusted Jolt state without validation and explicit resource budgets.
 
 ### Multiplayer
 
@@ -45,7 +47,7 @@ CRC detects accidental corruption only; it is not cryptographic integrity or ide
 1. **Renderer:** implement and qualify one real backend first; then the second. Run API validation layers, RenderDoc captures, resize/minimize/device-loss tests, resource lifetime and synchronization tests, shader compile/reflection tests, image correctness fixtures and frame-time budgets on named hardware.
 2. **2.5D/3D pipeline:** connect scene data to a canonical render snapshot; add glTF/KTX2 import with provenance and bounded decoding; material/shader permutation validation; camera, depth, transparency, lighting and shadow passes; deterministic editor-to-runtime round-trip fixtures.
 3. **Studio:** connect the 3D document and asset database to a versioned ABI; add component schemas, material/mesh inspectors, viewport picking/gizmos, undoable document commands, safe play-mode isolation, prefab/variant workflows and autosave recovery. UI controls must be backed by executable native state, not mock controls.
-4. **Physics:** persist and restore live Jolt state through a stable HYR-owned identity layer; test body/joint lifecycle, CCD, solver restoration, invalid/corrupt archives, limits, version mismatch and repeatable simulation fixtures.
+4. **Physics:** extend the same-world Jolt 5.6.0 snapshot with durable HYR-owned body/entity and joint descriptors; reconstruct the full topology into a fresh process/world; test body/joint lifecycle, CCD, solver restoration, invalid/corrupt archives, limits, version mismatch and repeatable simulation fixtures.
 5. **Multiplayer:** add a host-owned UDP provider; authenticated key exchange and encrypted packets; bounded reliable/unreliable channels, congestion/backpressure, timeout/reconnect and NAT/relay policy; server authority; snapshot/input validation; rollback orchestration and adversarial network tests.
 6. **Release evidence:** configure/build/test from clean Linux and Windows checkouts; run ASan/UBSan and format/static-analysis gates; build the .NET editor; run consumer-game integration; publish ABI/version/provenance and checksummed artifacts. CI green at the exact PR head is required before merge.
 
