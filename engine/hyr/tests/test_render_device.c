@@ -106,7 +106,7 @@ int main(void) {
     FakeDevice fake = {0};
     HyrRenderDeviceProviderV1 provider = {
         HYR_RENDER_PROVIDER_ABI,
-        sizeof(HyrRenderDeviceProviderV1),
+        (uint32_t)sizeof(HyrRenderDeviceProviderV1),
         HYR_RENDER_BACKEND_VULKAN,
         HYR_RENDER_CAP_3D | HYR_RENDER_CAP_DEPTH_TEST |
             HYR_RENDER_CAP_TEXTURES | HYR_RENDER_CAP_PBR_METALLIC_ROUGHNESS,
