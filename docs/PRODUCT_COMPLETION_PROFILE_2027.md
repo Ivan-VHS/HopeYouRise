@@ -12,15 +12,16 @@
 - No runtime dependency on proprietary SDKs, paid model APIs, hosted inference or third-party services.
 
 ## Release gates
-1. Configure, build and run all five native test programs from a fresh checkout using strict C17 and warnings enabled.
+1. From a clean checkout, configure and build every registered native CMake target, then run the complete CTest suite (runtime, package, physics, replay, rollback, event bus, editor ABI, and platform-host tests available on the target) using strict C17 and warnings enabled.
 2. Run ASan/UBSan on CI; add fuzz/property fixtures for scene serialization, BMP import, texture bounds, entity handles and rollback timelines.
 3. Prove caller-owned storage and fixed-capacity APIs never allocate secretly or retain borrowed pointers beyond documented lifetimes.
 4. Verify fixed-step Q16.16 arithmetic, overflow checks, deterministic state digest and draw-command ordering against golden vectors.
 5. Test 2D AABB collision/response and 3D AABB query/contact primitives only within their documented limits.
 6. Test scene save/load, version rejection, command-history bounds, sprite animation tick determinism and snapshot/input timeline ordering.
-7. Build a minimal consuming-game sample using only public headers; verify stable API/ABI and host-owned window/input/audio responsibilities.
-8. Keep 2.5D/3D integration, full rigid-body physics, skeletal animation, GPU rendering, complete editor UI and online rollback labeled partial until end-to-end implemented and tested.
-9. Publish static library headers, license notices, API/version metadata and checksummed release archive; include at least one clean consumer integration test.
+7. Build and run `hyr-minimal-game` through both CMake/CTest and the Zig build. The sample must use only public headers and verify world/entity setup, one fixed tick, draw-list generation, CPU reference rendering and state hashing; window/input/presentation remain host-owned and audio remains outside HYR.
+8. Keep the CMake and Zig source/test inventories aligned. CI must record format, complete native build/test, editor ABI and platform-host results for the exact same source SHA.
+9. Keep 2.5D/3D integration, full rigid-body physics, skeletal animation, GPU rendering, complete editor UI and online rollback labeled partial until end-to-end implemented and tested.
+10. Publish static library headers, license notices, API/version metadata and checksummed release archive; include at least one clean consumer integration test.
 
 ## Acceptance evidence
 Attach exact compiler/build versions, test/sanitizer output, golden-vector hashes, API compatibility result and package digest. Do not treat a code catalog, roadmap or workflow definition as evidence that the corresponding runtime feature is finished.

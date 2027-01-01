@@ -133,3 +133,16 @@ The navigation primitive returns linear cell IDs and total integer path cost. It
 | Atomic drain-through-tick | `hyr_event_drain_through` | Short buffers do not partially consume queued events |
 
 The event bus transports immutable event records between runtime/game systems. It does not dispatch callbacks, perform network I/O or provide audio/device delivery. Consumers still own interpretation and capability checks.
+
+
+## Consumer API and toolchain hardening (2027-01)
+
+| Capability | Evidence | Boundary |
+|---|---|---|
+| Event output alias protection | `engine/hyr/src/event_bus.c`, `tests/test_runtime_expansion.c` | Drain/peek reject output regions that overlap the bus or each other before writing |
+| Stable event timeline on queue clear | `hyr_event_bus_clear` | Flushes pending entries but preserves the sequence counter and tick watermarks; initialize a new bus for a new timeline |
+| Public-header game consumer | `engine/hyr/examples/minimal_game/main.c` | Exercises world/entity setup, one fixed tick, draw-list build, CPU render and state hashing without private engine access |
+| CMake consumer smoke test | `engine/hyr/CMakeLists.txt` | `hyr-minimal-game-smoke` runs as part of CTest when examples are enabled |
+| Zig/CMake source parity | `build.zig`, `.github/workflows/zig.yml` | Zig build now includes current C17 runtime modules and the native/editor/Linux contract tests; CI invokes `zig build` and `zig build test` |
+
+The updated Zig target and the end-to-end CMake suite must still be confirmed by CI on the branch head before these changes are accepted. No GPU backend, multiplayer transport, or general-purpose 3D physics capability is claimed by this increment.

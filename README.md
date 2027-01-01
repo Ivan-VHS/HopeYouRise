@@ -90,7 +90,7 @@ zig fmt --check engine/hyr/zig/src/hyr.zig
 zig test engine/hyr/zig/src/hyr.zig
 ```
 
-Optional platform integrations should be enabled only after their providers and dependencies have been qualified.
+Optional platform integrations should be enabled only after their providers and dependencies have been qualified. A real public-header consumer smoke test is built as `hyr-minimal-game`; see [the consumer quickstart](docs/ENGINE_CONSUMER_QUICKSTART.md).
 
 ## Repository guide
 
