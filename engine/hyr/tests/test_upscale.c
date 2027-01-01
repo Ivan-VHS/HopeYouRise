@@ -76,6 +76,16 @@ static void test_rejects_bad_rectangles_limits_and_buffers(void)
         assert(hyr2d_upscale(short_destination, &source, (Hyr2DRect){0, 0, 2, 2},
                              (Hyr2DRect){0, 0, 4, 4}, HYR_UPSCALE_BILINEAR) == HYR_RENDER_INVALID);
     }
+    {
+        uint32_t shared[20] = {0u};
+        const HyrRenderTexture overlapping_source = {shared, 4u * sizeof(uint32_t), 2u, 2u, 2u};
+        const HyrRenderSurface overlapping_destination = {
+            shared + 2u, 16u * sizeof(uint32_t), 4u, 4u, 4u
+        };
+        assert(hyr2d_upscale(overlapping_destination, &overlapping_source,
+                             (Hyr2DRect){0, 0, 2, 2}, (Hyr2DRect){0, 0, 4, 4},
+                             HYR_UPSCALE_LANCZOS3) == HYR_RENDER_INVALID);
+    }
 }
 
 int main(void)
