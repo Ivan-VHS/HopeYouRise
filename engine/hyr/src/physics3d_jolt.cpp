@@ -22,6 +22,7 @@
 #include <Jolt/Physics/StateRecorder.h>
 #include <Jolt/RegisterTypes.h>
 
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -40,6 +41,7 @@ constexpr uint32_t kMaxBarriers = 8;
 constexpr float kVectorLimit = 1.0e7f;
 
 std::once_flag g_jolt_once;
+std::atomic<uint64_t> g_next_world_identity{1u};
 
 void initialize_jolt() {
     RegisterDefaultAllocator();
@@ -231,6 +233,7 @@ struct HyrPhysics3D {
     BodySlot *bodies = nullptr;
     ConstraintSlot constraints[HYR_PHYSICS3D_CONSTRAINT_CAPACITY]{};
     uint32_t body_capacity = 0;
+    uint64_t world_identity = 0u;
     uint64_t topology_generation = 1u;
 
     HyrPhysics3D(uint32_t max_bodies, uint32_t max_pairs, uint32_t max_contacts, uint32_t workers)
@@ -352,6 +355,11 @@ HyrPhysics3D *hyr_physics3d_create(const HyrPhysics3DConfig *config) {
         config->max_bodies, config->max_body_pairs,
         config->max_contact_constraints, config->worker_threads);
     if (world == nullptr || world->bodies == nullptr) {
+        delete world;
+        return nullptr;
+    }
+    world->world_identity = g_next_world_identity.fetch_add(1u, std::memory_order_relaxed);
+    if (world->world_identity == 0u) {
         delete world;
         return nullptr;
     }
@@ -721,11 +729,12 @@ HyrPhysics3DStatus hyr_physics3d_state_save(
     write_u32_le(output + 16u, kJoltVersionMajor);
     write_u32_le(output + 20u, kJoltVersionMinor);
     write_u32_le(output + 24u, kJoltVersionPatch);
-    write_u64_le(output + 28u, world->topology_generation);
-    write_u32_le(output + 36u, world->body_capacity);
-    write_u32_le(output + 40u, count_active_bodies(world));
-    write_u32_le(output + 44u, count_active_constraints(world));
-    write_u32_le(output + 48u, static_cast<uint32_t>(payload_size));
+    write_u64_le(output + 28u, world->world_identity);
+    write_u64_le(output + 36u, world->topology_generation);
+    write_u32_le(output + 44u, world->body_capacity);
+    write_u32_le(output + 48u, count_active_bodies(world));
+    write_u32_le(output + 52u, count_active_constraints(world));
+    write_u32_le(output + 56u, static_cast<uint32_t>(payload_size));
     write_u32_le(output + kSnapshotCrcOffset,
         snapshot_crc32(output, payload_size));
     return HYR_PHYSICS3D_OK;
@@ -753,16 +762,18 @@ HyrPhysics3DStatus hyr_physics3d_state_restore(
         return HYR_PHYSICS3D_STALE;
     }
 
-    const uint64_t saved_topology = read_u64_le(snapshot + 28u);
-    const uint32_t saved_capacity = read_u32_le(snapshot + 36u);
-    const uint32_t saved_body_count = read_u32_le(snapshot + 40u);
-    const uint32_t saved_constraint_count = read_u32_le(snapshot + 44u);
-    const uint32_t payload_size = read_u32_le(snapshot + 48u);
+    const uint64_t saved_world_identity = read_u64_le(snapshot + 28u);
+    const uint64_t saved_topology = read_u64_le(snapshot + 36u);
+    const uint32_t saved_capacity = read_u32_le(snapshot + 44u);
+    const uint32_t saved_body_count = read_u32_le(snapshot + 48u);
+    const uint32_t saved_constraint_count = read_u32_le(snapshot + 52u);
+    const uint32_t payload_size = read_u32_le(snapshot + 56u);
     if (static_cast<size_t>(payload_size) +
             HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES != snapshot_bytes) {
         return HYR_PHYSICS3D_CORRUPT;
     }
-    if (saved_topology != world->topology_generation ||
+    if (saved_world_identity != world->world_identity ||
+        saved_topology != world->topology_generation ||
         saved_capacity != world->body_capacity ||
         saved_body_count != count_active_bodies(world) ||
         saved_constraint_count != count_active_constraints(world)) {
