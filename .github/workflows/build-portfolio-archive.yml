@@ -55,7 +55,7 @@ jobs:
       - name: Verify ZIP and SHA-256
         run: |
           python -m zipfile -t dist/HopeYouRise-Portfolio.zip
-          sha256sum -c dist/HopeYouRise-Portfolio.zip.sha256
+          (cd dist && sha256sum -c HopeYouRise-Portfolio.zip.sha256)
 
       - name: Upload archive artifact
         uses: actions/upload-artifact@v4
