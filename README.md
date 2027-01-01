@@ -91,6 +91,17 @@ zig fmt --check engine/hyr/zig/src/hyr.zig
 zig test engine/hyr/zig/src/hyr.zig
 ```
 
+
+## Reaper application and conformance layer
+
+Reaper owns engine-facing gameplay policy, deterministic rules, asset/build manifests, repository integration workflows and first-party conformance source. Run the Reaper-native contract suite with an installed Reaper toolchain:
+
+```sh
+reaper integrations/reaper/tests/portfolio_conformance.rpr
+```
+
+The suite aggregates the engine ownership contract, combat policy, runtime v2, gameplay pack and shared Q16.16 numeric fixtures. The remaining Python files are tracked in [`migration/legacy-python-surfaces.v1.json`](migration/legacy-python-surfaces.v1.json); they are migration debt, not a target runtime. The C17 engine remains the authoritative bounded real-time simulation and rendering layer.
+
 ## Repository guide
 
 - `engine/hyr/` — standalone C17 runtime, versioned editor ABI, public headers and native tests.
