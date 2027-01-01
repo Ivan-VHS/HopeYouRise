@@ -317,6 +317,16 @@ internal static class HyrNative
     [DllImport(Library, EntryPoint = "hyr_editor_scene3d_reset", CallingConvention = CallingConvention.Cdecl)]
     internal static extern int Scene3DReset(IntPtr session);
 
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_history_status", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DHistoryStatus(
+        IntPtr session, out uint canUndo, out uint canRedo);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_undo", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DUndo(IntPtr session);
+
+    [DllImport(Library, EntryPoint = "hyr_editor_scene3d_redo", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int Scene3DRedo(IntPtr session);
+
     [DllImport(Library, EntryPoint = "hyr_editor_scene3d_entity_list", CallingConvention = CallingConvention.Cdecl)]
     internal static extern int Scene3DEntityList(
         IntPtr session, IntPtr entities, UIntPtr capacity, out UIntPtr required);
@@ -635,6 +645,19 @@ internal sealed class HyrEditorSession : IDisposable
             Marshal.FreeHGlobal(memory);
         }
     }
+
+    public (bool CanUndo, bool CanRedo) GetScene3DHistoryState()
+    {
+        HyrNative.Ensure(HyrNative.Scene3DHistoryStatus(
+            Handle, out var canUndo, out var canRedo), "Read 3D undo history");
+        return (canUndo != 0u, canRedo != 0u);
+    }
+
+    public void UndoScene3D() =>
+        HyrNative.Ensure(HyrNative.Scene3DUndo(Handle), "Undo 3D change");
+
+    public void RedoScene3D() =>
+        HyrNative.Ensure(HyrNative.Scene3DRedo(Handle), "Redo 3D change");
 
     public void ResetScene3D() =>
         HyrNative.Ensure(HyrNative.Scene3DReset(Handle), "Reset 3D scene");
