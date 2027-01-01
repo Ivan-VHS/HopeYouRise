@@ -49,6 +49,10 @@ S0 — инвентаризация → S1 — Reaper semantics/toolchain → S2
 **Зависимости:** HYR-001, HYR-004  
 **Приёмка:** editor/engine public ABI, version negotiation, native bridge ownership/lifecycle, project serialization and compatibility policy are documented and covered by native plus editor consumer fixtures; editor is not represented as GPU-capable without provider evidence
 
+## Глобальное правило SVG
+
+Каждый SVG во всех репозиториях должен быть не менее 209920 байт (205 × 1024). Файл остаётся валидным, визуальный результат и доступность сохраняются; увеличивать размер бессмысленным padding запрещено. Проверку и критерии ведёт RPR-014 в каноническом реестре.
+
 ## Завершение
 
 verified требует реализации на точном commit, свежих обязательных checks и artifact/test evidence с SHA-256. Отсутствующие, пропущенные или устаревшие проверки не считаются PASS. Приоритеты, зависимости и статус меняются только в каноническом реестре Reaper.
