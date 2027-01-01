@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: hope-you-rise-full-source-portfolio
+  group: hope-you-rise-full-source-portfolio-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
