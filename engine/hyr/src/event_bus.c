@@ -30,13 +30,21 @@ HyrEventStatus hyr_event_publish(HyrEventBus *bus, HyrEvent event) {
     }
     if (bus->count >= HYR_EVENT_QUEUE_CAPACITY ||
         bus->next_sequence == UINT64_MAX) return HYR_EVENT_CAPACITY;
-    event.sequence = bus->next_sequence++;
-    if (event.payload_size < HYR_EVENT_PAYLOAD_BYTES) {
-        memset(event.payload + event.payload_size, 0,
-            HYR_EVENT_PAYLOAD_BYTES - event.payload_size);
+    HyrEvent stored;
+    memset(&stored, 0, sizeof(stored));
+    stored.tick = event.tick;
+    stored.sequence = bus->next_sequence++;
+    stored.correlation_id = event.correlation_id;
+    stored.type_id = event.type_id;
+    stored.source_id = event.source_id;
+    stored.source_generation = event.source_generation;
+    stored.payload_size = event.payload_size;
+    stored.flags = event.flags;
+    if (stored.payload_size != 0u) {
+        memcpy(stored.payload, event.payload, stored.payload_size);
     }
-    bus->queue[bus->count++] = event;
-    bus->last_published_tick = event.tick;
+    bus->queue[bus->count++] = stored;
+    bus->last_published_tick = stored.tick;
     bus->has_published = 1u;
     return HYR_EVENT_OK;
 }
