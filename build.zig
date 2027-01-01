@@ -9,6 +9,16 @@ const c_flags = &.{
     "-Wshadow",
 };
 
+const test_c_flags = &.{
+    "-std=c17",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Wconversion",
+    "-Wshadow",
+    "-UNDEBUG",
+};
+
 const engine_sources = &.{
     "engine/hyr/src/hyr.c",
     "engine/hyr/src/scene.c",
@@ -105,7 +115,7 @@ pub fn build(b: *std.Build) void {
         test_module.addIncludePath(b.path("engine/hyr/include"));
         test_module.addCSourceFile(.{
             .file = b.path(test_spec.path),
-            .flags = c_flags ++ &.{"-UNDEBUG"},
+            .flags = test_c_flags,
         });
         test_module.linkLibrary(engine);
 
