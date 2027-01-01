@@ -1,0 +1,75 @@
+name: HYR engine and editor
+
+on:
+  push:
+    branches: [main, feat/hyr-editor-avalonia]
+    paths:
+      - "engine/hyr/**"
+      - "editor/HyrEditor/**"
+      - "docs/TECH_STACK_AND_OWNERSHIP_V1.md"
+      - "docs/ARCHITECTURE_V2.md"
+      - "docs/IMPLEMENTATION_STATUS.md"
+      - "docs/HYR_ENGINE_PORTFOLIO_DELIVERY_V1.md"
+      - "README.md"
+      - ".github/workflows/hyr-engine.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "engine/hyr/**"
+      - "editor/HyrEditor/**"
+      - "docs/TECH_STACK_AND_OWNERSHIP_V1.md"
+      - "docs/ARCHITECTURE_V2.md"
+      - "docs/IMPLEMENTATION_STATUS.md"
+      - "docs/HYR_EDITOR_PORTFOLIO_DELIVERY_V1.md"
+      - "README.md"
+      - ".github/workflows/hyr-engine.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  native-and-editor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure strict C17 build with sanitizers
+        run: >
+          cmake -S engine/hyr -B build/hyr
+          -DCMAKE_BUILD_TYPE=Debug
+          -DBUILD_TESTING=ON
+          -DHYR_ENABLE_SANITIZERS=ON
+
+      - name: Build HYR runtime and editor ABI
+        run: cmake --build build/hyr --parallel 2
+
+      - name: Run native tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir build/hyr --output-on-failure
+
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore editor packages
+        run: dotnet restore editor/HyrEditor/HyrEditor.csproj
+
+      - name: Build Avalonia editor
+        run: dotnet build editor/HyrEditor/HyrEditor.csproj --no-restore --configuration Release
+
+      - name: Publish editor with native bridge
+        run: |
+          dotnet publish editor/HyrEditor/HyrEditor.csproj --no-restore --configuration Release --output artifacts/editor
+          mkdir -p artifacts/editor/native
+          cp build/hyr/libhyr_editor_bridge.so artifacts/editor/native/libhyr_editor_bridge.so
+
+      - name: Upload Linux editor bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: hope-you-rise-studio-linux-x64
+          path: artifacts/editor/
+          if-no-files-found: error
+          retention-days: 14

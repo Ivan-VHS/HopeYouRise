@@ -26,21 +26,25 @@
     ]
   },
   "workstream": {
-    "domain": "portfolio-incubation-and-acceptance-evidence",
-    "role": "Cross-project prototype and acceptance-evidence workbench",
-    "responsibility": "For every portfolio task, create a non-duplicating proof-of-concept, adapter, test fixture, or research-backed vertical slice that demonstrates the task's integration with its owning project while preserving that project's source and runtime authority. Establish the repository's longer-term product identity through the first explicitly scoped product task rather than inventing a separate product.",
-    "task_translation": "Convert each incoming task into a small, independently testable prototype or acceptance fixture that exercises its relevant cross-project contract and returns concrete evidence to the owning repository.",
+    "domain": "reusable-game-engine-and-editor",
+    "role": "Canonical HopeYouRise engine project: bounded C17 runtime, Zig conformance module, Reaper policy integration, and C# desktop authoring editor.",
+    "responsibility": "Own the reusable deterministic C17 runtime and native editor ABI, the CPU reference rendering foundations, and the C# / Avalonia desktop authoring shell. Zig supplies pure numeric/geometry conformance only. Reaper remains the language and gameplay-policy owner; Duck owns user-space host services; VentuSample owns creative audio/DSP; consuming games keep their domain state. Each portfolio task requires a concrete HopeYouRise contribution and a role-fit artifact from every connected repository.",
+    "task_translation": "Translate portfolio work into engine-native runtime code, a desktop-editor workflow, a versioned integration contract, a conformance test, a reproducible build artifact or an acceptance fixture without duplicating another repository's authoritative subsystem.",
     "owned_capabilities": [
-      "cross-project proof-of-concept fixtures",
-      "acceptance scenarios and reproducible demonstrations",
-      "integration adapters that do not duplicate canonical product logic"
+      "bounded deterministic C17 world/entity lifecycle and fixed-step simulation",
+      "CPU 2D/3D reference rendering foundations and limited physics primitives",
+      "scene serialization, edit-command history, animation and rollback foundations",
+      "versioned editor-facing C ABI with bounded buffer ownership",
+      "C# / Avalonia desktop hierarchy, inspector, viewport and document workflow",
+      "Zig numerical/geometry conformance module",
+      "Reaper/Duck/VentuSample/consumer-game integration boundaries"
     ],
     "expected_outputs": [
-      "task-specific prototype, adapter, or fixture",
-      "contract linking the fixture to its owning repository",
-      "automated or repeatable acceptance check",
-      "evidence record with reproducible result",
-      "documentation of the demonstrated behavior"
+      "engine-owned C17 implementation and native tests",
+      "desktop-editor feature or cross-language ABI contract",
+      "automated conformance test or reproducible acceptance fixture",
+      "build, test and artifact evidence with exact revision",
+      "ownership and maturity documentation for every integration"
     ]
   }
 }

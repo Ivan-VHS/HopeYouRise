@@ -31,6 +31,17 @@ This file distinguishes code present in the imported source from contracts and f
 
 The Zig module is a conformance surface, not a replacement for the authoritative C17 world/runtime. CI execution is pending until a successful run is reported for the exact branch head.
 
+## Added editor bridge and desktop authoring shell
+
+| Capability | Evidence location | Boundary |
+|---|---|---|
+| Versioned C editor ABI (version 1) | engine/hyr/include/hyr/hyr_editor_bridge.h; engine/hyr/src/editor_bridge.c | Synchronous C ABI; caller-owned scene/pixel buffers; no file, window, device or audio effects |
+| Native editor-session conformance test | engine/hyr/tests/test_editor_bridge.c | Covers ABI version, entity lifecycle, bounded enumeration, transform undo/redo, CPU pixel output, transactional scene load and stale-handle behavior |
+| C# / Avalonia desktop shell | editor/HyrEditor/ | Connected hierarchy, inspector, CPU viewport, play/pause and scene document I/O; not full editor parity |
+| Editor build workflow | .github/workflows/hyr-engine.yml | Strict C17 + ASan/UBSan + CTest, .NET restore/build/publish; exact result must be observed |
+
+The bridge rotates world identity when a document is reset or loaded. This makes every handle from the previous document stale even if entity slot indices are reused. The C# host owns file dialogs and the pixel-buffer lifecycle; the C17 world remains the sole mutable simulation authority.
+
 ## Partial or specified
 
 | Capability | Current state | What is still needed |
@@ -39,7 +50,7 @@ The Zig module is a conformance surface, not a replacement for the authoritative
 | 3D rendering | CPU helpers and 3D math/geometry foundations | Complete scene pipeline, materials, depth, lighting, GPU backend and target qualification |
 | Physics | Limited 2D AABB response and 3D AABB contact primitives | More shapes, robust broadphase, CCD, constraints and deterministic cross-target fixtures |
 | Animation | Tick-based clip player | Blend graphs, authoring, skeletal deformation and asset pipeline |
-| Scene tools | Save/load and transform undo/redo model | Complete editor UI, inspector, hierarchy and asset browser |
+| Scene tools | Connected C# hierarchy/inspector, sprite creation/deletion, transforms, undo/redo, save/load and CPU viewport | Prefabs, component schemas, asset browser/import/streaming, animation authoring and full 3D workflows |
 | Replay | Deterministic state digest, snapshots and input timeline | Versioned persistent replay product format, automated replay coordinator and cross-target certification |
 | Online play | Reaper policy contracts for packets/session/authentication/storage | Trusted transport, cryptographic provider, authority service, latency/loss testing and coordinated rollback |
 | Graphics pipeline | Shared render intent and CPU reference | Shader compilation, resource upload, GPU synchronization, device-loss handling and presentation provider |
@@ -56,4 +67,4 @@ The HopeYouRise build and release path does not depend on Python. This does not 
 
 ## Verification status
 
-The repository includes five imported native test programs and a CMake/CTest definition. The source test files were transferred from Reaper; they have **not yet been executed in this new repository**. CI is configured to build and run them after the import. Do not mark the import as verified until the workflow is green on the exact branch head.
+The repository includes five imported native test programs plus the editor bridge conformance test and a CMake/CTest definition. The source test files were transferred from Reaper; exact-commit native and .NET editor CI results must be observed before verification. Do not mark the import as verified until the workflow is green on the exact branch head.

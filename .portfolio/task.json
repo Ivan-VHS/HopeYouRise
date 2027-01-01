@@ -2,7 +2,7 @@
   "schema_version": 1,
   "task_id": "2027-01-01-hyr-zig-native-profile",
   "repository": "Ivan-VHS/HopeYouRise",
-  "contribution": "Add a native Zig 0.17.1 conformance layer for the authoritative C17 HYR numerical and AABB contracts, gate the Python-free portfolio ZIP on C17/Zig tests, and include verified role-fit artifacts from all 13 connected repositories.",
+  "contribution": "Maintain the canonical C17 HYR simulation runtime and Zig numerical conformance module, and connect the same runtime to a C# / Avalonia desktop editor through a versioned, bounded C ABI while preserving all 13 portfolio ownership boundaries.",
   "deliverables": [
     "engine/hyr/zig/src/hyr.zig",
     "engine/hyr/zig/README.md",
@@ -15,8 +15,24 @@
     "scripts/build_portfolio_bundle.sh",
     "provenance/PORTFOLIO_BUNDLE_INPUTS_V1.tsv",
     "portfolio/README.md",
-    ".github/workflows/portfolio-bundle.yml"
+    ".github/workflows/portfolio-bundle.yml",
+    "engine/hyr/include/hyr/hyr_editor_bridge.h",
+    "engine/hyr/src/editor_bridge.c",
+    "engine/hyr/tests/test_editor_bridge.c",
+    "editor/HyrEditor/HyrEditor.csproj",
+    "editor/HyrEditor/MainWindow.axaml",
+    "editor/HyrEditor/MainWindow.axaml.cs",
+    "editor/HyrEditor/Native/HyrNative.cs",
+    "docs/ARCHITECTURE_V2.md",
+    "docs/TECH_STACK_AND_OWNERSHIP_V1.md",
+    "docs/ROADMAP.md",
+    "docs/HYR_EDITOR_PORTFOLIO_DELIVERY_V1.md",
+    ".github/workflows/hyr-engine.yml",
+    "editor/HyrEditor/.gitignore",
+    "editor/HyrEditor/App.axaml",
+    "editor/HyrEditor/App.axaml.cs",
+    "editor/HyrEditor/Program.cs"
   ],
-  "evidence": "Zig source and six conformance tests are on main; latest formatting pass commit b8875a446cbb4a8c7aa27b8abf34f82cb0ce67df5f20e6b8be9dd2e0d323f166. CMake Zig test integration commit e8803a3f9f7f4e09fbc52bbd166c0b9ace89d17f96710f8b53ba789af32196e2. Python-excluding bundle builder final sparse-checkout fix commit c9c2a70b2d061c11a496e870c99daaefb48f5f0ef621a28fbaf4e6890cf10ddd; input manifest commit d9a32baa569c8e5eb81a28f0a3a018299a5377e6f22acaa1c4ce90b284bc58d6; bundle workflow commit ae8693bfeec629ddcc029f5aa885854139aed915667f7e73df288804d9bd4ac4. Root README and archive documentation updated. All source artifacts and 13 local portfolio records are committed. GitHub Actions C17/Zig/archive runs remain pending as last observed; archive publication and final Reaper portfolio gate are not yet verified.",
+  "evidence": "The existing C17 runtime and Zig 0.17.1 conformance remain canonical. PR #6 adds ABI v1, native editor-session tests and a C# / .NET 10 / Avalonia authoring shell. Q16.16 inspector conversion rejects non-finite values and rounded int32 overflow. All 13 Reaper portfolio rows contain role-specific editor deliverables. C17/ASan/UBSan/CTest, Zig, .NET and portfolio workflow results remain pending exact-head observation; status is implemented, not verified.",
   "status": "implemented"
 }

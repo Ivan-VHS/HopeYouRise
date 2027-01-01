@@ -1,0 +1,226 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="HopeYouRise.Editor.MainWindow"
+        Title="HopeYouRise Studio"
+        Width="1540"
+        Height="980"
+        MinWidth="1120"
+        MinHeight="720"
+        Background="#0A0E13"
+        Foreground="#E7ECF2">
+  <Window.Styles>
+    <Style Selector="Button">
+      <Setter Property="Background" Value="#1A222D" />
+      <Setter Property="Foreground" Value="#E7ECF2" />
+      <Setter Property="BorderBrush" Value="#303B48" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="11,7" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#FFD400" />
+      <Setter Property="Foreground" Value="#101318" />
+      <Setter Property="BorderBrush" Value="#FFD400" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button:disabled">
+      <Setter Property="Opacity" Value="0.42" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="Background" Value="#111821" />
+      <Setter Property="Foreground" Value="#F0F3F6" />
+      <Setter Property="BorderBrush" Value="#303B48" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="4" />
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="8,7" />
+      <Setter Property="Margin" Value="0,1" />
+      <Setter Property="CornerRadius" Value="3" />
+    </Style>
+    <Style Selector="TabItem">
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="56,*,188" ColumnDefinitions="238,*,304">
+    <Border Grid.Row="0" Grid.ColumnSpan="3"
+            Background="#111720"
+            BorderBrush="#27313D"
+            BorderThickness="0,0,0,1"
+            Padding="14,8">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+        <StackPanel Orientation="Vertical" VerticalAlignment="Center" Spacing="0">
+          <TextBlock Text="HOPE YOU RISE" FontSize="14" FontWeight="Bold" LetterSpacing="1.2" />
+          <TextBlock Text="ENGINE STUDIO  /  C17 RUNTIME" FontSize="9" Foreground="#8995A3" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="PROJECT  /  UNTITLED.HYRSCENE"
+                   VerticalAlignment="Center" Margin="20,0,0,0"
+                   FontSize="10" Foreground="#93A0AE" />
+        <Button x:Name="NewSceneButton" Grid.Column="2" Content="NEW SCENE" />
+        <Button x:Name="SaveSceneButton" Grid.Column="3" Content="SAVE" />
+        <Button x:Name="LoadSceneButton" Grid.Column="4" Content="OPEN" />
+        <Button x:Name="AddEntityButton" Grid.Column="5" Classes="primary" Content="+ SPRITE" />
+        <Button x:Name="DeleteEntityButton" Grid.Column="6" Content="DELETE" />
+        <Button x:Name="UndoButton" Grid.Column="7" Content="UNDO" />
+        <Button x:Name="RedoButton" Grid.Column="8" Content="REDO" />
+        <Button x:Name="PlayButton" Grid.Column="9" Classes="primary" Content="▶ PLAY" />
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1" Grid.Column="0"
+            Background="#10161E"
+            BorderBrush="#27313D"
+            BorderThickness="0,0,1,0"
+            Padding="12">
+      <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <TextBlock Text="WORLD OUTLINER" FontSize="10" FontWeight="Bold"
+                   Foreground="#9AA6B3" LetterSpacing="1.1" />
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,12,0,7">
+          <TextBlock Text="SCENE OBJECTS" FontSize="9" Foreground="#647282" VerticalAlignment="Center" />
+          <TextBlock x:Name="EntityCountText" Grid.Column="1" Text="0 OBJECTS"
+                     FontSize="9" Foreground="#FFD400" />
+        </Grid>
+        <ListBox x:Name="EntityList" Grid.Row="2" SelectionMode="Single" />
+        <TextBlock Grid.Row="3" Text="Generation-qualified handles · fixed-capacity world"
+                   TextWrapping="Wrap" FontSize="9" Foreground="#687685" Margin="2,12,2,0" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="38,*">
+      <Border Background="#0E141B" BorderBrush="#27313D" BorderThickness="0,0,0,1" Padding="12,0">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Text="2D VIEWPORT" FontSize="10" FontWeight="Bold" LetterSpacing="1.1" />
+            <TextBlock Text="·" Foreground="#637180" />
+            <TextBlock x:Name="ViewportModeText" Text="CPU REFERENCE  /  ARGB8888"
+                       FontSize="9" Foreground="#8995A3" />
+          </StackPanel>
+          <TextBlock x:Name="ViewportStatusText" Grid.Column="1" Text="960 × 540"
+                     FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+      <Border Grid.Row="1" Background="#080C11" Padding="18">
+        <Border Background="#0B1118" BorderBrush="#283440" BorderThickness="1">
+          <Image x:Name="ViewportImage" Stretch="Uniform" />
+        </Border>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="1" Grid.Column="2"
+            Background="#10161E"
+            BorderBrush="#27313D"
+            BorderThickness="1,0,0,0"
+            Padding="14">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="12">
+          <TextBlock Text="INSPECTOR" FontSize="10" FontWeight="Bold"
+                     Foreground="#9AA6B3" LetterSpacing="1.1" />
+          <Border Background="#171F29" Padding="10" CornerRadius="4">
+            <StackPanel Spacing="3">
+              <TextBlock x:Name="SelectedEntityText" Text="No selection"
+                         FontSize="12" FontWeight="Bold" />
+              <TextBlock x:Name="SelectedHandleText" Text="Select an entity in the hierarchy"
+                         FontSize="9" Foreground="#8995A3" />
+            </StackPanel>
+          </Border>
+          <TextBlock Text="TRANSFORM" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
+          <Grid ColumnDefinitions="42,*,42,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="7">
+            <TextBlock Text="X" VerticalAlignment="Center" FontSize="10" Foreground="#8995A3" />
+            <TextBox x:Name="PositionXBox" />
+            <TextBlock Text="Y" Grid.Column="2" VerticalAlignment="Center" FontSize="10" Foreground="#8995A3" />
+            <TextBox x:Name="PositionYBox" Grid.Column="3" />
+            <TextBlock Grid.Row="1" Text="SX" VerticalAlignment="Center" FontSize="10" Foreground="#8995A3" />
+            <TextBox x:Name="ScaleXBox" Grid.Row="1" Grid.Column="1" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="SY" VerticalAlignment="Center" FontSize="10" Foreground="#8995A3" />
+            <TextBox x:Name="ScaleYBox" Grid.Row="1" Grid.Column="3" />
+          </Grid>
+          <Button x:Name="ApplyTransformButton" Content="APPLY TRANSFORM" />
+          <Border Height="1" Background="#27313D" />
+          <TextBlock Text="SPRITE" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
+          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+            <StackPanel>
+              <TextBlock Text="WIDTH" FontSize="9" Foreground="#8995A3" />
+              <TextBlock x:Name="SpriteWidthText" Text="—" FontSize="12" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+              <TextBlock Text="HEIGHT" FontSize="9" Foreground="#8995A3" />
+              <TextBlock x:Name="SpriteHeightText" Text="—" FontSize="12" />
+            </StackPanel>
+            <StackPanel Grid.Row="1">
+              <TextBlock Text="LAYER" FontSize="9" Foreground="#8995A3" />
+              <TextBlock x:Name="SpriteLayerText" Text="—" FontSize="12" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="1">
+              <TextBlock Text="ARGB TINT" FontSize="9" Foreground="#8995A3" />
+              <TextBlock x:Name="SpriteColorText" Text="—" FontSize="12" />
+            </StackPanel>
+          </Grid>
+          <Border Height="1" Background="#27313D" />
+          <TextBlock Text="DOCUMENT" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
+          <TextBlock x:Name="DocumentStatusText" Text="Unsaved scene"
+                     FontSize="10" Foreground="#AAB4BF" TextWrapping="Wrap" />
+          <TextBlock Text="Edits are applied to the native C17 world. File access stays in the editor host."
+                     FontSize="9" Foreground="#687685" TextWrapping="Wrap" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <Border Grid.Row="2" Grid.ColumnSpan="3"
+            Background="#10161E"
+            BorderBrush="#27313D"
+            BorderThickness="0,1,0,0">
+      <TabControl>
+        <TabItem Header="CONSOLE">
+          <Grid RowDefinitions="Auto,*" Margin="12">
+            <TextBlock Text="EDITOR OUTPUT" FontSize="9" Foreground="#82909E" />
+            <TextBox x:Name="ConsoleText" Grid.Row="1" IsReadOnly="True"
+                     AcceptsReturn="True" TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto"
+                     Background="#0A0F15" />
+          </Grid>
+        </TabItem>
+        <TabItem Header="TIMELINE">
+          <Grid RowDefinitions="Auto,*" Margin="12">
+            <TextBlock Text="FIXED-STEP SIMULATION" FontSize="9" Foreground="#82909E" />
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+              <TextBlock x:Name="TickText" Text="TICK  0" FontSize="12" />
+              <TextBlock x:Name="TickRateText" Text="60 HZ" FontSize="12" Foreground="#FFD400" />
+              <TextBlock Text="Physics runs only while PLAY is active."
+                         FontSize="10" Foreground="#8995A3" />
+            </StackPanel>
+          </Grid>
+        </TabItem>
+        <TabItem Header="ASSETS">
+          <StackPanel Margin="12" Spacing="6">
+            <TextBlock Text="ASSET PIPELINE" FontSize="9" Foreground="#82909E" />
+            <TextBlock Text="Scene sprites currently use solid ARGB colors or caller-owned registered textures. The full import, package cooker and streaming browser are staged work."
+                       FontSize="10" TextWrapping="Wrap" />
+          </StackPanel>
+        </TabItem>
+        <TabItem Header="REAPER">
+          <StackPanel Margin="12" Spacing="6">
+            <TextBlock Text="GAMEPLAY POLICY / AUTHORING" FontSize="9" Foreground="#FFD400" />
+            <TextBlock Text="Reaper owns gameplay semantics, typed commands and validation. This editor owns scene authoring and calls the bounded HYR C ABI; it does not create a second simulation world."
+                       FontSize="10" TextWrapping="Wrap" />
+          </StackPanel>
+        </TabItem>
+        <TabItem Header="AUDIO">
+          <StackPanel Margin="12" Spacing="6">
+            <TextBlock Text="VENTUSAMPLE AUDIO HANDOFF" FontSize="9" Foreground="#FFD400" />
+            <TextBlock Text="HYR emits semantic cue IDs only. VentuSample owns sample assets, DSP, mixing and offline rendering; Duck supplies the selected output device. No mixer or audio callback is embedded in HYR."
+                       FontSize="10" TextWrapping="Wrap" />
+          </StackPanel>
+        </TabItem>
+      </TabControl>
+    </Border>
+  </Grid>
+</Window>
