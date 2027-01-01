@@ -1,0 +1,31 @@
+# HopeYouRise VFX narrative cue adapter
+
+# J-Novell is a story-authoring integration label. Narrative truth and dialogue
+# remain in the consuming game / Reaper policy layer. HYR receives only a typed
+# visual cue and a validated emitter preset reference.
+
+export make HYR_NOVELL_VFX_SCHEMA := "hope-you-rise.narrative-vfx-cue/v1"
+
+export craft hyr_novell_cue_valid(cue) {
+    when kind(cue) != "list" or size(cue) != 5 or
+         kind(cue[0]) != "number" or cue[0] <= 0 or
+         kind(cue[1]) != "number" or cue[1] < 0 or
+         kind(cue[2]) != "number" or cue[2] < 0 or
+         kind(cue[3]) != "number" or cue[3] < 0 or
+         kind(cue[4]) != "number" or cue[4] > 4294967295 {
+        yield false
+    }
+    yield true
+}
+
+# Cue shape: [event_id, preset_id, x_q16, y_q16, tint_argb].
+# The adapter never stores dialogue or decides when a story beat occurs.
+export craft hyr_novell_vfx_receipt(cue, tick, sequence) {
+    when not hyr_novell_cue_valid(cue) or tick < 0 or sequence < 1 {
+        yield ["ERR", "HYR-NOVELL-E0001"]
+    }
+    yield ["OK", [
+        HYR_NOVELL_VFX_SCHEMA, cue[0], cue[1], cue[2], cue[3],
+        cue[4], tick, sequence
+    ]]
+}
