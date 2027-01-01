@@ -98,3 +98,15 @@ The existing `hyr_pack.c` / `hyr_pack.h` implementation remains the authoritativ
 | Bounded spatial AABB query | `hyr_broadphase_query` | Returns sorted entity IDs; short buffers do not receive partial results |
 
 The broadphase emits up to 32,640 candidate pairs for the configured 256-collider maximum. It does not apply damage, move bodies, or claim continuous collision detection.
+
+
+## Added deterministic grid navigation
+
+| Capability | Evidence | Boundary |
+|---|---|---|
+| Bounded A* grid search | `engine/hyr/src/navgrid.c`, `engine/hyr/include/hyr/hyr_navgrid.h` | Maximum 64×64 cells; no heap allocation |
+| Integer traversal cost and deterministic tie-breaking | `hyr_nav_find_path` | Fixed neighbour order and stable heap comparator |
+| 4-way and 8-way movement | `hyr_nav_find_path` | Diagonal movement rejects corner cutting |
+| All-or-nothing path output | `hyr_nav_find_path` | Short output buffers report required nodes without partial path writes |
+
+The navigation primitive returns linear cell IDs and total integer path cost. It does not own actor steering, dynamic obstacle prediction, navigation meshes, crowd simulation or game-specific AI decisions.
