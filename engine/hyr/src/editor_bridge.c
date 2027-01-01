@@ -255,12 +255,27 @@ HyrStatus hyr_editor_scene_load(
     const uint8_t *encoded,
     size_t encoded_bytes)
 {
+    HyrWorld staged;
+    uint64_t next_world_id;
+    uint64_t state_hash;
     HyrStatus status;
-    if (session == NULL) return HYR_INVALID;
-    status = hyr_scene_load(
-        &session->world, encoded, encoded_bytes, session->world.world_id);
+
+    if (session == NULL || encoded == NULL) return HYR_INVALID;
+    if (session->world.world_id == UINT64_MAX) return HYR_OVERFLOW;
+
+    /* Load transactionally, then rotate the document identity. Old handles
+       must never become valid merely because a saved slot/generation returns. */
+    next_world_id = session->world.world_id + 1u;
+    staged = session->world;
+    status = hyr_scene_load(&staged, encoded, encoded_bytes, staged.world_id);
     if (status != HYR_OK) return status;
 
+    staged.world_id = next_world_id;
+    status = hyr_world_state_hash(&staged, &state_hash);
+    if (status != HYR_OK) return status;
+    (void)state_hash;
+
+    session->world = staged;
     return hyr_scene_editor_init(&session->editor, &session->world);
 }
 

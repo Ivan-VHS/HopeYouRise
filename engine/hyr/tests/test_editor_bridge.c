@@ -65,7 +65,10 @@ int main(void)
                        HYR_Q16_ONE, HYR_Q16_ONE}) == HYR_OK);
     assert(hyr_editor_scene_load(session, scene, required) == HYR_OK);
     assert(hyr_editor_world_hash(session, &after_hash) == HYR_OK);
-    assert(before_hash == after_hash);
+    assert(before_hash != after_hash);
+    assert(hyr_editor_entity_snapshot(session, entity, &snapshot) == HYR_STALE);
+    assert(hyr_editor_session_info(session, &info) == HYR_OK);
+    assert(info.world_id != entity.world_id && info.entity_count == 1u);
 
     assert(hyr_editor_advance(
         session, UINT64_C(16666667), 4u, &report, &physics) == HYR_OK);
