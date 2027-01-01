@@ -290,4 +290,9 @@ Specify state transitions, idempotency, concurrency, cancellation and recovery. 
 
 ---
 
-> 厚积其基，方成其势。
+## Repository motto
+
+- **Русский:** «Сильный игровой движок делает поведение предсказуемым, а возможности разработчика — шире.»
+- **Українська:** «Потужний ігровий рушій робить поведінку передбачуваною, а можливості розробника — ширшими.»
+- **English:** “A strong game engine makes behavior predictable and expands what developers can create.”
+- **中文：**「优秀的游戏引擎让行为可预测，也让开发者拥有更广阔的创造空间。」
