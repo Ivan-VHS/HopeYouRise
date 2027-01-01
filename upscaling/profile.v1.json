@@ -1,0 +1,38 @@
+{
+  "schema": "vhs.upscaling.profile.v1",
+  "profile_id": "hyr-game-textures",
+  "project": "HopeYouRise",
+  "purpose": "Runtime textures, sprite atlases, render targets, UI surfaces and game-captured imagery.",
+  "integration": "Native HYR C17 renderer API plus offline CPU asset preprocessing",
+  "entrypoint": "tools/upscale_assets.py",
+  "default_scale": 2,
+  "default_method": "lanczos",
+  "max_scale": 4,
+  "max_dimension": 32768,
+  "max_output_pixels": 100000000,
+  "supported_methods": [
+    "nearest",
+    "bilinear",
+    "bicubic",
+    "lanczos"
+  ],
+  "supported_formats": [
+    "png",
+    "jpg",
+    "jpeg",
+    "webp",
+    "bmp",
+    "tif",
+    "tiff"
+  ],
+  "targets": [
+    "game textures",
+    "sprites",
+    "UI surfaces",
+    "captured frames"
+  ],
+  "source_policy": "read-only",
+  "output_policy": "sidecar-or-explicit-output; atomic-write; no in-place replacement",
+  "ai_policy": "not-enabled-in-this-adapter",
+  "notes": "The runtime C17 API owns in-game texture scaling; this profile is for offline image assets and build-time preparation."
+}
