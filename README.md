@@ -38,7 +38,7 @@ The current runtime does not claim to provide a complete hardware GPU renderer, 
 |---|---|
 | HopeYouRise runtime | World, entity lifecycle, fixed ticks and CPU reference rendering |
 | Reaper (.rpr) | Game-domain logic, deterministic rules, gameplay extensions, build/content pipelines and conformance policy |
-| Duck host integration | Explicit clock, input, session, window, surface and device providers |
+| DAK host integration | Explicit clock, input, session, window, surface and device providers |
 | Consuming game | Roster, levels, combat rules, authored assets and balance |
 | HopeYouRise Studio | C# / .NET 10 + Avalonia authoring shell through a versioned C ABI |
 | VentuSample | Creative audio, DSP and assets; no HYR mixer or audio callback |
