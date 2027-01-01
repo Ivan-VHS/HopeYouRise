@@ -273,6 +273,14 @@
                   <TextBlock Grid.Row="1" Grid.Column="4" Text="NORM" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
                   <TextBox x:Name="Scene3DNormalScaleBox" Grid.Row="1" Grid.Column="5" />
                 </Grid>
+                <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*" ColumnSpacing="6">
+                  <TextBlock Text="EMISSIVE R" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DEmissiveRBox" Grid.Column="1" />
+                  <TextBlock Text="G" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DEmissiveGBox" Grid.Column="3" />
+                  <TextBlock Text="B" Grid.Column="4" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DEmissiveBBox" Grid.Column="5" />
+                </Grid>
                 <Button x:Name="Apply3DMaterialButton" Content="APPLY / CREATE MATERIAL" />
 
                 <Border Height="1" Background="#27313D" />
@@ -346,6 +354,8 @@
                   <TextBox x:Name="Scene3DBodyAngularDampingBox" Grid.Column="3" />
                 </Grid>
                 <Button x:Name="Apply3DBodyButton" Content="APPLY RIGID BODY" />
+                <TextBlock Text="Light type: 1 directional · 2 point · 3 spot. Body shape: 1 box · 2 sphere · 3 capsule. Motion: 0 static · 1 kinematic · 2 dynamic."
+                           FontSize="9" Foreground="#8995A3" TextWrapping="Wrap" />
                 <TextBlock x:Name="Scene3DDocumentStatusText" Text="3D document is separate from the 2D scene."
                            FontSize="9" Foreground="#8995A3" TextWrapping="Wrap" />
                 <Border Background="#171F29" Padding="9" CornerRadius="4">
