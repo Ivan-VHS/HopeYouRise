@@ -56,3 +56,53 @@ uint64_t hyr_reaper_world_motion_hash_v1(
         return hash;
     }
 }
+
+
+#include "reaper/provider_sdk_v1.h"
+
+static ReaperTypedStatus hyr_motion_hash_handler(
+    void *context, const ReaperTypedValue *arguments, size_t count, ReaperTypedValue *result
+) {
+    (void)context;
+    if (arguments == NULL || result == NULL || count != 3U ||
+        arguments[0].kind != REAPER_TYPED_I64 ||
+        arguments[1].kind != REAPER_TYPED_I64 ||
+        arguments[2].kind != REAPER_TYPED_U64 ||
+        arguments[0].as.i64 < INT32_MIN || arguments[0].as.i64 > INT32_MAX ||
+        arguments[1].as.i64 < INT32_MIN || arguments[1].as.i64 > INT32_MAX ||
+        arguments[2].as.u64 > UINT32_MAX)
+        return REAPER_TYPED_INVALID_ARGUMENT;
+    const uint64_t hash = hyr_reaper_world_motion_hash_v1(
+        (int32_t)arguments[0].as.i64, (int32_t)arguments[1].as.i64,
+        (uint32_t)arguments[2].as.u64);
+    if (hash == HYR_REAPER_PROVIDER_ERROR_HASH) return REAPER_TYPED_HANDLER_ERROR;
+    result->kind = REAPER_TYPED_U64;
+    result->flags = 0U;
+    result->as.u64 = hash;
+    return REAPER_TYPED_OK;
+}
+
+int32_t reaper_provider_register_v1(const ReaperProviderHostV1 *host) {
+    static const ReaperTypedArgumentSpec args[] = {
+        {.kind = REAPER_TYPED_I64}, {.kind = REAPER_TYPED_I64}, {.kind = REAPER_TYPED_U64}
+    };
+    static const ReaperTypedOperationSpec operation = {
+        .domain = "world", .name = "motion_hash",
+        .abi_major = 1U, .abi_minor = 0U, .required_capabilities = 0U,
+        .arguments = args, .argument_count = 3U,
+        .result = {.kind = REAPER_TYPED_U64},
+        .handler = hyr_motion_hash_handler, .context = NULL
+    };
+    static const ReaperProviderExportV1 provider_export = {
+        .struct_size = (uint32_t)sizeof(ReaperProviderExportV1),
+        .contract_suffix = "world.motion_hash",
+        .domain = "world", .name = "motion_hash",
+        .abi_major = 1U, .abi_minor = 0U, .effects = 0U,
+        .operation = &operation
+    };
+    if (host == NULL || host->struct_size < (uint32_t)sizeof(*host) ||
+        host->abi_version != REAPER_PROVIDER_SDK_ABI_VERSION ||
+        host->identity == NULL || host->register_export == NULL)
+        return REAPER_PROVIDER_SDK_ABI_MISMATCH;
+    return host->register_export(host->context, &provider_export);
+}
