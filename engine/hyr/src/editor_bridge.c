@@ -8,12 +8,65 @@ _Static_assert(sizeof(HyrScene3DTransform) == 40u, "3D transform ABI layout chan
 _Static_assert(sizeof(HyrScene3DMaterial) == 80u, "3D material ABI layout changed");
 _Static_assert(sizeof(HyrScene3DEntity) == 192u, "3D entity ABI layout changed");
 
+#define HYR_EDITOR_SCENE3D_HISTORY_CAPACITY 32u
+
 struct HyrEditorSession {
     HyrWorld world;
     HyrSceneEditor editor;
     HyrScene3DDocument scene3d;
+    HyrScene3DDocument scene3d_undo[HYR_EDITOR_SCENE3D_HISTORY_CAPACITY];
+    HyrScene3DDocument scene3d_redo[HYR_EDITOR_SCENE3D_HISTORY_CAPACITY];
+    uint32_t scene3d_undo_count;
+    uint32_t scene3d_redo_count;
     uint64_t next_scene3d_entity_id;
 };
+
+static void scene3d_clear_history(HyrEditorSession *session)
+{
+    session->scene3d_undo_count = 0u;
+    session->scene3d_redo_count = 0u;
+}
+
+static void scene3d_push_history(
+    HyrScene3DDocument *history,
+    uint32_t *count,
+    const HyrScene3DDocument *document)
+{
+    if (*count == HYR_EDITOR_SCENE3D_HISTORY_CAPACITY) {
+        memmove(&history[0], &history[1],
+            (HYR_EDITOR_SCENE3D_HISTORY_CAPACITY - 1u) * sizeof(history[0]));
+        --*count;
+    }
+    history[*count] = *document;
+    ++*count;
+}
+
+static void scene3d_commit(
+    HyrEditorSession *session,
+    const HyrScene3DDocument *next_document)
+{
+    scene3d_push_history(session->scene3d_undo,
+        &session->scene3d_undo_count, &session->scene3d);
+    session->scene3d = *next_document;
+    session->scene3d_redo_count = 0u;
+}
+
+static void scene3d_refresh_next_entity_id(HyrEditorSession *session)
+{
+    uint64_t next_id = 1u;
+    uint32_t index;
+    for (index = 0u; index < session->scene3d.entity_count; ++index) {
+        uint64_t id = session->scene3d.entities[index].id;
+        if (id >= next_id) {
+            if (id == UINT64_MAX) {
+                next_id = 0u;
+                break;
+            }
+            next_id = id + 1u;
+        }
+    }
+    session->next_scene3d_entity_id = next_id;
+}
 
 static size_t active_entity_count(const HyrWorld *world)
 {
@@ -86,6 +139,7 @@ HyrStatus hyr_editor_new_scene(HyrEditorSession *session)
     if (status != HYR_OK) return status;
     hyr_scene3d_init(&session->scene3d, next_world_id, tick_hz);
     session->next_scene3d_entity_id = 1u;
+    scene3d_clear_history(session);
     return HYR_OK;
 }
 
@@ -378,8 +432,45 @@ HyrStatus hyr_editor_scene3d_reset(HyrEditorSession *session) {
     uint64_t next_scene_id;
     if (session == NULL || session->scene3d.scene_id == UINT64_MAX) return HYR_INVALID;
     next_scene_id = session->scene3d.scene_id + 1u;
-    hyr_scene3d_init(&session->scene3d, next_scene_id, session->world.tick_hz);
+    HyrScene3DDocument staged;
+    hyr_scene3d_init(&staged, next_scene_id, session->world.tick_hz);
+    scene3d_commit(session, &staged);
     session->next_scene3d_entity_id = 1u;
+    return HYR_OK;
+}
+
+HyrStatus hyr_editor_scene3d_history_status(
+    const HyrEditorSession *session,
+    uint32_t *out_can_undo,
+    uint32_t *out_can_redo)
+{
+    if (session == NULL || out_can_undo == NULL || out_can_redo == NULL) {
+        return HYR_INVALID;
+    }
+    *out_can_undo = (uint32_t)(session->scene3d_undo_count != 0u);
+    *out_can_redo = (uint32_t)(session->scene3d_redo_count != 0u);
+    return HYR_OK;
+}
+
+HyrStatus hyr_editor_scene3d_undo(HyrEditorSession *session)
+{
+    if (session == NULL) return HYR_INVALID;
+    if (session->scene3d_undo_count == 0u) return HYR_STALE;
+    scene3d_push_history(session->scene3d_redo,
+        &session->scene3d_redo_count, &session->scene3d);
+    session->scene3d = session->scene3d_undo[--session->scene3d_undo_count];
+    scene3d_refresh_next_entity_id(session);
+    return HYR_OK;
+}
+
+HyrStatus hyr_editor_scene3d_redo(HyrEditorSession *session)
+{
+    if (session == NULL) return HYR_INVALID;
+    if (session->scene3d_redo_count == 0u) return HYR_STALE;
+    scene3d_push_history(session->scene3d_undo,
+        &session->scene3d_undo_count, &session->scene3d);
+    session->scene3d = session->scene3d_redo[--session->scene3d_redo_count];
+    scene3d_refresh_next_entity_id(session);
     return HYR_OK;
 }
 
@@ -430,7 +521,7 @@ HyrStatus hyr_editor_scene3d_entity_create(
     status = validate_scene3d_candidate(&staged);
     if (status != HYR_OK) return status;
 
-    session->scene3d = staged;
+    scene3d_commit(session, &staged);
     *out_entity_id = entity->id;
     if (session->next_scene3d_entity_id == UINT64_MAX) {
         session->next_scene3d_entity_id = 0u;
@@ -453,7 +544,7 @@ HyrStatus hyr_editor_scene3d_entity_set_transform(
     staged = session->scene3d;
     staged.entities[(uint32_t)index].transform = *transform;
     status = validate_scene3d_candidate(&staged);
-    if (status == HYR_OK) session->scene3d = staged;
+    if (status == HYR_OK) scene3d_commit(session, &staged);
     return status;
 }
 
@@ -656,7 +747,7 @@ HyrStatus hyr_editor_scene3d_load(
             next_id = staged.entities[index].id + 1u;
         }
     }
-    session->scene3d = staged;
+    scene3d_commit(session, &staged);
     session->next_scene3d_entity_id = next_id;
     return HYR_OK;
 }
