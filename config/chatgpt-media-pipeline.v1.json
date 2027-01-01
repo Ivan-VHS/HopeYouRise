@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "project": "HopeYouRise",
+  "role": "Reusable game-engine animation, sprite-sheet and rendering-pipeline visualizer",
+  "asset_domains": [
+    "C17 engine animation clips, tick-based sprite animation and scene transitions",
+    "Deterministic simulation, CPU reference rendering and render-command flow",
+    "Input events, camera rigs, particles and bounded game-runtime primitives"
+  ],
+  "visual_identity": "technical game-engine demo; consistent sprite silhouettes; crisp pixel/frame timing",
+  "continuity_locks": [
+    "Treat HopeYouRise as a reusable game engine, not a consuming game.",
+    "Preserve deterministic tick order, frame indices, entity identity and sprite pivot positions.",
+    "Do not claim hardware GPU support where only CPU reference rendering or descriptors exist."
+  ],
+  "quality_gates": [
+    "Sprite sheets use equal-sized cells and consistent pivots, scale and origin.",
+    "Animation clips are reproducible from frame rate, tick count and source assets.",
+    "Separate engine capabilities, host services and game-owned content."
+  ],
+  "generation": {
+    "gif": {
+      "default_duration_seconds": 4,
+      "max_duration_seconds": 8,
+      "default_fps": 12,
+      "default_aspect_ratio": "1:1",
+      "aspect_ratios": [
+        "1:1",
+        "4:5",
+        "9:16",
+        "16:9"
+      ]
+    },
+    "video": {
+      "default_duration_seconds": 30,
+      "max_duration_seconds": 180,
+      "default_fps": 24,
+      "default_aspect_ratio": "16:9",
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:5",
+        "21:9"
+      ]
+    }
+  },
+  "limits": {
+    "max_frames": 2400,
+    "max_dimension": 4096,
+    "max_output_bytes": 1073741824
+  }
+}
