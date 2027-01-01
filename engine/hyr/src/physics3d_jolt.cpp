@@ -10,6 +10,7 @@
 #include <Jolt/Physics/Body/BodyLock.h>
 #include <Jolt/Physics/Collision/BroadPhase/BroadPhaseLayer.h>
 #include <Jolt/Physics/Collision/RayCast.h>
+#include <Jolt/Physics/Collision/CastResult.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
 #include <Jolt/Physics/Collision/Shape/ConvexHullShape.h>
@@ -78,8 +79,10 @@ bool finite3(const float v[3]) {
         std::fabs(v[1]) <= kVectorLimit && std::fabs(v[2]) <= kVectorLimit;
 }
 bool finite4(const float v[4]) {
-    return v != nullptr && std::isfinite(v[0]) && std::isfinite(v[1]) &&
-        std::isfinite(v[2]) && std::isfinite(v[3]);
+    if (v == nullptr || !std::isfinite(v[0]) || !std::isfinite(v[1]) ||
+        !std::isfinite(v[2]) || !std::isfinite(v[3])) return false;
+    const float length_sq = v[0] * v[0] + v[1] * v[1] + v[2] * v[2] + v[3] * v[3];
+    return std::isfinite(length_sq) && length_sq > 1.0e-8f;
 }
 Vec3 vec3(const float v[3]) { return Vec3(v[0], v[1], v[2]); }
 Quat quat4(const float v[4]) {
@@ -127,6 +130,13 @@ struct HyrPhysics3D {
     }
 
     ~HyrPhysics3D() {
+        for (ConstraintSlot &slot : constraints) {
+            if (slot.alive != 0) {
+                system.RemoveConstraint(slot.constraint.GetPtr());
+                slot.constraint = nullptr;
+                slot.alive = 0;
+            }
+        }
         if (bodies != nullptr) {
             BodyInterface &body_interface = system.GetBodyInterface();
             for (uint32_t i = 0; i < body_capacity; ++i) {
@@ -242,7 +252,7 @@ HyrPhysics3DStatus hyr_physics3d_create_body(
             points.push_back(vec3(p));
         }
         ConvexHullShapeSettings settings(points, 0.02f);
-        Shape::ShapeResult result = settings.Create();
+        ShapeSettings::ShapeResult result = settings.Create();
         if (result.HasError()) return HYR_PHYSICS3D_BACKEND_ERROR;
         shape = result.Get();
     } else {
