@@ -43,6 +43,18 @@ constexpr float kVectorLimit = 1.0e7f;
 std::once_flag g_jolt_once;
 std::atomic<uint64_t> g_next_world_identity{1u};
 
+uint64_t allocate_world_identity() {
+    uint64_t current = g_next_world_identity.load(std::memory_order_relaxed);
+    while (current != 0u && current != UINT64_MAX) {
+        if (g_next_world_identity.compare_exchange_weak(
+                current, current + 1u,
+                std::memory_order_relaxed, std::memory_order_relaxed)) {
+            return current;
+        }
+    }
+    return 0u;
+}
+
 void initialize_jolt() {
     RegisterDefaultAllocator();
     Factory::sInstance = new Factory();
@@ -358,7 +370,7 @@ HyrPhysics3D *hyr_physics3d_create(const HyrPhysics3DConfig *config) {
         delete world;
         return nullptr;
     }
-    world->world_identity = g_next_world_identity.fetch_add(1u, std::memory_order_relaxed);
+    world->world_identity = allocate_world_identity();
     if (world->world_identity == 0u) {
         delete world;
         return nullptr;
@@ -703,17 +715,18 @@ HyrPhysics3DStatus hyr_physics3d_state_save(
     const HyrPhysics3DStatus measure_status = measure_jolt_state(world, &payload_size);
     if (measure_status != HYR_PHYSICS3D_OK) return measure_status;
     const size_t required = HYR_PHYSICS3D_SNAPSHOT_HEADER_BYTES + payload_size;
+    if (output != nullptr && output_capacity >= required &&
+        (ranges_overlap(world, sizeof(*world), output, required) ||
+         ranges_overlap(world->bodies,
+            static_cast<size_t>(world->body_capacity) * sizeof(HyrPhysics3D::BodySlot),
+            output, required) ||
+         ranges_overlap(output, required,
+            out_required_bytes, sizeof(*out_required_bytes)))) {
+        return HYR_PHYSICS3D_INVALID;
+    }
     *out_required_bytes = required;
     if (output == nullptr || output_capacity < required) {
         return HYR_PHYSICS3D_BUFFER_SMALL;
-    }
-    if (ranges_overlap(world, sizeof(*world), output, required) ||
-        ranges_overlap(world->bodies,
-            static_cast<size_t>(world->body_capacity) * sizeof(HyrPhysics3D::BodySlot),
-            output, required) ||
-        ranges_overlap(output, required,
-            out_required_bytes, sizeof(*out_required_bytes))) {
-        return HYR_PHYSICS3D_INVALID;
     }
 
     HyrSnapshotRecorder recorder(
