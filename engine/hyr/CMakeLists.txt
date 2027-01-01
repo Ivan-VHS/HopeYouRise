@@ -36,6 +36,7 @@ add_library(hyr STATIC
     src/replay.c
     src/techniques.c
     src/texture_import.c
+    src/upscale.c
     src/pack.c
 )
 target_include_directories(hyr PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
