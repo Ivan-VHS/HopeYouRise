@@ -15,6 +15,8 @@ The initial import includes the current non-audio HYR C17 implementation and foc
 - native CPU 2D/3D rendering utilities and a bounded catalog of 35 graphics techniques;
 - tick-based sprite animation, scene serialization/edit-command history, and snapshot/input-timeline rollback primitives.
 
+A companion Zig 0.17.1 conformance module covers Q16.16 arithmetic and deterministic AABB contact decisions. It supplements the C17 runtime; it does not replace the runtime or claim a second owner for world state.
+
 These are runtime foundations, not a claim that every feature in the full 0–100 blueprint is finished.
 
 ## Explicitly not claimed
@@ -32,6 +34,7 @@ The 2.5D / 3D paths are staged capabilities. CPU algorithms and descriptors must
 | Layer | Owner | Responsibility |
 |---|---|---|
 | World, entity lifecycle, fixed ticks, CPU reference rendering | HYR | Standalone C17 runtime |
+| Numerical/geometry conformance helpers | HYR Zig module | Pure deterministic checks; no world ownership |
 | Game-domain rules, deterministic policy, command and replay contracts | Reaper | .rpr policy modules and validation |
 | Clock/input/session/window/surface/device providers | Duck host integration | Explicit user-space adapters |
 | Roster, levels, combat rules, authored assets and balance | Consuming game | Authoritative application state |
@@ -45,13 +48,18 @@ One mutable simulation world must have exactly one authority. A game may use HYR
 cmake -S engine/hyr -B build/hyr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/hyr --parallel
 ctest --test-dir build/hyr --output-on-failure
+
+# Optional Zig conformance suite (Zig 0.17.1)
+zig fmt --check engine/hyr/zig/src/hyr.zig
+zig test engine/hyr/zig/src/hyr.zig
 ~~~
 
-The standalone native target has no mandatory third-party dependencies. Optional platform integrations must be enabled only after their providers and dependencies are qualified.
+The standalone C17 target has no mandatory third-party dependencies. Zig is an optional conformance toolchain; enable it in CMake with `-DHYR_ENABLE_ZIG_CONFORMANCE=ON`. Neither build path requires Python.
 
 ## Repository guide
 
 - engine/hyr/ — standalone C17 runtime, public headers, and native tests.
+- engine/hyr/zig/ — Zig conformance module and its independent tests.
 - integrations/reaper/ — Reaper-owned contracts and policy source snapshots; run them with the matching Reaper toolchain.
 - docs/ — architecture, maturity, staged roadmap, gameplay profiles, verification and integration boundaries.
 - provenance/ — upstream paths, revisions, license and transfer notes.
