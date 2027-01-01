@@ -4,6 +4,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+_Static_assert(sizeof(HyrScene3DTransform) == 40u, "3D transform ABI layout changed");
+_Static_assert(sizeof(HyrScene3DMaterial) == 80u, "3D material ABI layout changed");
+_Static_assert(sizeof(HyrScene3DEntity) == 192u, "3D entity ABI layout changed");
+
 struct HyrEditorSession {
     HyrWorld world;
     HyrSceneEditor editor;
