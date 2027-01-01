@@ -68,6 +68,9 @@ public sealed partial class MainWindow : Window
         FindControl<Button>("Remove3DCameraButton")!.Click += (_, _) => RemoveScene3DComponent(Scene3DCameraBit);
         FindControl<Button>("Remove3DLightButton")!.Click += (_, _) => RemoveScene3DComponent(Scene3DLightBit);
         FindControl<Button>("Apply3DMaterialButton")!.Click += (_, _) => ApplyScene3DMaterial();
+        FindControl<Button>("Apply3DCameraButton")!.Click += (_, _) => ApplyScene3DCamera();
+        FindControl<Button>("Apply3DLightButton")!.Click += (_, _) => ApplyScene3DLight();
+        FindControl<Button>("Apply3DBodyButton")!.Click += (_, _) => ApplyScene3DRigidBody();
         FindControl<Button>("Save3DSceneButton")!.Click += async (_, _) => await SaveScene3DAsync();
         FindControl<Button>("Load3DSceneButton")!.Click += async (_, _) => await LoadScene3DAsync();
         FindControl<ListBox>("Scene3DEntityList")!.SelectionChanged += OnScene3DEntitySelectionChanged;
@@ -704,6 +707,81 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private void ApplyScene3DCamera()
+    {
+        if (_session is null || _selectedScene3DEntity is not { } selected) return;
+        try
+        {
+            _session.SetScene3DCamera(selected.Id, new HyrScene3DCameraComponent
+            {
+                VerticalFovRadians = ParseFloat(FindControl<TextBox>("Scene3DCameraFovBox")!.Text),
+                NearPlane = ParseFloat(FindControl<TextBox>("Scene3DCameraNearBox")!.Text),
+                FarPlane = ParseFloat(FindControl<TextBox>("Scene3DCameraFarBox")!.Text),
+                Exposure = ParseFloat(FindControl<TextBox>("Scene3DCameraExposureBox")!.Text)
+            });
+            RefreshScene3D(selected.Id);
+            AppendConsole($"Camera properties validated for entity {selected.Id}.");
+        }
+        catch (Exception exception)
+        {
+            AppendConsole($"Camera update rejected: {exception.Message}");
+        }
+    }
+
+    private void ApplyScene3DLight()
+    {
+        if (_session is null || _selectedScene3DEntity is not { } selected) return;
+        try
+        {
+            _session.SetScene3DLight(selected.Id, new HyrScene3DLightComponent
+            {
+                Type = ParseUInt32(FindControl<TextBox>("Scene3DLightTypeBox")!.Text),
+                ColorR = ParseFloat(FindControl<TextBox>("Scene3DLightRedBox")!.Text),
+                ColorG = ParseFloat(FindControl<TextBox>("Scene3DLightGreenBox")!.Text),
+                ColorB = ParseFloat(FindControl<TextBox>("Scene3DLightBlueBox")!.Text),
+                Intensity = ParseFloat(FindControl<TextBox>("Scene3DLightIntensityBox")!.Text),
+                Range = ParseFloat(FindControl<TextBox>("Scene3DLightRangeBox")!.Text),
+                InnerConeRadians = selected.Light.InnerConeRadians,
+                OuterConeRadians = selected.Light.OuterConeRadians
+            });
+            RefreshScene3D(selected.Id);
+            AppendConsole($"Light properties validated for entity {selected.Id}.");
+        }
+        catch (Exception exception)
+        {
+            AppendConsole($"Light update rejected: {exception.Message}");
+        }
+    }
+
+    private void ApplyScene3DRigidBody()
+    {
+        if (_session is null || _selectedScene3DEntity is not { } selected) return;
+        try
+        {
+            _session.SetScene3DRigidBody(selected.Id, new HyrScene3DRigidBodyComponent
+            {
+                Shape = ParseUInt32(FindControl<TextBox>("Scene3DBodyShapeBox")!.Text),
+                Motion = ParseUInt32(FindControl<TextBox>("Scene3DBodyMotionBox")!.Text),
+                HalfExtentX = ParseFloat(FindControl<TextBox>("Scene3DBodyHalfXBox")!.Text),
+                HalfExtentY = ParseFloat(FindControl<TextBox>("Scene3DBodyHalfYBox")!.Text),
+                HalfExtentZ = ParseFloat(FindControl<TextBox>("Scene3DBodyHalfZBox")!.Text),
+                Radius = ParseFloat(FindControl<TextBox>("Scene3DBodyRadiusBox")!.Text),
+                HalfHeight = ParseFloat(FindControl<TextBox>("Scene3DBodyHalfHeightBox")!.Text),
+                Mass = ParseFloat(FindControl<TextBox>("Scene3DBodyMassBox")!.Text),
+                Friction = ParseFloat(FindControl<TextBox>("Scene3DBodyFrictionBox")!.Text),
+                Restitution = ParseFloat(FindControl<TextBox>("Scene3DBodyRestitutionBox")!.Text),
+                LinearDamping = ParseFloat(FindControl<TextBox>("Scene3DBodyLinearDampingBox")!.Text),
+                AngularDamping = ParseFloat(FindControl<TextBox>("Scene3DBodyAngularDampingBox")!.Text)
+            });
+            RefreshScene3D(selected.Id);
+            AppendConsole($"Rigid body properties validated for entity {selected.Id}.");
+        }
+        catch (Exception exception)
+        {
+            AppendConsole($"Rigid body update rejected: {exception.Message}");
+        }
+    }
+
     private void RefreshScene3DInspector()
     {
         var selectedText = FindControl<TextBlock>("Scene3DSelectedText")!;
@@ -740,6 +818,31 @@ public sealed partial class MainWindow : Window
             FindControl<Button>("Remove3DBodyButton")!.IsEnabled = false;
             FindControl<Button>("Remove3DCameraButton")!.IsEnabled = false;
             FindControl<Button>("Remove3DLightButton")!.IsEnabled = false;
+            FindControl<Button>("Apply3DCameraButton")!.IsEnabled = false;
+            FindControl<Button>("Apply3DLightButton")!.IsEnabled = false;
+            FindControl<Button>("Apply3DBodyButton")!.IsEnabled = false;
+            SetText("Scene3DCameraFovBox", "1.0471976");
+            SetText("Scene3DCameraNearBox", "0.1");
+            SetText("Scene3DCameraFarBox", "1000");
+            SetText("Scene3DCameraExposureBox", "1");
+            SetText("Scene3DLightTypeBox", "2");
+            SetText("Scene3DLightRedBox", "1");
+            SetText("Scene3DLightGreenBox", "1");
+            SetText("Scene3DLightBlueBox", "1");
+            SetText("Scene3DLightIntensityBox", "1200");
+            SetText("Scene3DLightRangeBox", "12");
+            SetText("Scene3DBodyShapeBox", "1");
+            SetText("Scene3DBodyMotionBox", "2");
+            SetText("Scene3DBodyHalfXBox", "0.5");
+            SetText("Scene3DBodyHalfYBox", "0.5");
+            SetText("Scene3DBodyHalfZBox", "0.5");
+            SetText("Scene3DBodyRadiusBox", "0.5");
+            SetText("Scene3DBodyHalfHeightBox", "0.5");
+            SetText("Scene3DBodyMassBox", "1");
+            SetText("Scene3DBodyFrictionBox", "0.5");
+            SetText("Scene3DBodyRestitutionBox", "0.05");
+            SetText("Scene3DBodyLinearDampingBox", "0.02");
+            SetText("Scene3DBodyAngularDampingBox", "0.04");
             return;
         }
 
@@ -755,6 +858,9 @@ public sealed partial class MainWindow : Window
         FindControl<Button>("Remove3DBodyButton")!.IsEnabled = HasScene3DComponent(selected, Scene3DRigidBodyBit);
         FindControl<Button>("Remove3DCameraButton")!.IsEnabled = HasScene3DComponent(selected, Scene3DCameraBit);
         FindControl<Button>("Remove3DLightButton")!.IsEnabled = HasScene3DComponent(selected, Scene3DLightBit);
+        FindControl<Button>("Apply3DCameraButton")!.IsEnabled = true;
+        FindControl<Button>("Apply3DLightButton")!.IsEnabled = true;
+        FindControl<Button>("Apply3DBodyButton")!.IsEnabled = true;
         SetText("Scene3DPositionXBox", FormatFloat(selected.Transform.PositionX));
         SetText("Scene3DPositionYBox", FormatFloat(selected.Transform.PositionY));
         SetText("Scene3DPositionZBox", FormatFloat(selected.Transform.PositionZ));
@@ -783,6 +889,55 @@ public sealed partial class MainWindow : Window
         SetText("Scene3DMetallicBox", FormatFloat(material.Metallic));
         SetText("Scene3DRoughnessBox", FormatFloat(material.Roughness));
         SetText("Scene3DNormalScaleBox", FormatFloat(material.NormalScale));
+
+        var camera = HasScene3DComponent(selected, Scene3DCameraBit)
+            ? selected.Camera
+            : new HyrScene3DCameraComponent
+            {
+                VerticalFovRadians = 1.0471976f, NearPlane = 0.1f,
+                FarPlane = 1000.0f, Exposure = 1.0f
+            };
+        SetText("Scene3DCameraFovBox", FormatFloat(camera.VerticalFovRadians));
+        SetText("Scene3DCameraNearBox", FormatFloat(camera.NearPlane));
+        SetText("Scene3DCameraFarBox", FormatFloat(camera.FarPlane));
+        SetText("Scene3DCameraExposureBox", FormatFloat(camera.Exposure));
+
+        var light = HasScene3DComponent(selected, Scene3DLightBit)
+            ? selected.Light
+            : new HyrScene3DLightComponent
+            {
+                Type = 2u, ColorR = 1.0f, ColorG = 1.0f, ColorB = 1.0f,
+                Intensity = 1200.0f, Range = 12.0f
+            };
+        SetText("Scene3DLightTypeBox", light.Type.ToString(CultureInfo.InvariantCulture));
+        SetText("Scene3DLightRedBox", FormatFloat(light.ColorR));
+        SetText("Scene3DLightGreenBox", FormatFloat(light.ColorG));
+        SetText("Scene3DLightBlueBox", FormatFloat(light.ColorB));
+        SetText("Scene3DLightIntensityBox", FormatFloat(light.Intensity));
+        SetText("Scene3DLightRangeBox", FormatFloat(light.Range));
+
+        var body = HasScene3DComponent(selected, Scene3DRigidBodyBit)
+            ? selected.RigidBody
+            : new HyrScene3DRigidBodyComponent
+            {
+                Shape = 1u, Motion = 2u,
+                HalfExtentX = 0.5f, HalfExtentY = 0.5f, HalfExtentZ = 0.5f,
+                Radius = 0.5f, HalfHeight = 0.5f, Mass = 1.0f,
+                Friction = 0.5f, Restitution = 0.05f,
+                LinearDamping = 0.02f, AngularDamping = 0.04f
+            };
+        SetText("Scene3DBodyShapeBox", body.Shape.ToString(CultureInfo.InvariantCulture));
+        SetText("Scene3DBodyMotionBox", body.Motion.ToString(CultureInfo.InvariantCulture));
+        SetText("Scene3DBodyHalfXBox", FormatFloat(body.HalfExtentX));
+        SetText("Scene3DBodyHalfYBox", FormatFloat(body.HalfExtentY));
+        SetText("Scene3DBodyHalfZBox", FormatFloat(body.HalfExtentZ));
+        SetText("Scene3DBodyRadiusBox", FormatFloat(body.Radius));
+        SetText("Scene3DBodyHalfHeightBox", FormatFloat(body.HalfHeight));
+        SetText("Scene3DBodyMassBox", FormatFloat(body.Mass));
+        SetText("Scene3DBodyFrictionBox", FormatFloat(body.Friction));
+        SetText("Scene3DBodyRestitutionBox", FormatFloat(body.Restitution));
+        SetText("Scene3DBodyLinearDampingBox", FormatFloat(body.LinearDamping));
+        SetText("Scene3DBodyAngularDampingBox", FormatFloat(body.AngularDamping));
     }
 
     private static bool HasScene3DComponent(HyrScene3DEntity entity, uint componentBit) =>
