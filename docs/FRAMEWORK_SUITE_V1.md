@@ -39,7 +39,7 @@ The public labels are preserved as supplied. The responsibility descriptions abo
 
 ### OPE-N
 
-OPE-N wraps the existing HyrSystemPlan; it does not create a parallel scheduler. Systems retain phase, resource read/write masks and explicit dependencies. Build rejects cycles and missing dependencies using the existing graph builder. Run accepts strictly increasing tick values and exposes the canonical run report. The host remains responsible for actual parallel execution; current batches are dependency/resource information, not a promise that work is already parallelized.
+OPE-N wraps the existing HyrSystemPlan; it does not create a parallel scheduler. Systems retain phase, resource read/write masks and explicit dependencies. Build rejects cycles and missing dependencies using the existing graph builder. Run accepts strictly increasing tick values and exposes the canonical run report. A tick is consumed even when a system callback fails, so a partially executed phase graph cannot be replayed accidentally; the caller must restore/rebuild state explicitly before starting a new run. The host remains responsible for actual parallel execution; current batches are dependency/resource information, not a promise that work is already parallelized. A failing callback stops the plan; completed work is reported and is not automatically retried.
 
 ### j-callback
 

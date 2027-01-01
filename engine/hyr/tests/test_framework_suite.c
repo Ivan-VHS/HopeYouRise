@@ -151,6 +151,18 @@ static void test_next_gen_actual(void) {
         == HYR_FRAMEWORK_INCOMPLETE);
     assert(report.failing_capability_id == 3u);
     assert(report.missing_evidence == (HYR_CAPABILITY_TESTED | HYR_CAPABILITY_QUALIFIED));
+
+    HyrCapabilityRegistry cyclic;
+    assert(hyr_capability_registry_init(&cyclic) == HYR_FRAMEWORK_OK);
+    assert(hyr_capability_register(&cyclic, (HyrCapabilityDesc){
+        1u, UINT64_C(2), HYR_CAPABILITY_COMPLETE, {0u, 0u, 0u}
+    }) == HYR_FRAMEWORK_OK);
+    assert(hyr_capability_register(&cyclic, (HyrCapabilityDesc){
+        2u, UINT64_C(1), HYR_CAPABILITY_COMPLETE, {0u, 0u, 0u}
+    }) == HYR_FRAMEWORK_OK);
+    assert(hyr_capability_evaluate(&cyclic, UINT64_C(1), &report)
+        == HYR_FRAMEWORK_CYCLE);
+    assert(report.failing_capability_id == 1u);
 }
 
 static void test_new_modern_beast(void) {
@@ -248,6 +260,9 @@ static void test_uuux(void) {
         3u, 1u, 103u, 1u, HYR_UUUX_ROLE_BUTTON,
         HYR_UUUX_VISIBLE | HYR_UUUX_ENABLED | HYR_UUUX_FOCUSABLE
     }) == HYR_UUUX_OK);
+    assert(hyr_uuux_update_node(&tree, (HyrUuuxNode){
+        1u, 3u, 101u, 0u, HYR_UUUX_ROLE_GROUP, HYR_UUUX_VISIBLE
+    }) == HYR_UUUX_INVALID);
     assert(hyr_uuux_focus_first(&tree) == HYR_UUUX_OK);
     assert(tree.focused_node_id == 3u);
     assert(hyr_uuux_activate(&tree, &activation) == HYR_UUUX_OK);
@@ -259,6 +274,13 @@ static void test_uuux(void) {
     }) == HYR_UUUX_OK);
     assert(hyr_uuux_move_focus(&tree, 1) == HYR_UUUX_OK);
     assert(tree.focused_node_id == 3u);
+}
+
+static int failing_system_callback(void *user, uint64_t tick) {
+    uint64_t *last_tick = (uint64_t *)user;
+    if (last_tick == NULL) return 1;
+    *last_tick = tick;
+    return 1;
 }
 
 static void test_ope_n(void) {
@@ -277,6 +299,18 @@ static void test_ope_n(void) {
     assert(hyr_ope_n_run(&pipeline, 4u, &report) == HYR_OPE_N_TICK_ORDER);
     assert(hyr_ope_n_run(&pipeline, 5u, &report) == HYR_OPE_N_OK);
     assert(state.calls == 2u);
+
+    HyrOpeN failing;
+    uint64_t failed_tick = 0u;
+    assert(hyr_ope_n_init(&failing) == HYR_OPE_N_OK);
+    assert(hyr_ope_n_register(&failing, (HyrSystemDesc){
+        99u, 0u, 0u, {0u}, failing_system_callback, &failed_tick,
+        HYR_SYSTEM_PHASE_SIMULATION, 0u, 0u
+    }) == HYR_OPE_N_OK);
+    assert(hyr_ope_n_build(&failing) == HYR_OPE_N_OK);
+    assert(hyr_ope_n_run(&failing, 9u, &report) == HYR_OPE_N_PIPELINE_FAILED);
+    assert(failed_tick == 9u && report.systems.failed_system_id == 99u);
+    assert(hyr_ope_n_run(&failing, 9u, &report) == HYR_OPE_N_TICK_ORDER);
 }
 
 int main(void) {

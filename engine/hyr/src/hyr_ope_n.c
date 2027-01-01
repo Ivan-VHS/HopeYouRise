@@ -49,12 +49,12 @@ HyrOpeNStatus hyr_ope_n_run(
         return HYR_OPE_N_TICK_ORDER;
     }
     HyrSystemRunReport staged;
-    const HyrSystemStatus status = hyr_system_plan_run(&pipeline->plan, tick, &staged);
-    if (status != HYR_SYSTEM_OK) return HYR_OPE_N_PIPELINE_FAILED;
     pipeline->last_tick = tick;
     pipeline->has_run = 1u;
+    const HyrSystemStatus status = hyr_system_plan_run(&pipeline->plan, tick, &staged);
     report->tick = tick;
     report->systems = staged;
+    if (status != HYR_SYSTEM_OK) return HYR_OPE_N_PIPELINE_FAILED;
     return HYR_OPE_N_OK;
 }
 
@@ -64,6 +64,7 @@ HyrOpeNStatus hyr_ope_n_get(
     if (pipeline == NULL || pipeline->initialized != 1u ||
         out_system == NULL || out_batch == NULL) return HYR_OPE_N_INVALID;
     if (pipeline->built == 0u) return HYR_OPE_N_NOT_BUILT;
+    if (order_index >= pipeline->plan.system_count) return HYR_OPE_N_NOT_FOUND;
     const HyrSystemStatus status = hyr_system_plan_get(
         &pipeline->plan, order_index, out_system, out_batch);
     if (status == HYR_SYSTEM_OK) return HYR_OPE_N_OK;
