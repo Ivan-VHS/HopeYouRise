@@ -44,6 +44,20 @@ typedef struct HyrSystemDesc {
     uint16_t reserved;
 } HyrSystemDesc;
 
+typedef struct HyrSystemTask {
+    uint32_t system_id;
+    HyrSystemCallback callback;
+    void *user;
+    uint64_t tick;
+} HyrSystemTask;
+
+/* The host executor may run a conflict-free batch concurrently. It must join
+ * all submitted work before returning and report the lowest failed task index.
+ * Set failed_task_index to SIZE_MAX on success. */
+typedef int (*HyrSystemBatchExecutor)(
+    void *user, const HyrSystemTask *tasks, size_t task_count,
+    size_t *failed_task_index);
+
 typedef struct HyrSystemPlanEntry {
     uint8_t system_index;
     uint8_t batch;
@@ -71,6 +85,10 @@ HyrSystemStatus hyr_system_register(HyrSystemPlan *plan, HyrSystemDesc system);
 HyrSystemStatus hyr_system_plan_build(HyrSystemPlan *plan);
 HyrSystemStatus hyr_system_plan_run(
     const HyrSystemPlan *plan, uint64_t tick, HyrSystemRunReport *report);
+HyrSystemStatus hyr_system_plan_dispatch(
+    const HyrSystemPlan *plan, uint64_t tick,
+    HyrSystemBatchExecutor executor, void *executor_user,
+    HyrSystemRunReport *report);
 HyrSystemStatus hyr_system_plan_get(
     const HyrSystemPlan *plan, uint32_t order_index,
     HyrSystemDesc *out_system, uint32_t *out_batch);

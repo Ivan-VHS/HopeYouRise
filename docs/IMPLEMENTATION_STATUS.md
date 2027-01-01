@@ -133,3 +133,17 @@ The navigation primitive returns linear cell IDs and total integer path cost. It
 | Atomic drain-through-tick | `hyr_event_drain_through` | Short buffers do not partially consume queued events |
 
 The event bus transports immutable event records between runtime/game systems. It does not dispatch callbacks, perform network I/O or provide audio/device delivery. Consumers still own interpretation and capability checks.
+
+
+## Added bounded memory allocation and parallel-ready system dispatch
+
+| Capability | Evidence | Scope |
+|---|---|---|
+| Linear/frame arena | engine/hyr/src/memory.c, hyr_memory.h | Caller-owned storage, power-of-two alignment, O(1) reset, generation and high-water tracking |
+| Fixed-size pool | hyr_pool_init, hyr_pool_alloc, hyr_pool_free | O(1) free-list allocation/release; caller-owned bitmap detects invalid and double frees |
+| Slab size classes | hyr_slab_init, hyr_slab_alloc, hyr_slab_free | Selects the smallest fitting preinitialized pool; no OS virtual-memory reservation |
+| Allocation journal | hyr_memory_track_alloc/free | Optional fixed-capacity debug/profile journal with tags, tick, callsite hash and leak count; caller explicitly records events |
+| Host scheduler handoff | hyr_system_plan_dispatch | Emits dependency/resource-safe batches to a host executor; host must join each batch and report deterministic lowest-index failure |
+| Serial compatibility | hyr_system_plan_run | Existing synchronous execution remains available |
+
+The new dispatch boundary does not create worker threads, fibers or a lock-free work-stealing deque. The current entity store is still fixed-capacity AoS rather than a fully archetype/chunk ECS. Both remain explicit follow-up work, not implied capabilities.
