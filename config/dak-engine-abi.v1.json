@@ -1,0 +1,27 @@
+{
+  "schema": "hyr.dak-engine-abi.v1",
+  "engine": "HopeYouRise",
+  "abi": "hyr-dak-wasi-v1",
+  "payload_target": "wasm32-wasip1",
+  "determinism": [
+    "fixed_tick_rate",
+    "fixed_seed",
+    "stable_state_hash",
+    "explicit_content_version"
+  ],
+  "engine_responsibilities": [
+    "world_step",
+    "state_hash",
+    "event_receipt",
+    "content_validation"
+  ],
+  "host_responsibilities": [
+    "window",
+    "input_devices",
+    "audio_devices",
+    "gpu",
+    "clock",
+    "filesystem_preopens"
+  ],
+  "game_ownership": "consuming games own rules, fighters, levels and authored content"
+}
