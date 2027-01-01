@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/HopeYouRise/blob/main/docs/schemas/hyr-vfx-preset.v1.schema.json",
+  "title": "HopeYouRise VFX Preset v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "id",
+    "emitter"
+  ],
+  "properties": {
+    "schema": {
+      "const": "hope-you-rise.vfx-preset"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "emitter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "shape",
+        "position",
+        "rate_per_second",
+        "velocity",
+        "gravity",
+        "size",
+        "lifetime_ticks",
+        "color_argb",
+        "layer"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "shape": {
+          "enum": [
+            "point",
+            "rectangle",
+            "line-x",
+            "line-y",
+            "circle"
+          ]
+        },
+        "position": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": -32768,
+              "maximum": 32767.99998474121
+            },
+            "y": {
+              "type": "number",
+              "minimum": -32768,
+              "maximum": 32767.99998474121
+            }
+          }
+        },
+        "extent": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "width": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 32767.99998474121
+            },
+            "height": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 32767.99998474121
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 32767.99998474121
+            }
+          }
+        },
+        "rate_per_second": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 65535.99998474121
+        },
+        "velocity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x_min",
+            "x_max",
+            "y_min",
+            "y_max"
+          ],
+          "properties": {
+            "x_min": {
+              "type": "number",
+              "minimum": -32768,
+              "maximum": 32767.99998474121
+            },
+            "x_max": {
+              "type": "number",
+              "minimum": -32768,
+              "maximum": 32767.99998474121
+            },
+            "y_min": {
+              "type": "number",
+              "minimum": -32768,
+              "maximum": 32767.99998474121
+            },
+            "y_max": {
+              "type": "number",
+              "minimum": -32768,
+              "maximum": 32767.99998474121
+            }
+          }
+        },
+        "gravity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": -32768,
+              "maximum": 32767.99998474121
+            },
+            "y": {
+              "type": "number",
+              "minimum": -32768,
+              "maximum": 32767.99998474121
+            }
+          }
+        },
+        "size": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 32767.99998474121
+            },
+            "max": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 32767.99998474121
+            }
+          }
+        },
+        "lifetime_ticks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        },
+        "color_argb": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "layer": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767
+        }
+      }
+    }
+  }
+}
