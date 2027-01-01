@@ -21,7 +21,8 @@ typedef enum HyrVfxStatus {
     HYR_VFX_STALE,
     HYR_VFX_NOT_FOUND,
     HYR_VFX_OVERFLOW,
-    HYR_VFX_BUFFER_SMALL
+    HYR_VFX_BUFFER_SMALL,
+    HYR_VFX_PROVIDER_FAILED
 } HyrVfxStatus;
 
 typedef enum HyrVfxShape {
