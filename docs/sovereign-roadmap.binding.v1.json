@@ -19,6 +19,14 @@
       "Keep deterministic fixed-step simulation and stable state hashing.",
       "Do not claim GPU/renderer/rollback maturity without target evidence.",
       "Do not add audio-production modules; consume approved assets/events where needed."
+    ],
+    "task_ids": [
+      "HYR-001",
+      "HYR-002",
+      "HYR-003",
+      "HYR-004",
+      "HYR-005",
+      "HYR-006"
     ]
   },
   "phase_order": [
@@ -109,6 +117,24 @@
         "HYR-004"
       ],
       "acceptance": "same inputs yield same digest; Potreby consumer integration evidence",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "HYR-006",
+      "owner": "hope-you-rise",
+      "phase": "S5",
+      "title": "Stabilize HopeYouRise Studio editor-to-engine ABI and project contract",
+      "dependencies": [
+        "HYR-001",
+        "HYR-004"
+      ],
+      "acceptance": "editor/engine public ABI, version negotiation, native bridge ownership/lifecycle, project serialization and compatibility policy are documented and covered by native plus editor consumer fixtures; editor is not represented as GPU-capable without provider evidence",
       "status": "planned",
       "required_receipts": [
         "source_commit",
