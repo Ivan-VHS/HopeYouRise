@@ -1,3 +1,5 @@
+const std = @import("std");
+
 pub const q16_one: i32 = 65_536;
 
 const max_i32: i64 = 2_147_483_647;
@@ -22,14 +24,14 @@ pub fn q16Sub(left: i32, right: i32) i32 {
 /// Q16.16 multiplication with truncation toward zero, matching the C runtime.
 pub fn q16Mul(left: i32, right: i32) i32 {
     const product = @as(i64, left) * @as(i64, right);
-    return saturateI32(@divTrunc(product, q16_one));
+    return saturateI32(@divTrunc(product, @as(i64, q16_one)));
 }
 
 /// Q16.16 division. A zero denominator is reported as null.
 pub fn q16Div(numerator: i32, denominator: i32) ?i32 {
     if (denominator == 0) return null;
-    const scaled = @as(i64, numerator) * q16_one;
-    return saturateI32(@divTrunc(scaled, denominator));
+    const scaled = @as(i64, numerator) * @as(i64, q16_one);
+    return saturateI32(@divTrunc(scaled, @as(i64, denominator)));
 }
 
 pub const Aabb = struct {
@@ -60,8 +62,8 @@ pub fn aabbContact(left: Aabb, right: Aabb) ?Contact {
 
     const dx = @as(i64, right.center_x) - @as(i64, left.center_x);
     const dy = @as(i64, right.center_y) - @as(i64, left.center_y);
-    const overlap_x = @as(i64, left.half_width) + right.half_width - absI64(dx);
-    const overlap_y = @as(i64, left.half_height) + right.half_height - absI64(dy);
+    const overlap_x = @as(i64, left.half_width) + @as(i64, right.half_width) - absI64(dx);
+    const overlap_y = @as(i64, left.half_height) + @as(i64, right.half_height) - absI64(dy);
 
     if (overlap_x <= 0 or overlap_y <= 0) return null;
 
@@ -81,38 +83,38 @@ pub fn aabbContact(left: Aabb, right: Aabb) ?Contact {
 }
 
 test "Q16.16 addition and subtraction saturate instead of wrapping" {
-    try @import("std").testing.expectEqual(@as(i32, 2_147_483_647), q16Add(2_147_483_647, 1));
-    try @import("std").testing.expectEqual(@as(i32, -2_147_483_648), q16Sub(-2_147_483_648, 1));
-    try @import("std").testing.expectEqual(@as(i32, 65_536), q16Sub(131_072, 65_536));
+    try std.testing.expectEqual(@as(i32, 2_147_483_647), q16Add(2_147_483_647, 1));
+    try std.testing.expectEqual(@as(i32, -2_147_483_648), q16Sub(-2_147_483_648, 1));
+    try std.testing.expectEqual(@as(i32, 65_536), q16Sub(131_072, 65_536));
 }
 
 test "Q16.16 multiply truncates toward zero" {
-    try @import("std").testing.expectEqual(@as(i32, 49_152), q16Mul(98_304, 32_768));
-    try @import("std").testing.expectEqual(@as(i32, -49_152), q16Mul(98_304, -32_768));
+    try std.testing.expectEqual(@as(i32, 49_152), q16Mul(98_304, 32_768));
+    try std.testing.expectEqual(@as(i32, -49_152), q16Mul(98_304, -32_768));
 }
 
 test "Q16.16 division is bounded and rejects zero" {
-    try @import("std").testing.expectEqual(@as(?i32, 21_845), q16Div(65_536, 196_608));
-    try @import("std").testing.expectEqual(@as(?i32, null), q16Div(65_536, 0));
+    try std.testing.expectEqual(@as(?i32, 21_845), q16Div(65_536, 196_608));
+    try std.testing.expectEqual(@as(?i32, null), q16Div(65_536, 0));
 }
 
 test "AABB contact chooses X on equal penetration" {
     const left = Aabb{ .center_x = 0, .center_y = 0, .half_width = 65_536, .half_height = 65_536 };
     const right = Aabb{ .center_x = 0, .center_y = 0, .half_width = 65_536, .half_height = 65_536 };
     const contact = aabbContact(left, right).?;
-    try @import("std").testing.expectEqual(@as(i64, 131_072), contact.penetration_q16);
-    try @import("std").testing.expectEqual(@as(i32, 1), contact.normal_x);
-    try @import("std").testing.expectEqual(@as(i32, 0), contact.normal_y);
+    try std.testing.expectEqual(@as(i64, 131_072), contact.penetration_q16);
+    try std.testing.expectEqual(@as(i32, 1), contact.normal_x);
+    try std.testing.expectEqual(@as(i32, 0), contact.normal_y);
 }
 
 test "AABB edge touching is not a contact" {
     const left = Aabb{ .center_x = 0, .center_y = 0, .half_width = 65_536, .half_height = 65_536 };
     const right = Aabb{ .center_x = 131_072, .center_y = 0, .half_width = 65_536, .half_height = 65_536 };
-    try @import("std").testing.expect(aabbContact(left, right) == null);
+    try std.testing.expect(aabbContact(left, right) == null);
 }
 
 test "AABB rejects non-positive extents" {
     const left = Aabb{ .center_x = 0, .center_y = 0, .half_width = 0, .half_height = 65_536 };
     const right = Aabb{ .center_x = 0, .center_y = 0, .half_width = 65_536, .half_height = 65_536 };
-    try @import("std").testing.expect(aabbContact(left, right) == null);
+    try std.testing.expect(aabbContact(left, right) == null);
 }
