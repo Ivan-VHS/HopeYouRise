@@ -1,0 +1,33 @@
+name: HopeYouRise Reaper Native Provider
+
+on:
+  pull_request:
+    paths:
+      - "src/engine/hyr/**"
+      - ".github/workflows/hyr-reaper-native-provider.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/engine/hyr/**"
+      - ".github/workflows/hyr-reaper-native-provider.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provider:
+    name: C17 engine provider ABI
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure engine
+        run: cmake -S src/engine/hyr -B build/hyr-provider -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build engine and provider
+        run: cmake --build build/hyr-provider --config Release --parallel 2
+      - name: Run provider tests
+        run: ctest --test-dir build/hyr-provider --build-config Release --output-on-failure -R '^hyr-reaper-provider-abi-v1$'

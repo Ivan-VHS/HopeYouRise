@@ -150,7 +150,34 @@ if(HYR_BUILD_TOOLS)
     endif()
 endif()
 
+# Reaper provider over the real C17 world/simulation/hash implementation.
+add_library(hyr_reaper_provider SHARED src/reaper_provider.c)
+target_link_libraries(hyr_reaper_provider PRIVATE hyr)
+target_include_directories(hyr_reaper_provider PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/../../../sdk/reaper/include)
+target_compile_definitions(hyr_reaper_provider PRIVATE HYR_REAPER_PROVIDER_BUILD=1)
+set_target_properties(hyr_reaper_provider PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+)
+if(MSVC)
+    target_compile_options(hyr_reaper_provider PRIVATE /W4 /sdl)
+else()
+    target_compile_options(hyr_reaper_provider PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 if(BUILD_TESTING)
+    add_executable(test_reaper_provider tests/test_reaper_provider.c)
+    target_link_libraries(test_reaper_provider PRIVATE hyr_reaper_provider)
+    set_target_properties(test_reaper_provider PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(test_reaper_provider PRIVATE /W4 /UNDEBUG)
+    else()
+        target_compile_options(test_reaper_provider PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+    endif()
+    add_test(NAME hyr-reaper-provider-abi-v1 COMMAND test_reaper_provider)
+
     foreach(test_name IN ITEMS
         test_hyr
         test_render_plus
@@ -248,6 +275,8 @@ endif()
 
 include(GNUInstallDirs)
 install(TARGETS hyr ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(TARGETS hyr_reaper_provider RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(FILES include/hyr/reaper_provider.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/hyr)
 install(TARGETS hyr_editor_bridge
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
