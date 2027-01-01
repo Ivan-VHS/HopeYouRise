@@ -1,0 +1,49 @@
+# Reaper peer adapter v1 — HopeYouRise
+# Local contract endpoint; the domain engine remains owned by HopeYouRise.
+# Runtime execution is deliberately disabled until the provider binding is qualified.
+
+export make PEER_ID := "hope-you-rise"
+export make PEER_REPOSITORY := "Ivan-VHS/HopeYouRise"
+export make PEER_PROTOCOL := "ivan-vhs.reaper-peer.v1"
+export make PEER_STATE := "contract-only"
+export make PEER_EXECUTION_ENABLED := false
+export make PEER_DOMAIN := "Reusable C17 game engine runtime, deterministic simulation, renderer and engine primitives"
+
+# Capability: [operation, summary, provider, required_effects]
+export craft peer_capabilities() {
+    yield [["engine.world.simulate","Advance a bounded deterministic world by fixed ticks.","c17-hyr",["game.simulate","memory.allocate"]],["engine.replay.validate","Validate replay inputs, checkpoints and state hashes.","c17-hyr",["filesystem.read"]],["engine.render.cpu","Render a bounded CPU reference frame.","c17-hyr",["render.cpu","memory.allocate"]],["engine.assets.validate","Validate engine-facing asset and scene manifests.","c17-hyr",["filesystem.read"]],["engine.collision.query","Run bounded collision and contact queries.","c17-hyr",["game.simulate","memory.allocate"]]]
+}
+
+export craft peer_capability_find(operation) {
+    each capability in peer_capabilities() {
+        when capability[0] == operation {
+            yield capability
+        }
+    }
+    yield nothing
+}
+
+export craft peer_admission(operation, granted_effects) {
+    make capability := peer_capability_find(operation)
+    when capability == nothing {
+        yield ["rejected", "RPR-PEER-0001", "operation is not declared by this repository"]
+    }
+    make missing := []
+    each effect in capability[3] {
+        when effect not in granted_effects {
+            change missing := push(missing, effect)
+        }
+    }
+    when size(missing) > 0 {
+        yield ["blocked", "RPR-PEER-0002", missing]
+    }
+    when PEER_STATE != "qualified" {
+        yield ["blocked", "RPR-PEER-0003", "provider binding and conformance are not qualified"]
+    }
+    yield ["plan_only", "RPR-PEER-0004", operation, capability[2], false]
+}
+
+assert(size(peer_capabilities()) == 5, "capability list must match peer manifest")
+assert(PEER_EXECUTION_ENABLED == false, "unqualified provider must never execute")
+assert(peer_admission("unknown.operation", [])[0] == "rejected", "unknown capability must be rejected")
+emit "REAPER_PEER_ADAPTER_HOPE_YOU_RISE_V1:CONTRACT_ONLY"
