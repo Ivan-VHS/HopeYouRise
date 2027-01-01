@@ -4,6 +4,9 @@
 #include <math.h>
 #include <string.h>
 
+_Static_assert(sizeof(float) == 4u && FLT_RADIX == 2 && FLT_MANT_DIG == 24,
+    "HYR scene archives require IEEE-754 binary32 floats");
+
 #define HYR_SCENE3D_COMPONENT_MASK (HYR_SCENE3D_COMPONENT_MESH | \
     HYR_SCENE3D_COMPONENT_CAMERA | HYR_SCENE3D_COMPONENT_LIGHT | \
     HYR_SCENE3D_COMPONENT_RIGID_BODY)
