@@ -153,7 +153,7 @@ endif()
 # Reaper provider over the real C17 world/simulation/hash implementation.
 add_library(hyr_reaper_provider SHARED src/reaper_provider.c)
 target_link_libraries(hyr_reaper_provider PRIVATE hyr)
-target_include_directories(hyr_reaper_provider PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(hyr_reaper_provider PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/reaper/include)
 target_compile_definitions(hyr_reaper_provider PRIVATE HYR_REAPER_PROVIDER_BUILD=1)
 set_target_properties(hyr_reaper_provider PROPERTIES
     C_STANDARD 17
