@@ -72,6 +72,20 @@ int main() {
     assert(hyr_physics3d_state_save(world, snapshot.data(), snapshot.size(),
         &snapshot_bytes) == HYR_PHYSICS3D_OK);
 
+    /* A snapshot cannot be replayed into a different world that merely has
+     * the same body capacity, shape order and entity counts. */
+    HyrPhysics3D *other_world = hyr_physics3d_create(&config);
+    assert(other_world != nullptr);
+    HyrPhysics3DBodyHandle other_floor_handle{};
+    HyrPhysics3DBodyHandle other_body_handle{};
+    assert(hyr_physics3d_create_body(other_world, &floor, &other_floor_handle) ==
+        HYR_PHYSICS3D_OK);
+    assert(hyr_physics3d_create_body(other_world, &body, &other_body_handle) ==
+        HYR_PHYSICS3D_OK);
+    assert(hyr_physics3d_state_restore(other_world, snapshot.data(), snapshot.size()) ==
+        HYR_PHYSICS3D_STALE);
+    hyr_physics3d_destroy(other_world);
+
     const HyrPhysics3DBodyState before_restore = state;
     const float movement_velocity[] = {3.0f, 0.0f, 0.0f};
     const float zero_velocity[] = {0.0f, 0.0f, 0.0f};
