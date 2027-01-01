@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   package:
-    name: Build Python-free C17 + Zig bundle
+    name: Verify and build Python-free C17 + Zig bundle
     runs-on: ubuntu-latest
     steps:
       - name: Checkout HopeYouRise
@@ -33,7 +33,31 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Build archive and verify exclusions
+      - name: Install pinned Zig toolchain
+        uses: step-security/setup-zig@v2
+        with:
+          version: 0.17.1
+
+      - name: Configure C17 runtime with Zig conformance
+        run: >-
+          cmake -S engine/hyr -B "$RUNNER_TEMP/hyr-build"
+          -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_TESTING=ON
+          -DHYR_ENABLE_ZIG_CONFORMANCE=ON
+
+      - name: Build C17 runtime
+        run: cmake --build "$RUNNER_TEMP/hyr-build" --parallel
+
+      - name: Run C17 and Zig conformance tests
+        run: ctest --test-dir "$RUNNER_TEMP/hyr-build" --output-on-failure
+
+      - name: Check Zig formatting
+        run: zig fmt --check engine/hyr/zig/src/hyr.zig
+
+      - name: Check archive script syntax
+        run: bash -n scripts/build_portfolio_bundle.sh
+
+      - name: Build archive and verify Python exclusions
         shell: bash
         run: |
           chmod +x scripts/build_portfolio_bundle.sh
