@@ -1,4 +1,5 @@
 #include "hyr/hyr_vfx.h"
+#include "hyr/hyr_system_graph.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -40,6 +41,7 @@ static void on_vfx_event(void *user, const HyrVfxEvent *event)
 }
 
 static int passive_provider_calls;
+static int passive_provider_result;
 
 static int passive_provider(
     void *user, const HyrParticleDraw *draws, size_t count, uint64_t tick)
@@ -48,7 +50,7 @@ static int passive_provider(
     (void)tick;
     assert(draws != NULL || count == 0u);
     ++passive_provider_calls;
-    return 0;
+    return passive_provider_result;
 }
 
 static void test_burst_and_handles(void)
@@ -130,14 +132,24 @@ static void test_scheduler_adapter(void)
     HyrVfxSystem system;
     HyrVfxEmitterConfig config = make_config();
     HyrVfxEmitterHandle handle;
+    HyrSystemPlan plan;
+    HyrSystemRunReport report;
     assert(hyr_vfx_init(&system, 60u, 5u) == HYR_VFX_OK);
     config.particles_per_second_q16 = 60u * 65536u;
     assert(hyr_vfx_emitter_create(&system, &config, &handle) == HYR_VFX_OK);
-    assert(hyr_vfx_system_callback(&system, 0u) == 0);
+    assert(hyr_system_plan_init(&plan) == HYR_SYSTEM_OK);
+    HyrSystemDesc descriptor = {0};
+    descriptor.system_id = 77u;
+    descriptor.callback = hyr_vfx_system_callback;
+    descriptor.user = &system;
+    descriptor.phase = HYR_SYSTEM_PHASE_PRESENTATION;
+    assert(hyr_system_register(&plan, descriptor) == HYR_SYSTEM_OK);
+    assert(hyr_system_plan_build(&plan) == HYR_SYSTEM_OK);
+    assert(hyr_system_plan_run(&plan, 0u, &report) == HYR_SYSTEM_OK);
     assert(system.particles.tick == 1u && system.particles.active_count == 1u);
-    assert(hyr_vfx_system_callback(&system, 1u) == 0);
+    assert(hyr_system_plan_run(&plan, 1u, &report) == HYR_SYSTEM_OK);
     assert(system.particles.tick == 2u && system.particles.active_count == 2u);
-    assert(hyr_vfx_system_callback(&system, 4u) != 0);
+    assert(hyr_system_plan_run(&plan, 4u, &report) == HYR_SYSTEM_CALLBACK_FAILED);
 }
 
 static void test_passive_provider(void)
@@ -149,6 +161,10 @@ static void test_passive_provider(void)
     assert(hyr_vfx_emit_burst(&system, &config, 2u) == HYR_VFX_OK);
     assert(hyr_vfx_provider_submit(&system) == HYR_VFX_NOT_FOUND);
     assert(passive_provider_calls == 0);
+    const HyrVfxProviderDesc invalid_provider = {
+        HYR_VFX_PROVIDER_ABI_VERSION, 0u, passive_provider, NULL, 1u, {0u}
+    };
+    assert(hyr_vfx_provider_attach(&system, &invalid_provider) == HYR_VFX_INVALID);
     const HyrVfxProviderDesc provider = {
         HYR_VFX_PROVIDER_ABI_VERSION, 0u, passive_provider, NULL, 0u, {0u}
     };
@@ -160,6 +176,10 @@ static void test_passive_provider(void)
     assert(hyr_vfx_provider_enable(&system, 1) == HYR_VFX_OK);
     assert(hyr_vfx_provider_submit(&system) == HYR_VFX_OK);
     assert(passive_provider_calls == 1);
+    passive_provider_result = 1;
+    assert(hyr_vfx_provider_submit(&system) == HYR_VFX_PROVIDER_FAILED);
+    assert(passive_provider_calls == 2);
+    passive_provider_result = 0;
     assert(hyr_vfx_provider_enable(&system, 0) == HYR_VFX_OK);
     assert(hyr_vfx_provider_submit(&system) == HYR_VFX_NOT_FOUND);
     assert(passive_provider_calls == 1);
