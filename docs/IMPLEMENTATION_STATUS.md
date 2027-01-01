@@ -20,6 +20,17 @@ This file distinguishes code present in the imported source from contracts and f
 | Snapshot ring and ordered input timeline | engine/hyr/src/rollback.c | Local deterministic primitives; not public online rollback |
 | 35 bounded graphics techniques | engine/hyr/src/techniques.c; engine/hyr/include/hyr/techniques.h | Several techniques are adapted/reference CPU paths; inspect per-technique maturity |
 
+## Added Zig conformance implementation
+
+| Capability | Evidence location | Boundary |
+|---|---|---|
+| Saturating Q16.16 addition/subtraction | engine/hyr/zig/src/hyr.zig | 32-bit signed bounds; no wraparound |
+| Q16.16 multiplication/division | engine/hyr/zig/src/hyr.zig | Truncation toward zero; divide-by-zero is explicit |
+| Deterministic AABB contact selector | engine/hyr/zig/src/hyr.zig | Positive extents only; edge touch excluded; ties choose X |
+| Independent native test workflow | .github/workflows/zig.yml | Zig 0.17.1; execution result must be observed before verification |
+
+The Zig module is a conformance surface, not a replacement for the authoritative C17 world/runtime. CI execution is pending until a successful run is reported for the exact branch head.
+
 ## Partial or specified
 
 | Capability | Current state | What is still needed |
@@ -40,6 +51,8 @@ The engine does not create windows, enumerate HID/controllers, own GPU devices, 
 ## Excluded from this repository
 
 Creative audio generation, DSP, sample manipulation, audio-device callback runtimes and audio asset libraries are outside HYR. Keep those in VentuSample or a separately qualified external provider. This import intentionally omits the historical HYR audio implementation and audio-coupled SDL host layer.
+
+The HopeYouRise build and release path does not depend on Python. This does not authorize deleting Python-owned files or workflows from other portfolio repositories.
 
 ## Verification status
 
