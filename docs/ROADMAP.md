@@ -9,6 +9,8 @@
 - [ ] Exact-commit .NET 10 / Avalonia build and native-library load smoke test
 
 ## Stage 2 — authoring workflow
+- [x] Versioned 3D scene document with hierarchy, transforms, PBR material values and mesh/camera/light/rigid-body authoring descriptors
+- [ ] Connect 3D documents to the Studio C ABI and native editor session
 - [ ] Full scene/component inspector and validated property schemas
 - [ ] Asset browser, import queue, metadata editor and thumbnail cache
 - [ ] Prefab/variant workflow and transactional scene hot reload
@@ -16,7 +18,9 @@
 - [ ] Animation timeline, clip/event authoring and deterministic replay UI
 
 ## Stage 3 — qualified rendering
-- [ ] Renderer-neutral resource/pipeline provider ABI
+- [x] Versioned Vulkan/WebGPU provider ABI, portable frame packet validation and device lifecycle contract
+- [ ] Actual Vulkan provider with swapchain, resource lifetime, shader compilation and presentation
+- [ ] Actual WebGPU provider with adapter/device/surface, resource binding and presentation
 - [ ] One actual hardware provider, selected by measured target support
 - [ ] GPU resource lifetime, resize, device-loss and recovery paths
 - [ ] Shader compilation/reflection, material editor and render graph
@@ -31,6 +35,9 @@
 - [ ] Localization, accessibility, input mapping and packaging
 
 ## Stage 5 — portfolio-connected production
+- [x] Session-scoped multiplayer datagram envelope with CRC, acknowledgement bits and a bounded replay window
+- [ ] Host-owned UDP provider, authenticated encryption, reliable channels, congestion control and reconnect
+- [ ] Authoritative session service, matchmaking, lag compensation and coordinated rollback
 - [ ] Reaper gameplay and toolchain integration
 - [ ] Duck host/session/input/window/surface integration
 - [ ] VentuSample semantic audio-cue to asset/render workflow
