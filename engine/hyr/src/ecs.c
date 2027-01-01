@@ -312,7 +312,8 @@ static void erase_chunk_row(
 
     --chunk->count;
     if (chunk->count == 0u) {
-        memset(chunk->storage, 0, sizeof(chunk->storage));
+        /* Empty chunks return to the shared pool for any archetype. */
+        memset(chunk, 0, sizeof(*chunk));
     }
 }
 
