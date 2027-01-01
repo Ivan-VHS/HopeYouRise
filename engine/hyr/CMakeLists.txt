@@ -1,12 +1,11 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(HopeYouRiseEngine VERSION 0.4.0 LANGUAGES C)
+project(HopeYouRiseEngine VERSION 0.5.0 LANGUAGES C)
 
 include(CTest)
 include(GNUInstallDirs)
 
 option(HYR_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
-option(HYR_ENABLE_ZIG_CONFORMANCE "Run the optional Zig numerical/geometry conformance tests" OFF)
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -21,14 +20,15 @@ add_library(hyr STATIC
     src/physics.c
     src/scene.c
     src/rollback.c
+    src/replay.c
     src/techniques.c
     src/texture_import.c
 )
 
 target_include_directories(hyr
     PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+        include
+        $<INSTALL_INTERFACE:include>
 )
 
 set_target_properties(hyr PROPERTIES
@@ -53,41 +53,43 @@ if(HYR_ENABLE_SANITIZERS AND NOT MSVC)
 endif()
 
 if(BUILD_TESTING)
-    foreach(test_name IN ITEMS
-        test_hyr
-        test_render_plus
-        test_techniques
-        test_hyr_systems
-        test_hyr_texture
-    )
-        add_executable(${test_name} tests/${test_name}.c)
-        target_link_libraries(${test_name} PRIVATE hyr)
-        set_target_properties(${test_name} PROPERTIES
-            C_STANDARD 17
-            C_STANDARD_REQUIRED ON
-            C_EXTENSIONS OFF
-        )
-        if(MSVC)
-            target_compile_options(${test_name} PRIVATE /W4 /UNDEBUG)
-        else()
-            target_compile_options(${test_name} PRIVATE
-                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
-            )
-        endif()
-        add_test(NAME hyr-${test_name} COMMAND ${test_name})
-    endforeach()
+    add_executable(test_hyr tests/test_hyr.c)
+    add_executable(test_render_plus tests/test_render_plus.c)
+    add_executable(test_techniques tests/test_techniques.c)
+    add_executable(test_hyr_systems tests/test_hyr_systems.c)
+    add_executable(test_hyr_texture tests/test_hyr_texture.c)
+    add_executable(test_hyr_replay tests/test_hyr_replay.c)
 
-    if(HYR_ENABLE_ZIG_CONFORMANCE)
-        find_program(HYR_ZIG_EXECUTABLE NAMES zig)
-        if(NOT HYR_ZIG_EXECUTABLE)
-            message(FATAL_ERROR "HYR_ENABLE_ZIG_CONFORMANCE requires Zig; see engine/hyr/zig/README.md")
-        endif()
-        add_test(
-            NAME hyr-zig-conformance
-            COMMAND "${HYR_ZIG_EXECUTABLE}" test "${CMAKE_CURRENT_SOURCE_DIR}/zig/src/hyr.zig"
-        )
+    target_link_libraries(test_hyr PRIVATE hyr)
+    target_link_libraries(test_render_plus PRIVATE hyr)
+    target_link_libraries(test_techniques PRIVATE hyr)
+    target_link_libraries(test_hyr_systems PRIVATE hyr)
+    target_link_libraries(test_hyr_texture PRIVATE hyr)
+    target_link_libraries(test_hyr_replay PRIVATE hyr)
+
+    if(MSVC)
+        target_compile_options(test_hyr PRIVATE /W4 /UNDEBUG)
+        target_compile_options(test_render_plus PRIVATE /W4 /UNDEBUG)
+        target_compile_options(test_techniques PRIVATE /W4 /UNDEBUG)
+        target_compile_options(test_hyr_systems PRIVATE /W4 /UNDEBUG)
+        target_compile_options(test_hyr_texture PRIVATE /W4 /UNDEBUG)
+        target_compile_options(test_hyr_replay PRIVATE /W4 /UNDEBUG)
+    else()
+        target_compile_options(test_hyr PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+        target_compile_options(test_render_plus PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+        target_compile_options(test_techniques PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+        target_compile_options(test_hyr_systems PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+        target_compile_options(test_hyr_texture PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+        target_compile_options(test_hyr_replay PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
     endif()
+
+    add_test(NAME hyr-test_hyr COMMAND test_hyr)
+    add_test(NAME hyr-test_render_plus COMMAND test_render_plus)
+    add_test(NAME hyr-test_techniques COMMAND test_techniques)
+    add_test(NAME hyr-test_hyr_systems COMMAND test_hyr_systems)
+    add_test(NAME hyr-test_hyr_texture COMMAND test_hyr_texture)
+    add_test(NAME hyr-test_hyr_replay COMMAND test_hyr_replay)
 endif()
 
-install(TARGETS hyr ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-install(DIRECTORY include/hyr/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/hyr)
+install(TARGETS hyr ARCHIVE DESTINATION lib)
+install(DIRECTORY include/hyr/ DESTINATION include/hyr)

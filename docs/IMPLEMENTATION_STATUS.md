@@ -2,7 +2,7 @@
 
 This file distinguishes code present in the imported source from contracts and future work. It is not a percentage-complete claim.
 
-## Implemented in the imported HYR C17 source
+## Implemented in the HYR C17 source
 
 | Capability | Evidence location | Boundary |
 |---|---|---|
@@ -18,18 +18,8 @@ This file distinguishes code present in the imported source from contracts and f
 | Tick-based clip playback | engine/hyr/src/animation.c | Bounded sprite animation clock, not a full skeletal graph |
 | Scene save/load and transform edit history | engine/hyr/src/scene.c | Versioned binary format and bounded command history |
 | Snapshot ring and ordered input timeline | engine/hyr/src/rollback.c | Local deterministic primitives; not public online rollback |
+| **Persistent replay envelope v1** | engine/hyr/src/replay.c; engine/hyr/include/hyr/hyr_replay.h | Bounded little-endian memory codec with game/runtime/policy revisions, seed, initial digest, ordered inputs, checkpoints and CRC32; CRC is not authentication |
 | 35 bounded graphics techniques | engine/hyr/src/techniques.c; engine/hyr/include/hyr/techniques.h | Several techniques are adapted/reference CPU paths; inspect per-technique maturity |
-
-## Added Zig conformance implementation
-
-| Capability | Evidence location | Boundary |
-|---|---|---|
-| Saturating Q16.16 addition/subtraction | engine/hyr/zig/src/hyr.zig | 32-bit signed bounds; no wraparound |
-| Q16.16 multiplication/division | engine/hyr/zig/src/hyr.zig | Truncation toward zero; divide-by-zero is explicit |
-| Deterministic AABB contact selector | engine/hyr/zig/src/hyr.zig | Positive extents only; edge touch excluded; ties choose X |
-| Independent native test workflow | .github/workflows/zig.yml | Zig 0.17.1; execution result must be observed before verification |
-
-The Zig module is a conformance surface, not a replacement for the authoritative C17 world/runtime. CI execution is pending until a successful run is reported for the exact branch head.
 
 ## Partial or specified
 
@@ -40,7 +30,7 @@ The Zig module is a conformance surface, not a replacement for the authoritative
 | Physics | Limited 2D AABB response and 3D AABB contact primitives | More shapes, robust broadphase, CCD, constraints and deterministic cross-target fixtures |
 | Animation | Tick-based clip player | Blend graphs, authoring, skeletal deformation and asset pipeline |
 | Scene tools | Save/load and transform undo/redo model | Complete editor UI, inspector, hierarchy and asset browser |
-| Replay | Deterministic state digest, snapshots and input timeline | Versioned persistent replay product format, automated replay coordinator and cross-target certification |
+| Replay | Versioned memory envelope codec plus state digest, snapshots and input timeline | Host-owned file adapter, playback coordinator, checkpoint divergence reporting and cross-target certification |
 | Online play | Reaper policy contracts for packets/session/authentication/storage | Trusted transport, cryptographic provider, authority service, latency/loss testing and coordinated rollback |
 | Graphics pipeline | Shared render intent and CPU reference | Shader compilation, resource upload, GPU synchronization, device-loss handling and presentation provider |
 
@@ -52,8 +42,6 @@ The engine does not create windows, enumerate HID/controllers, own GPU devices, 
 
 Creative audio generation, DSP, sample manipulation, audio-device callback runtimes and audio asset libraries are outside HYR. Keep those in VentuSample or a separately qualified external provider. This import intentionally omits the historical HYR audio implementation and audio-coupled SDL host layer.
 
-The HopeYouRise build and release path does not depend on Python. This does not authorize deleting Python-owned files or workflows from other portfolio repositories.
+## Build and verification status
 
-## Verification status
-
-The repository includes five imported native test programs and a CMake/CTest definition. The source test files were transferred from Reaper; they have **not yet been executed in this new repository**. CI is configured to build and run them after the import. Do not mark the import as verified until the workflow is green on the exact branch head.
+CMake/CTest now includes six native test executables, including \`test_hyr_replay\`. The repository also has a Zig build graph for the C17 library and native test targets. The current execution container does not have Zig installed, so \`zig build\` has not been run here. The new replay codec and test were compiled directly with a strict C17 compiler (\`-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror\`) and passed both a normal run and an AddressSanitizer/UndefinedBehaviorSanitizer run in a focused harness. The complete repository CMake/CTest suite and GitHub Actions results still require confirmation on the exact branch head; do not call them verified until those checks are green.
