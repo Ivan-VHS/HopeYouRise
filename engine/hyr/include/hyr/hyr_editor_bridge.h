@@ -156,6 +156,10 @@ HyrStatus hyr_editor_scene3d_entity_set_rigid_body(
     HyrEditorSession *session,
     uint64_t entity_id,
     const HyrScene3DRigidBodyComponent *rigid_body);
+HyrStatus hyr_editor_scene3d_entity_clear_component(
+    HyrEditorSession *session,
+    uint64_t entity_id,
+    uint32_t component_bit);
 HyrStatus hyr_editor_scene3d_entity_remove(
     HyrEditorSession *session,
     uint64_t entity_id);
