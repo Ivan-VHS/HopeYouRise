@@ -13,6 +13,7 @@ int main(void) {
     uint8_t datagram[HYR_NET_MAX_DATAGRAM_BYTES];
     const uint8_t hello[] = { 0x10u, 0x20u, 0x30u };
     size_t required = 0u;
+    uint32_t index;
     uint8_t saved[HYR_NET_MAX_DATAGRAM_BYTES];
 
     assert(hyr_net_peer_init(&alice, 99u, 1u, 2u) == HYR_NET_OK);
@@ -68,6 +69,19 @@ int main(void) {
     assert(packet.sequence == 3u);
     assert(hyr_net_decode(&alice, datagram, required, &packet) == HYR_NET_DUPLICATE);
     assert(hyr_net_peer_acknowledges(&bob, 1u) == 0);
+
+    /* Move the receive window forward by exactly 32 packets. Sequence 4
+     * was already accepted and must remain marked at replay bit 31. */
+    for (index = 0u; index < 31u; ++index) {
+        assert(hyr_net_encode(&bob, HYR_NET_PACKET_INPUT,
+            hello, sizeof(hello), datagram, sizeof(datagram), &required) == HYR_NET_OK);
+    }
+    assert(hyr_net_encode(&bob, HYR_NET_PACKET_INPUT,
+        hello, sizeof(hello), datagram, sizeof(datagram), &required) == HYR_NET_OK);
+    assert(hyr_net_decode(&alice, datagram, required, &packet) == HYR_NET_OK);
+    assert(packet.sequence == 36u);
+    assert(hyr_net_decode(&alice, saved, HYR_NET_HEADER_BYTES + sizeof(hello),
+        &packet) == HYR_NET_DUPLICATE);
 
     assert(hyr_net_encode(&alice, HYR_NET_PACKET_PING,
         NULL, HYR_NET_MAX_PAYLOAD_BYTES + 1u,
