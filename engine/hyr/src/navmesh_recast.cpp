@@ -64,7 +64,10 @@ HyrNavStatus hyr_navmesh_build(
         config->agent_radius < 0.0f || !std::isfinite(config->agent_max_climb) ||
         config->agent_max_climb < 0.0f || !std::isfinite(config->agent_max_slope_degrees) ||
         config->agent_max_slope_degrees < 0.0f || config->agent_max_slope_degrees >= 90.0f ||
-        !positive(config->edge_max_error) || config->max_vertices_per_polygon < 3u ||
+        !positive(config->edge_max_error) || !std::isfinite(config->edge_max_length) ||
+        !std::isfinite(config->detail_sample_distance) ||
+        !std::isfinite(config->detail_sample_max_error) ||
+        config->max_query_nodes > 65535u || config->max_vertices_per_polygon < 3u ||
         config->max_vertices_per_polygon > DT_VERTS_PER_POLYGON ||
         (config->region_min_size != 0u && config->region_min_size > 46340u) ||
         (config->region_merge_size != 0u && config->region_merge_size > 46340u)) {
@@ -98,9 +101,19 @@ HyrNavStatus hyr_navmesh_build(
     cfg.cs = config->cell_size;
     cfg.ch = config->cell_height;
     cfg.walkableSlopeAngle = config->agent_max_slope_degrees;
-    cfg.walkableHeight = std::max(3, static_cast<int>(std::ceil(config->agent_height / config->cell_height)));
-    cfg.walkableClimb = static_cast<int>(std::floor(config->agent_max_climb / config->cell_height));
-    cfg.walkableRadius = static_cast<int>(std::ceil(config->agent_radius / config->cell_size));
+    const float height_voxels = std::ceil(config->agent_height / config->cell_height);
+    const float climb_voxels = std::floor(config->agent_max_climb / config->cell_height);
+    const float radius_voxels = std::ceil(config->agent_radius / config->cell_size);
+    if (!std::isfinite(height_voxels) || !std::isfinite(climb_voxels) ||
+        !std::isfinite(radius_voxels) || height_voxels > 32767.0f ||
+        climb_voxels > 32767.0f || radius_voxels > 255.0f) {
+        delete[] triangles;
+        delete[] triangle_areas;
+        return HYR_NAV_INVALID;
+    }
+    cfg.walkableHeight = std::max(3, static_cast<int>(height_voxels));
+    cfg.walkableClimb = static_cast<int>(climb_voxels);
+    cfg.walkableRadius = static_cast<int>(radius_voxels);
     cfg.maxEdgeLen = config->edge_max_length > 0.0f
         ? std::max(1, static_cast<int>(config->edge_max_length / config->cell_size)) : 12;
     cfg.maxSimplificationError = config->edge_max_error;
@@ -120,7 +133,8 @@ HyrNavStatus hyr_navmesh_build(
     cfg.bmin[1] -= config->agent_height + config->agent_max_climb + 1.0f;
     cfg.bmax[1] += config->agent_height + config->agent_max_climb + 1.0f;
     rcCalcGridSize(cfg.bmin, cfg.bmax, cfg.cs, &cfg.width, &cfg.height);
-    if (cfg.width <= 0 || cfg.height <= 0 || cfg.width > 32768 || cfg.height > 32768) {
+    if (cfg.width <= 0 || cfg.height <= 0 || cfg.width > 32768 || cfg.height > 32768 ||
+        static_cast<int64_t>(cfg.width) * static_cast<int64_t>(cfg.height) > INT64_C(67108864)) {
         delete[] triangles;
         delete[] triangle_areas;
         return HYR_NAV_BUILD_FAILED;
@@ -207,6 +221,7 @@ HyrNavStatus hyr_navmesh_build(
     params.ch = cfg.ch;
     params.buildBvTree = true;
 
+    const uint32_t built_polygon_count = static_cast<uint32_t>(poly_mesh->npolys);
     unsigned char *nav_data = nullptr;
     int nav_data_size = 0;
     const bool data_created = dtCreateNavMeshData(&params, &nav_data, &nav_data_size);
@@ -247,7 +262,7 @@ HyrNavStatus hyr_navmesh_build(
     destroy_detour(navmesh->nav, navmesh->query);
     navmesh->nav = new_nav;
     navmesh->query = new_query;
-    navmesh->polygon_count = static_cast<uint32_t>(poly_mesh->npolys);
+    navmesh->polygon_count = built_polygon_count;
     return HYR_NAV_OK;
 }
 
