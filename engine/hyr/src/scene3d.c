@@ -56,6 +56,24 @@ static float get_f32(const uint8_t **cursor) {
     return value;
 }
 
+static int ranges_overlap(
+    const void *left, size_t left_size,
+    const void *right, size_t right_size) {
+    uintptr_t left_begin = (uintptr_t)left;
+    uintptr_t right_begin = (uintptr_t)right;
+    if (left_size > UINTPTR_MAX - left_begin ||
+        right_size > UINTPTR_MAX - right_begin) return 1;
+    return left_begin < right_begin + right_size &&
+        right_begin < left_begin + left_size;
+}
+
+static void put_zero_floats(uint8_t **cursor, size_t count) {
+    while (count > 0u) {
+        put_u32(cursor, 0u);
+        --count;
+    }
+}
+
 static uint32_t crc32_bytes(const uint8_t *bytes, size_t length) {
     uint32_t crc = UINT32_C(0xffffffff);
     size_t index;
@@ -262,31 +280,54 @@ static void encode_entity(uint8_t **cursor, const HyrScene3DEntity *entity) {
     for (index = 0u; index < 3u; ++index) put_f32(cursor, entity->transform.position[index]);
     for (index = 0u; index < 4u; ++index) put_f32(cursor, entity->transform.rotation_xyzw[index]);
     for (index = 0u; index < 3u; ++index) put_f32(cursor, entity->transform.scale[index]);
-    put_u64(cursor, entity->mesh.mesh_asset);
-    put_u32(cursor, entity->mesh.material_index);
-    put_u32(cursor, entity->mesh.flags);
-    put_f32(cursor, entity->camera.vertical_fov_radians);
-    put_f32(cursor, entity->camera.near_plane);
-    put_f32(cursor, entity->camera.far_plane);
-    put_f32(cursor, entity->camera.exposure);
-    put_u32(cursor, entity->camera.flags);
-    put_u32(cursor, (uint32_t)entity->light.type);
-    for (index = 0u; index < 3u; ++index) put_f32(cursor, entity->light.color_rgb[index]);
-    put_f32(cursor, entity->light.intensity);
-    put_f32(cursor, entity->light.range);
-    put_f32(cursor, entity->light.inner_cone_radians);
-    put_f32(cursor, entity->light.outer_cone_radians);
-    put_u32(cursor, (uint32_t)entity->rigid_body.shape);
-    put_u32(cursor, (uint32_t)entity->rigid_body.motion);
-    for (index = 0u; index < 3u; ++index) put_f32(cursor, entity->rigid_body.half_extents[index]);
-    put_f32(cursor, entity->rigid_body.radius);
-    put_f32(cursor, entity->rigid_body.half_height);
-    put_f32(cursor, entity->rigid_body.mass);
-    put_f32(cursor, entity->rigid_body.friction);
-    put_f32(cursor, entity->rigid_body.restitution);
-    put_f32(cursor, entity->rigid_body.linear_damping);
-    put_f32(cursor, entity->rigid_body.angular_damping);
-    put_u32(cursor, entity->rigid_body.flags);
+    if ((entity->component_mask & HYR_SCENE3D_COMPONENT_MESH) != 0u) {
+        put_u64(cursor, entity->mesh.mesh_asset);
+        put_u32(cursor, entity->mesh.material_index);
+        put_u32(cursor, entity->mesh.flags);
+    } else {
+        put_u64(cursor, 0u);
+        put_u32(cursor, 0u);
+        put_u32(cursor, 0u);
+    }
+    if ((entity->component_mask & HYR_SCENE3D_COMPONENT_CAMERA) != 0u) {
+        put_f32(cursor, entity->camera.vertical_fov_radians);
+        put_f32(cursor, entity->camera.near_plane);
+        put_f32(cursor, entity->camera.far_plane);
+        put_f32(cursor, entity->camera.exposure);
+        put_u32(cursor, entity->camera.flags);
+    } else {
+        put_zero_floats(cursor, 4u);
+        put_u32(cursor, 0u);
+    }
+    if ((entity->component_mask & HYR_SCENE3D_COMPONENT_LIGHT) != 0u) {
+        put_u32(cursor, (uint32_t)entity->light.type);
+        for (index = 0u; index < 3u; ++index) put_f32(cursor, entity->light.color_rgb[index]);
+        put_f32(cursor, entity->light.intensity);
+        put_f32(cursor, entity->light.range);
+        put_f32(cursor, entity->light.inner_cone_radians);
+        put_f32(cursor, entity->light.outer_cone_radians);
+    } else {
+        put_u32(cursor, 0u);
+        put_zero_floats(cursor, 7u);
+    }
+    if ((entity->component_mask & HYR_SCENE3D_COMPONENT_RIGID_BODY) != 0u) {
+        put_u32(cursor, (uint32_t)entity->rigid_body.shape);
+        put_u32(cursor, (uint32_t)entity->rigid_body.motion);
+        for (index = 0u; index < 3u; ++index) put_f32(cursor, entity->rigid_body.half_extents[index]);
+        put_f32(cursor, entity->rigid_body.radius);
+        put_f32(cursor, entity->rigid_body.half_height);
+        put_f32(cursor, entity->rigid_body.mass);
+        put_f32(cursor, entity->rigid_body.friction);
+        put_f32(cursor, entity->rigid_body.restitution);
+        put_f32(cursor, entity->rigid_body.linear_damping);
+        put_f32(cursor, entity->rigid_body.angular_damping);
+        put_u32(cursor, entity->rigid_body.flags);
+    } else {
+        put_u32(cursor, 0u);
+        put_u32(cursor, 0u);
+        put_zero_floats(cursor, 10u);
+        put_u32(cursor, 0u);
+    }
 }
 
 HyrScene3DStatus hyr_scene3d_encode(
@@ -297,8 +338,15 @@ HyrScene3DStatus hyr_scene3d_encode(
     size_t required;
     uint8_t *cursor;
     uint32_t index;
-    if (required_bytes == NULL) return HYR_SCENE3D_INVALID;
+    if (document == NULL || required_bytes == NULL ||
+        ranges_overlap(document, sizeof(*document),
+            required_bytes, sizeof(*required_bytes))) return HYR_SCENE3D_INVALID;
     if (hyr_scene3d_encoded_size(document, &required) != HYR_SCENE3D_OK) return HYR_SCENE3D_INVALID;
+    if (output != NULL && output_capacity >= required &&
+        (ranges_overlap(document, sizeof(*document), output, required) ||
+         ranges_overlap(output, required, required_bytes, sizeof(*required_bytes)))) {
+        return HYR_SCENE3D_INVALID;
+    }
     *required_bytes = required;
     if (output == NULL || output_capacity < required) return HYR_SCENE3D_BUFFER_SMALL;
     cursor = output;
