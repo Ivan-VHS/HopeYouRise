@@ -1,0 +1,60 @@
+# HopeYouRise bridge policy for Rift Warden.
+# The engine owns runtime stepping and snapshots; this policy admits bounded descriptors.
+
+export craft hyr_rift_integer_between(value, minimum, maximum) {
+    when kind(value) != "number" or value % 1 != 0 { yield false }
+    yield value >= minimum and value <= maximum
+}
+
+export craft hyr_rift_snapshot_valid(snapshot) {
+    # [schema, world_generation, tick, tick_hz,
+    #  player_index, player_generation, boss_index, boss_generation,
+    #  player_x_q16, player_y_q16, boss_x_q16, boss_y_q16,
+    #  player_layer, boss_layer, boss_hull]
+    when kind(snapshot) != "list" or size(snapshot) != 15 { yield false }
+    when snapshot[0] != "hyr.rift-warden.snapshot.v1" or
+         not hyr_rift_integer_between(snapshot[1], 1, 9007199254740991) or
+         not hyr_rift_integer_between(snapshot[2], 0, 9007199254740991) or
+         snapshot[3] != 60 or
+         not hyr_rift_integer_between(snapshot[4], 0, 1048575) or
+         not hyr_rift_integer_between(snapshot[5], 1, 4294967295) or
+         not hyr_rift_integer_between(snapshot[6], 0, 1048575) or
+         not hyr_rift_integer_between(snapshot[7], 1, 4294967295) or
+         not hyr_rift_integer_between(snapshot[8], -2147483648, 2147483647) or
+         not hyr_rift_integer_between(snapshot[9], -2147483648, 2147483647) or
+         not hyr_rift_integer_between(snapshot[10], -98304, 98304) or
+         not hyr_rift_integer_between(snapshot[11], -98304, 98304) or
+         not hyr_rift_integer_between(snapshot[12], 0, 1) or
+         not hyr_rift_integer_between(snapshot[13], 0, 1) or
+         not hyr_rift_integer_between(snapshot[14], 0, 1200) {
+        yield false
+    }
+    when snapshot[4] == snapshot[6] and snapshot[5] == snapshot[7] {
+        yield false
+    }
+    when snapshot[8] != 0 or snapshot[9] != 0 { yield false }
+    yield true
+}
+
+export craft hyr_rift_tick_receipt_valid(receipt, previous_generation, previous_tick, previous_sequence) {
+    # [schema, world_generation, tick, sequence, input_count, render_intent_count]
+    when kind(receipt) != "list" or size(receipt) != 6 { yield false }
+    when receipt[0] != "hyr.rift-warden.tick-receipt.v1" or
+         not hyr_rift_integer_between(receipt[1], 1, 9007199254740991) or
+         receipt[1] != previous_generation or
+         not hyr_rift_integer_between(receipt[2], 1, 9007199254740991) or
+         receipt[2] != previous_tick + 1 or
+         not hyr_rift_integer_between(receipt[3], 1, 9007199254740991) or
+         receipt[3] <= previous_sequence or
+         not hyr_rift_integer_between(receipt[4], 0, 256) or
+         not hyr_rift_integer_between(receipt[5], 0, 512) {
+        yield false
+    }
+    yield true
+}
+
+export craft hyr_rift_world_recreated(previous_generation, next_generation) {
+    yield hyr_rift_integer_between(previous_generation, 1, 9007199254740991) and
+        hyr_rift_integer_between(next_generation, 1, 9007199254740991) and
+        next_generation > previous_generation
+}
