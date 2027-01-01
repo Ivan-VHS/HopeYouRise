@@ -189,7 +189,7 @@
           </Grid>
         </TabItem>
         <TabItem Header="VFX">
-          <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto,*,Auto,Auto"
+          <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto,*,Auto,Auto,Auto,Auto"
                 RowDefinitions="Auto,*" Margin="12" ColumnSpacing="8" RowSpacing="8">
             <TextBlock Text="SHAPE" FontSize="9" Foreground="#82909E" VerticalAlignment="Center" />
             <ComboBox x:Name="VfxShapeBox" Grid.Column="1" SelectedIndex="0" MinWidth="102">
@@ -207,13 +207,17 @@
             <TextBox x:Name="VfxYBox" Grid.Column="7" Text="270" />
             <Button x:Name="VfxEmitButton" Grid.Column="8" Classes="primary" Content="EMIT" />
             <Button x:Name="VfxClearButton" Grid.Column="9" Content="CLEAR" />
-            <StackPanel Grid.Row="1" Grid.ColumnSpan="10" Orientation="Horizontal" Spacing="12">
+            <Button x:Name="VfxStreamStartButton" Grid.Column="10" Content="STREAM +" />
+            <Button x:Name="VfxStreamStopButton" Grid.Column="11" Content="STREAM —" />
+            <StackPanel Grid.Row="1" Grid.ColumnSpan="12" Orientation="Horizontal" Spacing="12">
               <TextBlock Text="SIZE" FontSize="9" Foreground="#82909E" VerticalAlignment="Center" />
               <TextBox x:Name="VfxSizeBox" Text="5" Width="56" />
               <TextBlock Text="LIFETIME (TICKS)" FontSize="9" Foreground="#82909E" VerticalAlignment="Center" />
               <TextBox x:Name="VfxLifeBox" Text="48" Width="56" />
               <TextBlock Text="GRAVITY Y" FontSize="9" Foreground="#82909E" VerticalAlignment="Center" />
               <TextBox x:Name="VfxGravityBox" Text="320" Width="56" />
+              <TextBlock Text="RATE / SEC" FontSize="9" Foreground="#82909E" VerticalAlignment="Center" />
+              <TextBox x:Name="VfxRateBox" Text="24" Width="56" />
               <TextBlock x:Name="VfxStatsText" Text="0 PARTICLES · 0 EMITTERS · 0 DROPPED"
                          FontSize="10" Foreground="#FFD400" VerticalAlignment="Center" />
             </StackPanel>
