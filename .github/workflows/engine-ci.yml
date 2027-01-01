@@ -37,10 +37,12 @@ jobs:
       - name: Test Potreby consumer
         run: ctest --test-dir build-potreby -C ${{ matrix.build_type }} --output-on-failure
 
-  src/provenance:
+  provenance:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up native Reaper compiler
+        uses: Ivan-VHS/Reaper/.github/actions/setup-reaper@fix/native-reaper-ci-bootstrap-20270101
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

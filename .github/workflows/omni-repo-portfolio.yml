@@ -27,6 +27,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Set up native Reaper compiler
+        uses: Ivan-VHS/Reaper/.github/actions/setup-reaper@fix/native-reaper-ci-bootstrap-20270101
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
