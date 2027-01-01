@@ -156,3 +156,43 @@ HyrSystemStatus hyr_system_plan_get(
     *out_batch = entry.batch;
     return HYR_SYSTEM_OK;
 }
+
+
+/* Host scheduling boundary. Dependencies and resource conflicts are resolved
+ * before submission. The executor must join the entire batch before returning.
+ * Failure reports count only fully completed batches; partial parallel work is
+ * deliberately not guessed by the engine. */
+HyrSystemStatus hyr_system_plan_dispatch(
+    const HyrSystemPlan *plan, uint64_t tick,
+    HyrSystemBatchExecutor executor, void *executor_user,
+    HyrSystemRunReport *report)
+{
+    HyrSystemRunReport result = {0u, 0u, 0u};
+    if (!plan_valid(plan) || plan->built != 1u || executor == NULL || report == NULL)
+        return HYR_SYSTEM_INVALID;
+
+    for (uint32_t batch = 0u; batch < plan->batch_count; ++batch) {
+        HyrSystemTask tasks[HYR_SYSTEM_MAX_NODES];
+        size_t task_count = 0u;
+        size_t failed_task = SIZE_MAX;
+        for (uint32_t i = 0u; i < plan->system_count; ++i) {
+            const HyrSystemPlanEntry *entry = &plan->order[i];
+            if (entry->batch == batch) {
+                const HyrSystemDesc *system = &plan->systems[entry->system_index];
+                tasks[task_count++] = (HyrSystemTask){
+                    system->system_id, system->callback, system->user, tick
+                };
+            }
+        }
+        if (task_count == 0u) continue;
+        if (executor(executor_user, tasks, task_count, &failed_task) != 0) {
+            if (failed_task < task_count) result.failed_system_id = tasks[failed_task].system_id;
+            *report = result;
+            return HYR_SYSTEM_CALLBACK_FAILED;
+        }
+        result.completed += (uint32_t)task_count;
+        ++result.batches_completed;
+    }
+    *report = result;
+    return HYR_SYSTEM_OK;
+}

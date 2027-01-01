@@ -70,3 +70,10 @@ The bridge is not a GPU backend. A later renderer must consume validated HYR ren
 ## Maturity honesty
 
 The CPU reference viewport and editor bridge are not a production hardware renderer. This increment does not complete arbitrary 3D collision, 3D rigid-body simulation, GPU resource management, shader compilation, asset streaming, multiplayer matchmaking or every 2D/3D authoring tool. Each capability moves to implemented only with owning code, failure-path tests and exact target evidence.
+
+
+## Memory and scheduling contracts
+
+HYR memory providers borrow all backing storage from the host. Frame scratch arenas reset in O(1); fixed-size pools use an intrusive free list plus a caller-owned state bitmap; slab classes select the smallest preinitialized pool that satisfies size and alignment. The optional journal is explicit instrumentation, not a process-wide malloc/free hook.
+
+The system graph remains the source of dependency and resource-conflict truth. hyr_system_plan_dispatch submits one safe batch at a time to a host executor, which may use its own worker pool and must join before the next batch. HYR does not claim to ship a built-in work-stealing scheduler yet. This preserves the C ABI boundary and keeps thread creation policy with the host.

@@ -4,6 +4,8 @@
 - [x] Standalone bounded C17 runtime and CPU reference renderer foundations
 - [x] Scene save/load, transform edit history, animation and rollback primitives
 - [x] Versioned editor-facing C ABI and focused native test
+- [x] Caller-backed linear, pool and slab allocators with allocation journal
+- [x] Host-dispatch interface for dependency/resource-safe parallel system batches
 - [x] C# / Avalonia editor shell connected to the native library at source level
 - [ ] Exact-commit CMake/CTest/ASan/UBSan result
 - [ ] Exact-commit .NET 10 / Avalonia build and native-library load smoke test
@@ -38,3 +40,19 @@
 - [ ] Release matrix, offline packaging and clean-machine install evidence
 
 Audio DSP and mixing remain owned by VentuSample; HYR does not grow a competing audio engine.
+
+
+## Core architecture expansion
+
+- [ ] Archetype/chunk ECS with versioned component queries and deferred structural command buffers
+- [ ] Built-in bounded work-stealing worker scheduler and deterministic job completion policy
+- [ ] Fiber/coroutine wait integration for asynchronous I/O and synchronization
+- [ ] Stable versioned runtime plugin ABI, dependency resolver and safe hot-reload lifecycle
+- [ ] Renderer hardware interface provider contract, resource lifetime graph and render-graph compiler
+- [ ] First production GPU backend selected by measured target support, including device-loss recovery
+- [ ] Expanded 3D physics: broadphase/narrowphase, CCD, joints and runtime debug/profiling
+- [ ] Reaper runtime binding generation, script hot reload and debugger integration
+- [ ] Network transport, authenticated replication and coordinated rollback session service
+- [ ] Per-platform HAL providers, release matrix, crash telemetry and performance regression gates
+
+Audio DSP, mixing and sound production remain owned by VentuSample; HYR intentionally does not create a competing audio engine.
