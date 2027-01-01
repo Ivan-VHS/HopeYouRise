@@ -156,11 +156,12 @@ HyrVfxStatus hyr_vfx_provider_attach(
 {
     if (!system_valid(system) || system->dispatching != 0u || provider == NULL ||
         provider->abi_version != HYR_VFX_PROVIDER_ABI_VERSION ||
-        provider->submit == NULL || provider->enabled > 1u) return HYR_VFX_INVALID;
+        provider->submit == NULL || provider->enabled != 0u) return HYR_VFX_INVALID;
     for (size_t i = 0u; i < sizeof(provider->reserved); ++i) {
         if (provider->reserved[i] != 0u) return HYR_VFX_INVALID;
     }
     system->provider = *provider;
+    system->provider.enabled = 0u;
     return HYR_VFX_OK;
 }
 
@@ -188,7 +189,7 @@ HyrVfxStatus hyr_vfx_provider_submit(HyrVfxSystem *system)
     const int result = system->provider.submit(
         system->provider.user, draws, required, system->particles.tick);
     system->dispatching = 0u;
-    return result == 0 ? HYR_VFX_OK : HYR_VFX_NOT_FOUND;
+    return result == 0 ? HYR_VFX_OK : HYR_VFX_PROVIDER_FAILED;
 }
 
 HyrVfxStatus hyr_vfx_emitter_create(
