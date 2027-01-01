@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-portfolio-roadmap-auto-realization",
+  "repository": "Ivan-VHS/HopeYouRise",
+  "contribution": "Rebuilt the HopeYouRise project master roadmap, integrating the engine 0–100 catalog, native implementation status, editor, replay, platform and consumer integration sources.",
+  "deliverables": [
+    "docs/PORTFOLIO_ROADMAP_2027.md",
+    "portfolio-integration-contract.v1.schema.json",
+    ".portfolio/task.json",
+    "docs/MASTER_ROADMAP_2027.md"
+  ],
+  "evidence": "Master roadmap committed on the portfolio feature branch; compatibility index and task record updated. Exact-head CMake/CTest, sanitizer, Zig/editor checks and portfolio gate remain pending.",
+  "status": "implemented"
+}
