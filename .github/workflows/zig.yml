@@ -1,0 +1,26 @@
+name: HYR Zig conformance
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  zig-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Zig
+        uses: step-security/setup-zig@v2
+        with:
+          version: 0.17.1
+
+      - name: Check formatting
+        run: zig fmt --check engine/hyr/zig/src/hyr.zig
+
+      - name: Run conformance tests
+        run: zig test engine/hyr/zig/src/hyr.zig
