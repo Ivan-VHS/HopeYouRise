@@ -1,13 +1,15 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.20)
 
-project(HopeYouRiseEngine VERSION 0.5.0 LANGUAGES C)
+project(HopeYouRiseEngine VERSION 0.6.0 LANGUAGES C)
 
 include(CTest)
 include(GNUInstallDirs)
+include(FetchContent)
 
 option(HYR_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 option(HYR_ENABLE_ZIG_CONFORMANCE "Run the optional Zig numerical/geometry conformance tests" OFF)
 option(HYR_BUILD_TOOLS "Build native HYR command-line tools" ON)
+option(HYR_ENABLE_JOLT_PHYSICS "Build the Jolt-backed 3D rigid-body/CCD/joint backend (downloads Jolt 5.6.0)" OFF)
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -29,6 +31,48 @@ add_library(hyr STATIC
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(hyr PRIVATE src/host_linux.c)
+endif()
+
+if(HYR_ENABLE_JOLT_PHYSICS)
+    enable_language(CXX)
+    set(CMAKE_CXX_STANDARD 17)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
+    set(CMAKE_CXX_EXTENSIONS OFF)
+
+    # Keep the physics runtime CPU-only here; Jolt's optional GPU compute
+    # modules are unrelated to the HYR render backend.
+    set(JPH_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+    set(JPH_USE_DX12 OFF CACHE BOOL "" FORCE)
+    set(JPH_USE_VK OFF CACHE BOOL "" FORCE)
+    set(JPH_USE_MTL OFF CACHE BOOL "" FORCE)
+    set(JPH_USE_CPU_COMPUTE OFF CACHE BOOL "" FORCE)
+    set(TARGET_UNIT_TESTS OFF CACHE BOOL "" FORCE)
+    set(TARGET_HELLO_WORLD OFF CACHE BOOL "" FORCE)
+    set(TARGET_PERFORMANCE_TEST OFF CACHE BOOL "" FORCE)
+    set(TARGET_SAMPLES OFF CACHE BOOL "" FORCE)
+    set(TARGET_VIEWER OFF CACHE BOOL "" FORCE)
+    set(ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+    set(ENABLE_ALL_WARNINGS OFF CACHE BOOL "" FORCE)
+    set(INTERPROCEDURAL_OPTIMIZATION OFF CACHE BOOL "" FORCE)
+
+    FetchContent_Declare(
+        joltphysics
+        GIT_REPOSITORY https://github.com/jrouwe/JoltPhysics.git
+        GIT_TAG v5.6.0
+        GIT_SHALLOW TRUE
+        SOURCE_SUBDIR Build
+    )
+    FetchContent_MakeAvailable(joltphysics)
+
+    target_sources(hyr PRIVATE src/physics3d_jolt.cpp)
+    target_link_libraries(hyr PUBLIC Jolt)
+    set_target_properties(hyr PROPERTIES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS OFF
+        LINKER_LANGUAGE CXX
+    )
+    target_compile_definitions(hyr PUBLIC HYR_ENABLE_JOLT_PHYSICS=1)
 endif()
 
 target_include_directories(hyr
@@ -113,6 +157,17 @@ if(BUILD_TESTING)
             )
         endif()
         add_test(NAME hyr-test_host_linux COMMAND test_host_linux)
+    endif()
+
+    if(HYR_ENABLE_JOLT_PHYSICS)
+        add_executable(test_physics3d tests/test_physics3d.cpp)
+        target_link_libraries(test_physics3d PRIVATE hyr)
+        set_target_properties(test_physics3d PROPERTIES
+            CXX_STANDARD 17
+            CXX_STANDARD_REQUIRED ON
+            CXX_EXTENSIONS OFF
+        )
+        add_test(NAME hyr-test_physics3d COMMAND test_physics3d)
     endif()
 
     if(HYR_ENABLE_ZIG_CONFORMANCE)
