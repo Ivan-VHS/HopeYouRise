@@ -1,46 +1,29 @@
-# Implementation status and evidence
+# HopeYouRise implementation status
 
-This file distinguishes code present in the imported source from contracts and future work. It is not a percentage-complete claim.
+The status below separates source presence from build/target qualification.
 
-## Implemented in the imported HYR C17 source
-
-| Capability | Evidence location | Boundary |
+| Capability | Current evidence | Status |
 |---|---|---|
-| Caller-owned fixed-capacity world and entity lifecycle | engine/hyr/src/hyr.c; engine/hyr/include/hyr/hyr.h | Bounded runtime; handles include world/slot generations |
-| Fixed-step Q16.16 integration | engine/hyr/src/hyr.c | Authoritative ticks; bounded catch-up and overflow checks |
-| Canonical world-state digest | engine/hyr/src/hyr.c | Deterministic divergence evidence, not authentication |
-| Texture registry and shared draw-command generation | engine/hyr/src/hyr.c; engine/hyr/src/render.c | Host-owned immutable pixel memory |
-| CPU ARGB8888 software renderer | engine/hyr/src/render.c | Reference renderer; not a production GPU backend |
-| Bounded BMP-to-ARGB8888 import | engine/hyr/src/texture_import.c | In-memory decode into caller-provided buffers; no file I/O |
-| 2D AABB contact response | engine/hyr/src/physics.c | Limited solver, not general 2D/3D rigid-body physics |
-| 3D AABB geometry/contact foundation | engine/hyr/src/collision.c | Bounded AABB contact/query primitives only |
-| Native CPU rendering helpers and 2D/3D math | engine/hyr/src/render_plus.c | CPU-side algorithms; not a hardware renderer |
-| Tick-based clip playback | engine/hyr/src/animation.c | Bounded sprite animation clock, not a full skeletal graph |
-| Scene save/load and transform edit history | engine/hyr/src/scene.c | Versioned binary format and bounded command history |
-| Snapshot ring and ordered input timeline | engine/hyr/src/rollback.c | Local deterministic primitives; not public online rollback |
-| 35 bounded graphics techniques | engine/hyr/src/techniques.c; engine/hyr/include/hyr/techniques.h | Several techniques are adapted/reference CPU paths; inspect per-technique maturity |
+| C17 world/entity lifecycle and Q16.16 fixed-step simulation | engine/hyr/src/hyr.c, test_hyr.c | Implemented in source; CI result must be checked per commit |
+| CPU ARGB8888 reference rendering and render-plus algorithms | render.c, render_plus.c, native tests | Implemented in source; not a GPU backend |
+| Scene serialization and transform edit history | scene.c, hyr_scene.h | Implemented in source |
+| 2D collision/physics foundations | collision.c, physics.c | Limited AABB foundations; not complete rigid-body physics |
+| 3D math, clipping, raster and lighting helpers | render_plus.c, hyr_render_plus.h | CPU helper algorithms; not a production 3D renderer |
+| Animation timeline | animation.c, hyr_animation.h | Tick-based clip player; not a full animation graph or skeletal system |
+| Editor C ABI | hyr_editor_bridge.h, editor_bridge.c, test_editor_bridge.c | Added; exact branch CI must pass |
+| C# / Avalonia authoring shell | editor/HyrEditor/ | First integrated editor slice; native load/build and UI workflows require CI/runtime validation |
+| Asset import and streaming | bounded BMP/texture registration only | Partial; package cooker, async streaming and transactional hot reload remain open |
+| GPU hardware rendering | no qualified Vulkan/D3D12/Metal/WebGPU provider | Not implemented |
+| Audio runtime | intentionally excluded from HYR | VentuSample owns DSP/assets/mixing; Duck owns device output lifecycle |
+| Online transport and matchmaking | packet/replay primitives only | Not production authenticated networking |
 
-## Partial or specified
+## Local commands
 
-| Capability | Current state | What is still needed |
-|---|---|---|
-| 2.5D rendering | CPU technique primitives and descriptors | Integrated scene/render profile, visual regression and measured targets |
-| 3D rendering | CPU helpers and 3D math/geometry foundations | Complete scene pipeline, materials, depth, lighting, GPU backend and target qualification |
-| Physics | Limited 2D AABB response and 3D AABB contact primitives | More shapes, robust broadphase, CCD, constraints and deterministic cross-target fixtures |
-| Animation | Tick-based clip player | Blend graphs, authoring, skeletal deformation and asset pipeline |
-| Scene tools | Save/load and transform undo/redo model | Complete editor UI, inspector, hierarchy and asset browser |
-| Replay | Deterministic state digest, snapshots and input timeline | Versioned persistent replay product format, automated replay coordinator and cross-target certification |
-| Online play | Reaper policy contracts for packets/session/authentication/storage | Trusted transport, cryptographic provider, authority service, latency/loss testing and coordinated rollback |
-| Graphics pipeline | Shared render intent and CPU reference | Shader compilation, resource upload, GPU synchronization, device-loss handling and presentation provider |
+~~~
+cmake -S engine/hyr -B build/hyr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/hyr --parallel
+ctest --test-dir build/hyr --output-on-failure
+dotnet build editor/HyrEditor/HyrEditor.csproj -c Release
+~~~
 
-## Explicitly delegated
-
-The engine does not create windows, enumerate HID/controllers, own GPU devices, open sockets, perform filesystem discovery, launch processes, manage OS capabilities or load itself into a kernel. Those functions require a Duck user-space provider or another explicitly qualified host.
-
-## Excluded from this repository
-
-Creative audio generation, DSP, sample manipulation, audio-device callback runtimes and audio asset libraries are outside HYR. Keep those in VentuSample or a separately qualified external provider. This import intentionally omits the historical HYR audio implementation and audio-coupled SDL host layer.
-
-## Verification status
-
-The repository includes five imported native test programs and a CMake/CTest definition. The source test files were transferred from Reaper; they have **not yet been executed in this new repository**. CI is configured to build and run them after the import. Do not mark the import as verified until the workflow is green on the exact branch head.
+Do not promote a row to verified until the exact workflow and target evidence are available.
