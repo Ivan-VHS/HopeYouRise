@@ -34,6 +34,12 @@ static int material_valid(const HyrScene3DMaterial *material) {
         material->normal_scale >= 0.0f;
 }
 
+void hyr_render_device_init(HyrRenderDevice *device) {
+    if (device == NULL) return;
+    memset(device, 0, sizeof(*device));
+    device->state = HYR_RENDER_DEVICE_CLOSED;
+}
+
 HyrRenderDeviceStatus hyr_render_frame_validate(const HyrRenderFrameV1 *frame) {
     uint32_t index;
     uint32_t other;
