@@ -45,12 +45,17 @@ typedef struct HyrEventBus {
 
 HyrEventStatus hyr_event_bus_init(HyrEventBus *bus);
 HyrEventStatus hyr_event_publish(HyrEventBus *bus, HyrEvent event);
+/* Output buffers must not overlap the bus or each other. A short buffer is
+ * all-or-nothing: no queued event is consumed. */
 HyrEventStatus hyr_event_drain_through(
     HyrEventBus *bus, uint64_t tick, HyrEvent *events,
     size_t capacity, size_t *required_events);
 HyrEventStatus hyr_event_peek(
     const HyrEventBus *bus, size_t index, HyrEvent *out_event);
 uint32_t hyr_event_pending_count(const HyrEventBus *bus);
+
+/* Discard pending records without resetting sequence or tick watermarks.
+ * Reinitialize the bus to begin a new independent event timeline. */
 void hyr_event_bus_clear(HyrEventBus *bus);
 
 #ifdef __cplusplus
