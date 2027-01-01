@@ -636,6 +636,9 @@ public sealed partial class MainWindow : Window
             material.Roughness = ParseFloat(FindControl<TextBox>("Scene3DRoughnessBox")!.Text);
             material.NormalScale = ParseFloat(FindControl<TextBox>("Scene3DNormalScaleBox")!.Text);
             material.BaseColorA = 1.0f;
+            material.EmissiveR = ParseFloat(FindControl<TextBox>("Scene3DEmissiveRBox")!.Text);
+            material.EmissiveG = ParseFloat(FindControl<TextBox>("Scene3DEmissiveGBox")!.Text);
+            material.EmissiveB = ParseFloat(FindControl<TextBox>("Scene3DEmissiveBBox")!.Text);
             var index = _session.PutScene3DMaterial(targetIndex, material);
 
             if (_selectedScene3DEntity is { } meshEntity &&
@@ -810,6 +813,9 @@ public sealed partial class MainWindow : Window
             SetText("Scene3DMetallicBox", FormatFloat(HyrScene3DMaterial.Default.Metallic));
             SetText("Scene3DRoughnessBox", FormatFloat(HyrScene3DMaterial.Default.Roughness));
             SetText("Scene3DNormalScaleBox", FormatFloat(HyrScene3DMaterial.Default.NormalScale));
+            SetText("Scene3DEmissiveRBox", "0");
+            SetText("Scene3DEmissiveGBox", "0");
+            SetText("Scene3DEmissiveBBox", "0");
             FindControl<Button>("Add3DMeshButton")!.IsEnabled = false;
             FindControl<Button>("Add3DCameraButton")!.IsEnabled = false;
             FindControl<Button>("Add3DLightButton")!.IsEnabled = false;
@@ -891,6 +897,9 @@ public sealed partial class MainWindow : Window
         SetText("Scene3DMetallicBox", FormatFloat(material.Metallic));
         SetText("Scene3DRoughnessBox", FormatFloat(material.Roughness));
         SetText("Scene3DNormalScaleBox", FormatFloat(material.NormalScale));
+        SetText("Scene3DEmissiveRBox", FormatFloat(material.EmissiveR));
+        SetText("Scene3DEmissiveGBox", FormatFloat(material.EmissiveG));
+        SetText("Scene3DEmissiveBBox", FormatFloat(material.EmissiveB));
 
         var camera = HasScene3DComponent(selected, Scene3DCameraBit)
             ? selected.Camera
