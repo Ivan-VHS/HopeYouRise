@@ -1,0 +1,51 @@
+name: Build HopeYouRise portfolio archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/portfolio-bundle.yml"
+      - "scripts/build_portfolio_bundle.sh"
+      - "provenance/PORTFOLIO_BUNDLE_INPUTS_V1.tsv"
+      - "engine/**"
+      - "docs/**"
+      - "integrations/**"
+      - "portfolio/**"
+      - ".portfolio/task.json"
+      - "README.md"
+      - ".zigversion"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hyr-portfolio-archive-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Build Python-free C17 + Zig bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout HopeYouRise
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Build archive and verify exclusions
+        shell: bash
+        run: |
+          chmod +x scripts/build_portfolio_bundle.sh
+          scripts/build_portfolio_bundle.sh "$RUNNER_TEMP/hyr-dist"
+
+      - name: Publish ZIP and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: HopeYouRise-portfolio-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/hyr-dist/*.zip
+            ${{ runner.temp }}/hyr-dist/*.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
