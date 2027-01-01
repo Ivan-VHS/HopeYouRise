@@ -39,9 +39,10 @@
       "Final branch Zig conformance",
       "HopeYouRise Studio .NET build",
       "Final provider/scheduler/bridge ABI v3 regression tests",
-      "Portfolio contract validators"
+      "Portfolio contract validators",
+      "Run the final editor viewport pixel regression after Q16.16 size-to-pixel conversion fix"
     ],
-    "note": "GitHub Actions were observed queued at initial inspection, with several unrelated fast-lane jobs reporting startup_failure. No final branch green result is claimed."
+    "note": "GitHub Actions were observed queued at initial inspection, with several unrelated fast-lane jobs reporting startup_failure. No final branch green result is claimed. The final editor source also contains a corrected Q16.16 size-to-pixel conversion; the native bridge regression asserts the rendered particle pixel, but that final test has not run in this environment."
   },
   "integration_boundaries": {
     "reaper": "Typed narrative cue adapter; gameplay/story truth remains in Reaper or the consuming game.",
