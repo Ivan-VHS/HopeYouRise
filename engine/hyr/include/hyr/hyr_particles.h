@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-#define HYR_PARTICLE_CAPACITY 1024u
+#define HYR_PARTICLE_MAX_CAPACITY 1024u
 
 typedef enum HyrParticleStatus {
     HYR_PARTICLE_OK = 0,
@@ -66,7 +66,7 @@ typedef struct HyrParticleDraw {
 } HyrParticleDraw;
 
 typedef struct HyrParticleSystem {
-    HyrParticle particles[HYR_PARTICLE_CAPACITY];
+    HyrParticle particles[HYR_PARTICLE_MAX_CAPACITY];
     uint64_t random_state;
     uint64_t next_sequence;
     uint64_t tick;
