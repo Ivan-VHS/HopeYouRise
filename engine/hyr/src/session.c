@@ -252,7 +252,9 @@ HyrSessionStatus hyr_session_prune_before(HyrSessionCoordinator *session, uint64
     uint32_t player;
 
     if (session == NULL || session->initialized != 1u ||
-        tick < session->history_floor_tick || tick > session->simulated_tick) {
+        tick < session->history_floor_tick || tick > session->simulated_tick ||
+        (session->pending_rollback_tick != HYR_SESSION_INVALID_TICK &&
+         session->pending_rollback_tick < tick)) {
         return HYR_SESSION_INVALID;
     }
     if (tick == session->history_floor_tick) return HYR_SESSION_OK;

@@ -157,9 +157,32 @@ int main(void) {
     assert(hyr_session_prune_before(&session, 2u) == HYR_SESSION_OK);
     assert(session.history_floor_tick == 2u);
     assert(session.timeline.count == 4u);
+
+    /* A correction to a predicted frame blocks pruning past its snapshot. */
+    remote_input.tick = 2u;
+    remote_input.sequence = 2u;
+    remote_input.buttons = 4u;
+    assert(hyr_net_input_packet_encode(
+        config.session_id, 2u, &remote_input, 1u,
+        packet, sizeof(packet), &packet_bytes) == HYR_OK);
+    assert(hyr_session_submit_authenticated_packet(
+        &session, UINT64_C(0xCAFE), packet, packet_bytes) == HYR_SESSION_OK);
+    assert(session.pending_rollback_tick == 2u);
+    assert(hyr_session_prune_before(&session, 3u) == HYR_SESSION_INVALID);
+
+    assert(hyr_session_advance(
+        &session, &world, &game_state, &state_ops,
+        simulate_game_tick, 0u, &report) == HYR_SESSION_OK);
+    assert(report.rollback_steps == 1u);
+    assert(report.tick == 3u);
+    assert(game_state.score == 11u);
+
+    assert(hyr_session_prune_before(&session, 3u) == HYR_SESSION_OK);
+    assert(session.history_floor_tick == 3u);
+    assert(session.timeline.count == 3u);
     {
         HyrNetInputFrame too_old = local_input;
-        too_old.tick = 1u;
+        too_old.tick = 2u;
         too_old.sequence = 5u;
         assert(hyr_session_submit_local_input(&session, too_old) == HYR_SESSION_TOO_OLD);
     }
