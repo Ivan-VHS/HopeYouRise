@@ -63,3 +63,13 @@ The imported HYR/Reaper source is redistributed under Apache-2.0; see LICENSE. U
 ## Project rule
 
 A capability is **implemented** only when its owning code, contract, failure behavior, tests and target evidence agree. A roadmap row, descriptor, reference policy or open integration is not proof of a working native provider.
+
+## Complete portfolio archive
+
+The unified source package preserves the HopeYouRise engine alongside current GitHub source snapshots for Duck, Reaper, Pytyliki, OPlague, VentuSample, Kaskad, SAM, Kungen, Potreby, DIND, Noi and Builder-UPT. It also includes a catalog of the development directions recorded in the available chat context.
+
+- [Archive assembly and rebuild instructions](docs/PORTFOLIO_ARCHIVE.md)
+- [Chat development catalog](docs/CHAT_DEVELOPMENT_CATALOG.md)
+- [Source repository registry](provenance/source-repositories.v1.json)
+
+The GitHub Actions workflow named Build HopeYouRise portfolio archive validates the 13-repository work order, builds the ZIP and uploads it with SHA-256 integrity data as the HopeYouRise-Portfolio artifact.
