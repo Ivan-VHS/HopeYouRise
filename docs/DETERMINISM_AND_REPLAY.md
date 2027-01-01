@@ -24,7 +24,11 @@ A focus loss or device-generation change must clear held input state rather than
 
 ## Snapshot and rollback primitives
 
-HYR contains a caller-owned snapshot ring and an ordered per-player input timeline. These primitives support local replay/debugging and future rollback coordination. They do not by themselves authenticate a peer, transport packets, predict missing remote inputs or provide game-specific command replay.
+HYR contains a caller-owned snapshot ring and an ordered per-player input timeline. The v1 session coordinator composes them into a bounded rollback loop: it accepts local input, accepts remote input only with a transport-authenticated peer identity supplied by the host, predicts missing remote frames within a configured horizon, restores the first corrected tick and replays to the former head.
+
+A session callback must advance the HYR world by exactly one fixed tick. When game state lives outside `HyrWorld`, the game must provide fixed-stride capture/restore callbacks; those callbacks must include every authoritative subsystem that needs rollback, including external physics worlds or game-owned deterministic state. The coordinator performs no network I/O.
+
+The packet CRC remains corruption detection, not identity or integrity authentication. The `authenticated_peer_id` is a host transport claim, not proof created by the coordinator. TLS/DTLS/QUIC, key exchange, matchmaking and production session operations remain outside HYR.
 
 ## Persistent replay envelope v1
 
@@ -43,3 +47,7 @@ The format is a persistence envelope, not a playback coordinator. The game owns 
 - snapshot restore returns the exact stored tick state;
 - replay divergence reports the first checkpoint that differs;
 - host/network authentication is tested separately from the non-cryptographic state hash.
+
+## Session coordinator v1
+
+See [SESSION_COORDINATOR_V1.md](SESSION_COORDINATOR_V1.md) for the API, peer ownership rules, prediction horizon, snapshot lifecycle, rollback transaction and test contract. The coordinator reuses the existing packet codec and input timeline; it does not create a second wire format.

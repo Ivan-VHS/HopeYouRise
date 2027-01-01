@@ -65,6 +65,28 @@ The repository now has real asset cooking/streaming and Linux host services. The
 - a full visual scene editor and complete game-authoring IDE;
 - kernel modules or privileged drivers.
 
+### Rollback session coordinator v1
+
+| Capability | Evidence | Scope |
+|---|---|---|
+| Peer-bound packet admission | `hyr_session_submit_authenticated_packet` | Host supplies a peer identity only after transport authentication; HYR does not implement TLS/DTLS/QUIC or credentials |
+| Bounded prediction | `engine/hyr/src/session.c` | Repeats last confirmed remote input, or neutral before first confirmation; hard prediction horizon |
+| Late-input rollback and resimulation | `hyr_session_advance` | Restores HYR world snapshot and replays the game callback to the former head tick |
+| Game-owned state snapshots | `HyrSessionStateOps` | Caller-provided bounded snapshots cover state outside `HyrWorld`; physics/plugin state must be included by the game |
+| Desync signal | `hyr_session_verify_state_hash` | Compares live HYR world digest; digest is not cryptographic authentication |
+
+This is an in-process deterministic coordinator, not a complete online service. Socket I/O, cryptographic transport authentication, matchmaking, NAT traversal, spectator delivery, lag compensation, anti-cheat, congestion control and production telemetry remain host/service responsibilities. See [SESSION_COORDINATOR_V1.md](SESSION_COORDINATOR_V1.md).
+
+### Optional 3D rigid-body and CCD backend
+
+| Capability | Evidence | Scope |
+|---|---|---|
+| 3D rigid-body shapes, contacts, joints and raycasts | `engine/hyr/src/physics3d_jolt.cpp`, `hyr/hyr_physics3d.h` | Optional Jolt 5.6.0 build; not in the default dependency-free C17 target |
+| Linear-cast CCD selection | `HyrPhysics3DBodyDesc.continuous_collision` | Enables Jolt LinearCast for dynamic bodies; not a deterministic lockstep backend |
+| High-speed thin-wall regression | `tests/test_physics3d.cpp` | Runs only with `HYR_ENABLE_JOLT_PHYSICS=ON`; target CI evidence is still required |
+
+The optional provider gives HYR a real 3D simulation path, but deterministic cross-machine physics, broad platform qualification, constraint stress, shape edge cases and 3D world snapshot serialization still require dedicated work.
+
 These are next engineering integrations, not reasons to withhold or mislabel the subsystems already implemented.
 
 

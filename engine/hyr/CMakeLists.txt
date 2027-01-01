@@ -33,6 +33,7 @@ add_library(hyr STATIC
     src/collision.c
     src/physics.c
     src/rollback.c
+    src/session.c
     src/replay.c
     src/techniques.c
     src/texture_import.c
@@ -161,6 +162,7 @@ if(BUILD_TESTING)
         test_hyr_physics
         test_hyr_replay
         test_hyr_rollback
+        test_hyr_session
         test_runtime_expansion
     )
         add_executable(${test_name} tests/${test_name}.c)
@@ -230,6 +232,13 @@ if(BUILD_TESTING)
             CXX_STANDARD_REQUIRED ON
             CXX_EXTENSIONS OFF
         )
+        if(MSVC)
+            target_compile_options(test_physics3d PRIVATE /W4 /UNDEBUG)
+        else()
+            target_compile_options(test_physics3d PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+            )
+        endif()
         add_test(NAME hyr-test_physics3d COMMAND test_physics3d)
     endif()
 

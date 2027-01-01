@@ -2,6 +2,16 @@ const std = @import("std");
 
 const engine_sources = &.{
     "engine/hyr/src/hyr.c",
+    "engine/hyr/src/input.c",
+    "engine/hyr/src/hyr_combat.c",
+    "engine/hyr/src/hyr_ai.c",
+    "engine/hyr/src/hyr_particles.c",
+    "engine/hyr/src/hyr_camera_rig.c",
+    "engine/hyr/src/hyr_system_graph.c",
+    "engine/hyr/src/broadphase.c",
+    "engine/hyr/src/navgrid.c",
+    "engine/hyr/src/event_bus.c",
+    "engine/hyr/src/pack.c",
     "engine/hyr/src/render.c",
     "engine/hyr/src/render_plus.c",
     "engine/hyr/src/animation.c",
@@ -9,6 +19,7 @@ const engine_sources = &.{
     "engine/hyr/src/physics.c",
     "engine/hyr/src/scene.c",
     "engine/hyr/src/rollback.c",
+    "engine/hyr/src/session.c",
     "engine/hyr/src/replay.c",
     "engine/hyr/src/techniques.c",
     "engine/hyr/src/texture_import.c",
@@ -21,6 +32,7 @@ const test_sources = .{
     .{ .name = "test_hyr_systems", .path = "engine/hyr/tests/test_hyr_systems.c" },
     .{ .name = "test_hyr_texture", .path = "engine/hyr/tests/test_hyr_texture.c" },
     .{ .name = "test_hyr_replay", .path = "engine/hyr/tests/test_hyr_replay.c" },
+    .{ .name = "test_hyr_session", .path = "engine/hyr/tests/test_hyr_session.c" },
 };
 
 pub fn build(b: *std.Build) void {
