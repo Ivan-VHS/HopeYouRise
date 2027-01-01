@@ -22,7 +22,8 @@ typedef enum HyrNetStatus {
     HYR_NET_WRONG_PEER,
     HYR_NET_DUPLICATE,
     HYR_NET_STALE,
-    HYR_NET_UNSUPPORTED_VERSION
+    HYR_NET_UNSUPPORTED_VERSION,
+    HYR_NET_SEQUENCE_EXHAUSTED
 } HyrNetStatus;
 
 typedef enum HyrNetPacketType {
