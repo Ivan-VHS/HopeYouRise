@@ -133,3 +133,19 @@ The navigation primitive returns linear cell IDs and total integer path cost. It
 | Atomic drain-through-tick | `hyr_event_drain_through` | Short buffers do not partially consume queued events |
 
 The event bus transports immutable event records between runtime/game systems. It does not dispatch callbacks, perform network I/O or provide audio/device delivery. Consumers still own interpretation and capability checks.
+
+
+## Added backend-neutral render graph compiler
+
+| Capability | Evidence | Scope |
+|---|---|---|
+| Bounded C17 frame-graph API | `src/engine/hyr/include/hyr/hyr_render_graph.h` | Caller-owned arrays; up to 64 resources and 64 passes |
+| Deterministic pass order and resource hazards | `src/engine/hyr/src/render_graph.c` | Explicit dependencies plus read/write hazard edges; no command submission |
+| Queue/resource transitions | `HyrRenderGraphBarrier` in the public API | Transition records only; each native backend must translate them |
+| Transient lifetime and alias planning | `HyrRenderGraphLifetime` | Compatible non-overlapping resources may reuse slots; byte estimate excludes driver alignment |
+| Regression suite | `src/engine/hyr/tests/test_render_graph.c` | Ordering, cycles, hazards, unsupported capabilities, import/export and 64-bit masks |
+| Build integration | `src/engine/hyr/CMakeLists.txt` | Compiled into the native C17 library and registered with CTest |
+
+Focused local verification: strict C17 warnings-as-errors test run passed; AddressSanitizer/UndefinedBehaviorSanitizer test run passed; Clang static analysis produced no diagnostics. These runs were performed against the isolated render-graph translation unit, not against the complete repository build.
+
+The new graph compiler is a planning layer. It does **not** implement GPU device creation, swapchain/presentation, native resource allocation, shader compilation, Vulkan/Direct3D 12/Metal/WebGPU command submission, volumetric light integration, ray tracing or DLSS/FSR/XeSS. Those remain separate integration and qualification work. Full repository CMake/CTest and branch CI are pending.
