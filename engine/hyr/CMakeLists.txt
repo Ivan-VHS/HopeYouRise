@@ -10,6 +10,7 @@ option(HYR_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanit
 option(HYR_ENABLE_ZIG_CONFORMANCE "Run the optional Zig numerical/geometry conformance tests" OFF)
 option(HYR_BUILD_TOOLS "Build native HYR command-line tools" ON)
 option(HYR_ENABLE_JOLT_PHYSICS "Build the Jolt-backed 3D rigid-body/CCD/joint backend (downloads Jolt 5.6.0)" OFF)
+option(HYR_ENABLE_RECAST_NAVIGATION "Build the Recast/Detour navigation mesh backend (downloads Recast Navigation 1.6.0)" OFF)
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -73,6 +74,35 @@ if(HYR_ENABLE_JOLT_PHYSICS)
         LINKER_LANGUAGE CXX
     )
     target_compile_definitions(hyr PUBLIC HYR_ENABLE_JOLT_PHYSICS=1)
+endif()
+
+if(HYR_ENABLE_RECAST_NAVIGATION)
+    enable_language(CXX)
+    set(CMAKE_CXX_STANDARD 17)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
+    set(CMAKE_CXX_EXTENSIONS OFF)
+
+    set(RECASTNAVIGATION_DEMO OFF CACHE BOOL "" FORCE)
+    set(RECASTNAVIGATION_TESTS OFF CACHE BOOL "" FORCE)
+    set(RECASTNAVIGATION_EXAMPLES OFF CACHE BOOL "" FORCE)
+
+    FetchContent_Declare(
+        recastnavigation
+        GIT_REPOSITORY https://github.com/recastnavigation/recastnavigation.git
+        GIT_TAG v1.6.0
+        GIT_SHALLOW TRUE
+    )
+    FetchContent_MakeAvailable(recastnavigation)
+
+    target_sources(hyr PRIVATE src/navmesh_recast.cpp)
+    target_link_libraries(hyr PUBLIC Recast Detour)
+    set_target_properties(hyr PROPERTIES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS OFF
+        LINKER_LANGUAGE CXX
+    )
+    target_compile_definitions(hyr PUBLIC HYR_ENABLE_RECAST_NAVIGATION=1)
 endif()
 
 target_include_directories(hyr
@@ -168,6 +198,17 @@ if(BUILD_TESTING)
             CXX_EXTENSIONS OFF
         )
         add_test(NAME hyr-test_physics3d COMMAND test_physics3d)
+    endif()
+
+    if(HYR_ENABLE_RECAST_NAVIGATION)
+        add_executable(test_navmesh tests/test_navmesh.cpp)
+        target_link_libraries(test_navmesh PRIVATE hyr)
+        set_target_properties(test_navmesh PROPERTIES
+            CXX_STANDARD 17
+            CXX_STANDARD_REQUIRED ON
+            CXX_EXTENSIONS OFF
+        )
+        add_test(NAME hyr-test_navmesh COMMAND test_navmesh)
     endif()
 
     if(HYR_ENABLE_ZIG_CONFORMANCE)
