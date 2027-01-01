@@ -1,0 +1,38 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://hopeyourise.dev/schemas/hyr.dak-os-host-session.v1.schema.json",
+  "title":"HopeYouRise DAK OS desktop host session v1",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["schema","host_os","host_kind","engine_abi","session_lease","service_ownership"],
+  "properties":{
+    "schema":{"const":"hyr.dak-os-host-session.v1"},
+    "host_os":{"const":"DAK OS"},
+    "host_kind":{"const":"desktop"},
+    "engine_abi":{"const":"hyr.session-host/1.0"},
+    "session_lease":{
+      "type":"object","additionalProperties":false,
+      "required":["session_id","session_generation","authority_epoch","tick_rate_hz","surface_id","surface_generation","capabilities"],
+      "properties":{
+        "session_id":{"type":"integer","minimum":1},
+        "session_generation":{"type":"integer","minimum":1},
+        "authority_epoch":{"type":"integer","minimum":1},
+        "tick_rate_hz":{"type":"integer","minimum":1,"maximum":240},
+        "surface_id":{"type":"integer","minimum":1},
+        "surface_generation":{"type":"integer","minimum":1},
+        "capabilities":{"type":"array","uniqueItems":true,"items":{"enum":["clock.read","input.read","surface.present"]}}
+      }
+    },
+    "service_ownership":{
+      "type":"object","additionalProperties":false,
+      "required":["simulation","process_lifecycle","input_provider","surface_provider","audio"],
+      "properties":{
+        "simulation":{"const":"HopeYouRise"},
+        "process_lifecycle":{"const":"DAK OS"},
+        "input_provider":{"const":"DAK OS"},
+        "surface_provider":{"const":"DAK OS"},
+        "audio":{"const":"VentuSample"}
+      }
+    }
+  }
+}
