@@ -50,3 +50,14 @@ The existing `editor_bridge.c` / `hyr_editor_bridge.h` provides the stable nativ
 Pair output is deterministic for a fixed collider set and caller buffer. Insufficient pair capacity reports the required count without writing partial pairs. Spatial queries return entity IDs sorted ascending and use the same all-or-nothing buffer rule. The module returns broadphase candidates only; the existing narrow phase, physics solver or consuming game remains responsible for contact response and gameplay decisions.
 
 The expanded regression fixture also verifies edge-touching exclusion, filter masks, stable pair identities, stale-generation rejection, query ordering and short-buffer atomicity.
+
+
+## Deterministic grid navigation
+
+`hyr_navgrid.h` / `navgrid.c` add a bounded A* pathfinder over a caller-owned grid of up to 64×64 cells. Each walkable cell has a positive integer traversal cost. The search workspace is caller-owned and contains fixed arrays for g/f scores, parent links, a decrease-key binary heap, closed flags and path reconstruction. No dynamic allocation occurs.
+
+The open heap uses a deterministic ordering: lowest f-score, then higher g-score, then lower linear cell ID. Neighbour order is fixed (north, west, east, south, followed by diagonals). Optional diagonal movement uses an octile heuristic and rejects a diagonal transition when either adjacent orthogonal cell is blocked, preventing corner cutting.
+
+A path result contains ordered linear cell IDs, total integer cost and the grid revision. The function first reconstructs into the caller-owned workspace; it writes the output array only after confirming the caller buffer can hold the full path. A no-path result reports zero nodes and leaves the output array untouched.
+
+The A* layer is a navigation primitive for game AI. Actor movement, steering, dynamic obstacle handling, navmesh generation, crowd avoidance and game-specific decisions remain separate systems.
