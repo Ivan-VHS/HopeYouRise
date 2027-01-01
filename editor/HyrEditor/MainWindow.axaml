@@ -3,9 +3,9 @@
         x:Class="HopeYouRise.Editor.MainWindow"
         Title="HopeYouRise Studio"
         Width="1540"
-        Height="980"
+        Height="1050"
         MinWidth="1120"
-        MinHeight="720"
+        MinHeight="800"
         Background="#0A0E13"
         Foreground="#E7ECF2">
   <Window.Styles>
@@ -51,7 +51,7 @@
     </Style>
   </Window.Styles>
 
-  <Grid RowDefinitions="56,*,188" ColumnDefinitions="238,*,304">
+  <Grid RowDefinitions="56,*,250" ColumnDefinitions="238,*,304">
     <Border Grid.Row="0" Grid.ColumnSpan="3"
             Background="#111720"
             BorderBrush="#27313D"
