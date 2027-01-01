@@ -133,3 +133,14 @@ The navigation primitive returns linear cell IDs and total integer path cost. It
 | Atomic drain-through-tick | `hyr_event_drain_through` | Short buffers do not partially consume queued events |
 
 The event bus transports immutable event records between runtime/game systems. It does not dispatch callbacks, perform network I/O or provide audio/device delivery. Consumers still own interpretation and capability checks.
+
+
+## Production foundation increment — 2027-01-01
+
+The branch `work/hyr-production-foundation-2027-01-01` adds three native foundations; they remain partial integrations:
+
+- `hyr_scene3d.h` / `scene3d.c`: bounded versioned 3D scene documents with hierarchy, transforms, PBR material values, mesh/camera/light/rigid-body authoring components, CRC and atomic validation. It persists rigid-body descriptors, not a live Jolt solver world.
+- `hyr_render_device.h` / `render_device.c`: Vulkan/WebGPU provider ABI, capability admission, portable frame packet validation, resize and device-loss lifecycle. No hardware Vulkan or WebGPU provider is implemented in this increment.
+- `hyr_net.h` / `net.c`: session/peer-scoped datagram framing, CRC, sequence/replay filtering and acknowledgement bitmap. No socket provider, cryptographic authentication/encryption, reliable transport, matchmaking or rollback coordinator is implemented.
+
+Focused native regression programs are added as `test_scene3d`, `test_render_device` and `test_net` in the engine CMake build. The full completion boundaries and acceptance gates are recorded in [PRODUCTION_ENGINE_FOUNDATION_2027.md](PRODUCTION_ENGINE_FOUNDATION_2027.md). CI must pass on the exact pull-request head before merge.
