@@ -25,3 +25,8 @@ The Duck repository documents and contains a bounded Potreby/HYR adapter. The Po
 - [Potreby HYR source project in Duck](https://github.com/Ivan-VHS/DAK/tree/main/projects/potreby)
 
 This repository deliberately does not import Potreby's roster, authored moves, arenas, balance tables or game-specific runtime. A consumer adapter should be added only against a versioned public HYR snapshot/presentation contract and with an explicit compatible license.
+
+
+## Potreby version compatibility guard
+
+Potreby's existing integration notes pin a vendor snapshot from Reaper revision dbb58c87842de138f8ffad817e0806491649899b. This repository imports the standalone C17 runtime snapshot from Reaper revision f1dd48377460c7ea7e2ebce82288191e0d8aec23. These source revisions are not assumed ABI-compatible. Keep the Potreby adapter and its vendor snapshot pinned until a public-header/API diff and Potreby replay/conformance tests qualify an upgrade.
