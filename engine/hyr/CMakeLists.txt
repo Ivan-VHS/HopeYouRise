@@ -24,6 +24,7 @@ add_library(hyr STATIC
     src/hyr_particles.c
     src/hyr_camera_rig.c
     src/hyr_system_graph.c
+    src/broadphase.c
     src/render.c
     src/render_plus.c
     src/animation.c
