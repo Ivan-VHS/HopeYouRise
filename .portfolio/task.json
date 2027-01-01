@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-unified-reaper-ecosystem-kernel",
+  "repository": "Ivan-VHS/HopeYouRise",
+  "contribution": "Extend the existing src/integrations/reaper tree with a versioned HopeYouRise engine provider contract covering deterministic world/simulation, snapshots/replay, CPU rendering, input and asset operations. Keep engine implementation ownership in HopeYouRise and game/application ownership separate.",
+  "deliverables": [
+    "src/integrations/reaper/hyr/provider.v1.json",
+    "src/integrations/reaper/hyr/provider_v1.rpr",
+    "src/integrations/reaper/tests/repository_provider_v1.rpr",
+    ".portfolio/task.json"
+  ],
+  "evidence": "The existing Reaper integration tree now has a versioned engine provider contract and a Reaper conformance fixture. The native HopeYouRise callback has not yet been registered in Reaper's host; build/runtime verification remains pending.",
+  "status": "implemented"
+}

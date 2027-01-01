@@ -1,0 +1,113 @@
+{
+  "schema": "reaper.repository-provider.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/HopeYouRise",
+  "repository_id": "hope-you-rise",
+  "owner_role": "deterministic-game-engine",
+  "authoritative_runtime": "HopeYouRise reusable game-engine runtime with deterministic simulation, fixed-point state, CPU rendering and replay services",
+  "native_authority_boundary": "HopeYouRise remains the owner of engine algorithms, simulation state, rendering and game-runtime execution. Reaper owns language-level policies, manifests and cross-project orchestration; consuming games remain separate applications.",
+  "provider_abi": {
+    "name": "ReaperRepositoryProviderV1",
+    "abi_version": 1,
+    "contract_version": 1
+  },
+  "dispatch": {
+    "register": "reaper_repository_provider_register_v1",
+    "call": "reaper_repository_call_v1",
+    "unregister": "reaper_repository_provider_unregister_v1"
+  },
+  "capabilities": [
+    "world-and-entity-runtime",
+    "q16.16-fixed-step-simulation",
+    "deterministic-state-hash",
+    "cpu-renderer",
+    "collision-and-spatial-queries",
+    "animation-and-scene-serialization",
+    "input-event-timeline",
+    "snapshots-and-replay",
+    "asset-integrity",
+    "combat-runtime-contracts"
+  ],
+  "operations": [
+    {
+      "id": "hyr.world.initialize",
+      "required_effects": [
+        "state.write",
+        "simulation"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "hyr.simulation.step",
+      "required_effects": [
+        "simulation"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "hyr.snapshot.capture",
+      "required_effects": [
+        "state.read"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "hyr.replay.reconstruct",
+      "required_effects": [
+        "simulation"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "hyr.renderer.cpu",
+      "required_effects": [
+        "media.render"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "hyr.input.poll",
+      "required_effects": [
+        "hardware.read"
+      ],
+      "max_payload_bytes": 8192
+    },
+    {
+      "id": "hyr.asset.validate",
+      "required_effects": [
+        "state.read"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "hyr.combat.resolve",
+      "required_effects": [
+        "simulation"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "hyr.scene.serialize",
+      "required_effects": [
+        "state.write"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "hyr.animation.advance",
+      "required_effects": [
+        "simulation"
+      ],
+      "max_payload_bytes": 32768
+    }
+  ],
+  "provider_state": "contract_only",
+  "runtime_registration": "not_registered",
+  "safety": {
+    "effects_are_allowlists_not_grants": true,
+    "explicit_grant_required": true,
+    "imported_source_is_never_auto_executed": true,
+    "provider_callback_is_trusted_native_code": true,
+    "owner_approval_required_for_mutation": true
+  }
+}
