@@ -1,0 +1,63 @@
+{
+  "schema": "ivan-vhs.reaper-participant.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/HopeYouRise",
+  "repository_id": "hope-you-rise",
+  "coordinator": "Ivan-VHS/Reaper",
+  "coordinator_entrypoint": "reaper/portfolio_gateway.rpr",
+  "portfolio_registry": "ecosystem/portfolio.v1.json",
+  "protocol": "ivan-vhs.reaper-peer.v1",
+  "adapter_entrypoint": "integrations/reaper/adapter.rpr",
+  "conformance_entrypoint": "integrations/reaper/tests/adapter_conformance.rpr",
+  "role": "Reusable C17 game engine runtime, deterministic simulation, renderer and engine primitives",
+  "domain_authority": "This repository remains the authoritative owner of its domain implementation and data.",
+  "state": "contract-only",
+  "discovery_mode": "metadata-only",
+  "execution_enabled": false,
+  "default_effects": "deny",
+  "capabilities": [
+    {
+      "operation": "engine.world.simulate",
+      "summary": "Advance a bounded deterministic world by fixed ticks.",
+      "provider": "c17-hyr",
+      "required_effects": [
+        "game.simulate",
+        "memory.allocate"
+      ]
+    },
+    {
+      "operation": "engine.replay.validate",
+      "summary": "Validate replay inputs, checkpoints and state hashes.",
+      "provider": "c17-hyr",
+      "required_effects": [
+        "filesystem.read"
+      ]
+    },
+    {
+      "operation": "engine.render.cpu",
+      "summary": "Render a bounded CPU reference frame.",
+      "provider": "c17-hyr",
+      "required_effects": [
+        "render.cpu",
+        "memory.allocate"
+      ]
+    },
+    {
+      "operation": "engine.assets.validate",
+      "summary": "Validate engine-facing asset and scene manifests.",
+      "provider": "c17-hyr",
+      "required_effects": [
+        "filesystem.read"
+      ]
+    },
+    {
+      "operation": "engine.collision.query",
+      "summary": "Run bounded collision and contact queries.",
+      "provider": "c17-hyr",
+      "required_effects": [
+        "game.simulate",
+        "memory.allocate"
+      ]
+    }
+  ]
+}
