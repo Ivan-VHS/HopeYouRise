@@ -1,4 +1,4 @@
-name: Build HopeYouRise portfolio archive
+name: Build HopeYouRise config/portfolio archive
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ on:
       - "README.md"
       - "docs/CHAT_DEVELOPMENT_CATALOG.md"
       - "docs/PORTFOLIO_ARCHIVE.md"
-      - "provenance/source-repositories.v1.json"
+      - "src/provenance/source-repositories.v1.json"
       - "scripts/build_portfolio_archive.py"
       - ".github/workflows/build-portfolio-archive.yml"
 
@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   package:
-    name: Validate and package all portfolio sources
+    name: Validate and package all config/portfolio sources
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:

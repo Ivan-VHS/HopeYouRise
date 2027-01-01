@@ -20,7 +20,7 @@ jobs:
           version: 0.17.1
 
       - name: Check formatting
-        run: zig fmt --check engine/hyr/zig/src/hyr.zig
+        run: zig fmt --check src/engine/hyr/zig/src/hyr.zig
 
       - name: Run conformance tests
-        run: zig test engine/hyr/zig/src/hyr.zig
+        run: zig test src/engine/hyr/zig/src/hyr.zig

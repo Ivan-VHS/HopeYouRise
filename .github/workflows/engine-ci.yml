@@ -31,13 +31,13 @@ jobs:
       - name: Test HYR
         run: ctest --test-dir build -C ${{ matrix.build_type }} --output-on-failure
       - name: Configure Potreby consumer
-        run: cmake -S games/potreby -B build-potreby -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+        run: cmake -S src/games/potreby -B build-potreby -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
       - name: Build Potreby consumer
         run: cmake --build build-potreby --config ${{ matrix.build_type }} --parallel
       - name: Test Potreby consumer
         run: ctest --test-dir build-potreby -C ${{ matrix.build_type }} --output-on-failure
 
-  provenance:
+  src/provenance:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +45,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate repository contribution map
-        run: python tools/validate_consolidation.py
+        run: python scripts/tools/validate_consolidation.py
       - name: Validate numerical oracle fixtures
         run: python -m unittest tests.test_numeric_fixtures -v
       - name: Parse all JSON files

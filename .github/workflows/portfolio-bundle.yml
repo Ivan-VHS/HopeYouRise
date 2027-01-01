@@ -1,4 +1,4 @@
-name: Build HopeYouRise full-source portfolio
+name: Build HopeYouRise full-source config/portfolio
 
 on:
   push:
@@ -7,13 +7,13 @@ on:
       - ".github/workflows/portfolio-bundle.yml"
       - "scripts/build_portfolio_bundle.py"
       - "scripts/build_portfolio_bundle.sh"
-      - "provenance/**"
-      - "portfolio/**"
+      - "src/provenance/**"
+      - "config/portfolio/**"
       - "docs/**"
-      - "engine/**"
-      - "editor/**"
-      - "integrations/**"
-      - ".portfolio/task.json"
+      - "src/engine/**"
+      - "src/editor/**"
+      - "src/integrations/**"
+      - "config/.portfolio/task.json"
       - "README.md"
   workflow_dispatch:
 
@@ -65,13 +65,13 @@ jobs:
 
       - name: Configure strict C17 and Zig conformance
         run: >-
-          cmake -S engine/hyr -B "${{ runner.temp }}/hyr-build"
+          cmake -S src/engine/hyr -B "${{ runner.temp }}/hyr-build"
           -DCMAKE_BUILD_TYPE=RelWithDebInfo
           -DBUILD_TESTING=ON
           -DHYR_ENABLE_SANITIZERS=ON
           -DHYR_ENABLE_ZIG_CONFORMANCE=ON
 
-      - name: Build native engine and editor bridge
+      - name: Build native src/engine and src/editor bridge
         run: cmake --build "${{ runner.temp }}/hyr-build" --parallel 2
 
       - name: Run native CTest and Zig tests
@@ -81,12 +81,12 @@ jobs:
         run: ctest --test-dir "${{ runner.temp }}/hyr-build" --output-on-failure
 
       - name: Check Zig formatting
-        run: zig fmt --check engine/hyr/zig/src/hyr.zig
+        run: zig fmt --check src/engine/hyr/zig/src/hyr.zig
 
       - name: Restore and build Avalonia Studio
         run: |
-          dotnet restore editor/HyrEditor/HyrEditor.csproj
-          dotnet build editor/HyrEditor/HyrEditor.csproj --no-restore --configuration Release
+          dotnet restore src/editor/HyrEditor/HyrEditor.csproj
+          dotnet build src/editor/HyrEditor/HyrEditor.csproj --no-restore --configuration Release
 
       - name: Build full-source archive
         run: |

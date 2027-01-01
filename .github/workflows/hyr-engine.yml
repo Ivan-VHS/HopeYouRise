@@ -1,11 +1,11 @@
-name: HYR engine and editor
+name: HYR src/engine and src/editor
 
 on:
   push:
     branches: [main, feat/hyr-editor-avalonia]
     paths:
-      - "engine/hyr/**"
-      - "editor/HyrEditor/**"
+      - "src/engine/hyr/**"
+      - "src/editor/HyrEditor/**"
       - "docs/TECH_STACK_AND_OWNERSHIP_V1.md"
       - "docs/ARCHITECTURE_V2.md"
       - "docs/IMPLEMENTATION_STATUS.md"
@@ -15,8 +15,8 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "engine/hyr/**"
-      - "editor/HyrEditor/**"
+      - "src/engine/hyr/**"
+      - "src/editor/HyrEditor/**"
       - "docs/TECH_STACK_AND_OWNERSHIP_V1.md"
       - "docs/ARCHITECTURE_V2.md"
       - "docs/IMPLEMENTATION_STATUS.md"
@@ -35,12 +35,12 @@ jobs:
 
       - name: Configure strict C17 build with sanitizers
         run: >
-          cmake -S engine/hyr -B build/hyr
+          cmake -S src/engine/hyr -B build/hyr
           -DCMAKE_BUILD_TYPE=Debug
           -DBUILD_TESTING=ON
           -DHYR_ENABLE_SANITIZERS=ON
 
-      - name: Build HYR runtime and editor ABI
+      - name: Build HYR runtime and src/editor ABI
         run: cmake --build build/hyr --parallel 2
 
       - name: Run native tests
@@ -54,19 +54,19 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Restore editor packages
-        run: dotnet restore editor/HyrEditor/HyrEditor.csproj
+      - name: Restore src/editor packages
+        run: dotnet restore src/editor/HyrEditor/HyrEditor.csproj
 
-      - name: Build Avalonia editor
-        run: dotnet build editor/HyrEditor/HyrEditor.csproj --no-restore --configuration Release
+      - name: Build Avalonia src/editor
+        run: dotnet build src/editor/HyrEditor/HyrEditor.csproj --no-restore --configuration Release
 
-      - name: Publish editor with native bridge
+      - name: Publish src/editor with native bridge
         run: |
-          dotnet publish editor/HyrEditor/HyrEditor.csproj --no-restore --configuration Release --output artifacts/editor
+          dotnet publish src/editor/HyrEditor/HyrEditor.csproj --no-restore --configuration Release --output artifacts/editor
           mkdir -p artifacts/editor/native
           cp build/hyr/libhyr_editor_bridge.so artifacts/editor/native/libhyr_editor_bridge.so
 
-      - name: Upload Linux editor bundle
+      - name: Upload Linux src/editor bundle
         uses: actions/upload-artifact@v4
         with:
           name: hope-you-rise-studio-linux-x64

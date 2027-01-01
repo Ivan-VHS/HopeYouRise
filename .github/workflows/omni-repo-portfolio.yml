@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   participation-contract:
-    name: Validate mandatory portfolio participation
+    name: Validate mandatory config/portfolio participation
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -32,4 +32,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate repository workstream and task evidence
-        run: python .omni-repo/validate.py --event "$GITHUB_EVENT_PATH"
+        run: python config/.omni-repo/validate.py --event "$GITHUB_EVENT_PATH"

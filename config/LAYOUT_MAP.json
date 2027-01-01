@@ -1,0 +1,31 @@
+{
+  "repository": "Ivan-VHS/HopeYouRise",
+  "schema": "compact-root-v1",
+  "before_root_items": 31,
+  "moves": {
+    ".editorconfig": "config/.editorconfig",
+    ".omni-repo": "config/.omni-repo",
+    ".portfolio": "config/.portfolio",
+    ".zigversion": "config/.zigversion",
+    "ALL_REPOSITORIES_EXECUTION_STANDARD.md": "docs/ALL_REPOSITORIES_EXECUTION_STANDARD.md",
+    "build.zig": "scripts/build.zig",
+    "CMakeLists.txt": "scripts/CMakeLists.txt",
+    "CONTRIBUTING.md": "docs/CONTRIBUTING.md",
+    "editor": "src/editor",
+    "engine": "src/engine",
+    "games": "src/games",
+    "integrations": "src/integrations",
+    "migration": "config/migration",
+    "NOTICE": "config/NOTICE",
+    "portfolio": "config/portfolio",
+    "provenance": "src/provenance",
+    "README.ru.md": "docs/README.ru.md",
+    "README.uk.md": "docs/README.uk.md",
+    "README.zh-CN.md": "docs/README.zh-CN.md",
+    "reaper": "src/reaper",
+    "reference": "src/reference",
+    "SECURITY.md": "docs/SECURITY.md",
+    "SYSTEM_CONTEXT.prompt": "docs/SYSTEM_CONTEXT.prompt",
+    "tools": "scripts/tools"
+  }
+}

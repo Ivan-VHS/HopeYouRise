@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - ".omni-repo/manifest.json"
+      - "config/.omni-repo/manifest.json"
       - "README.md"
       - ".github/workflows/contract-evidence-release.yml"
   push:
@@ -12,7 +12,7 @@ on:
     tags:
       - "hyr-v*"
     paths:
-      - ".omni-repo/manifest.json"
+      - "config/.omni-repo/manifest.json"
       - "README.md"
       - ".github/workflows/contract-evidence-release.yml"
   workflow_dispatch:
@@ -51,7 +51,7 @@ jobs:
             and .workstream.domain == "reusable-game-engine-and-editor"
             and (.workstream.owned_capabilities | length >= 3)
             and (.workstream.expected_outputs | length >= 4)
-          ' .omni-repo/manifest.json >/dev/null
+          ' config/.omni-repo/manifest.json >/dev/null
           grep -Fq "HopeYouRise" README.md
           grep -Fq "standalone, bounded C17 runtime" README.md
           echo "HYR_REPOSITORY_CONTRACT:PASS"
@@ -64,11 +64,11 @@ jobs:
           source_date_epoch="$(git show -s --format=%ct "$GITHUB_SHA")"
           archive="HopeYouRise-Integration-Evidence-${GITHUB_SHA:0:12}.tar.gz"
           tar --sort=name --mtime="@${source_date_epoch}" --owner=0 --group=0 --numeric-owner \
-            -cf - README.md .omni-repo/manifest.json \
+            -cf - README.md config/.omni-repo/manifest.json \
             | gzip -n -9 > "dist/$archive"
           test -s "dist/$archive"
           tar -tzf "dist/$archive" | grep -qx "README.md"
-          tar -tzf "dist/$archive" | grep -qx ".omni-repo/manifest.json"
+          tar -tzf "dist/$archive" | grep -qx "config/.omni-repo/manifest.json"
 
           archive_sha="$(sha256sum "dist/$archive" | cut -d ' ' -f 1)"
           archive_size="$(stat -c '%s' "dist/$archive")"
@@ -93,7 +93,7 @@ jobs:
                 path: $artifact,
                 sha256: $sha256,
                 size_bytes: $size_bytes,
-                includes: ["README.md", ".omni-repo/manifest.json"]
+                includes: ["README.md", "config/.omni-repo/manifest.json"]
               },
               delivery_scope: "integration-contract-and-acceptance-evidence",
               executable_runtime_included: false
