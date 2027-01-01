@@ -99,6 +99,7 @@ while IFS='|' read -r repository artifact_path artifact_commit; do
         git -C "$source_dir" config core.sparseCheckoutCone false
         {
             printf '/%s\n' "$artifact_path"
+            printf '/portfolio-work-order.json\n'
             printf '/.portfolio/task.json\n'
             printf '/LICENSE\n'
         } > "$source_dir/.git/info/sparse-checkout"
