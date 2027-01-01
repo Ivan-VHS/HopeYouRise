@@ -13,6 +13,8 @@ The source spreadsheets preserve their original values and formatting. A source 
 
 ## Consolidated architecture
 
+The current canonical dependency graph is [System Core](../../.architecture/system-core.v1.json), with its human overview in [SYSTEM_CORE.md](../../SYSTEM_CORE.md). All 101 engine stages have been migrated into ten capability-area requirement groups attached to the owned engine modules. The workbooks remain archival source artifacts; they do not override module ownership or current maturity/evidence in System Core.
+
 The source sequence is grouped into:
 
 1. Core/build, diagnostics, memory and resource foundations.
