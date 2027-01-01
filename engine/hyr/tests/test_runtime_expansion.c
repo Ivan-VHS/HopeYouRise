@@ -48,6 +48,10 @@ static void test_input_motion_and_focus(void) {
     assert(hyr_input_consume_tick(&input, 3u, &frame) == HYR_INPUT_OK);
     assert(frame.buttons == 0u);
     assert(frame.released == (UINT32_C(1) << 1u));
+    assert(hyr_input_consume_tick(&input, 3u, &frame) == HYR_INPUT_ORDER);
+    assert(hyr_input_submit(&input, (HyrInputEvent){
+        3u, 5u, 0u, 1u, 2u, 1, HYR_INPUT_EVENT_BUTTON, {0u, 0u, 0u}
+    }) == HYR_INPUT_ORDER);
     assert(hyr_input_submit(&input, (HyrInputEvent){
         4u, 5u, 0u, 99u, 2u, 1, HYR_INPUT_EVENT_BUTTON, {0u, 0u, 0u}
     }) == HYR_INPUT_STALE);
@@ -78,6 +82,7 @@ static void test_input_motion_and_focus(void) {
     submit_input(&socd, 0u, 2u, HYR_INPUT_EVENT_BUTTON, 1u, 1);
     assert(hyr_input_consume_tick(&socd, 0u, &frame) == HYR_INPUT_OK);
     assert(frame.directions == 0u);
+    assert(hyr_input_consume_tick(&socd, 0u, &frame) == HYR_INPUT_ORDER);
 
     HyrInputSystem last_input;
     assert(hyr_input_init(&last_input, HYR_SOCD_LAST_INPUT) == HYR_INPUT_OK);
