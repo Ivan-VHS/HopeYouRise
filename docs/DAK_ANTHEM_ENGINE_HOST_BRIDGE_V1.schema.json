@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/HopeYouRise/blob/main/docs/DAK_ANTHEM_ENGINE_HOST_BRIDGE_V1.schema.json",
+  "title": "DAK Anthem HYR Host Surface and Lifecycle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "session_id",
+    "surface",
+    "clock",
+    "lifecycle",
+    "capabilities"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surface_id",
+        "generation",
+        "width_logical",
+        "height_logical",
+        "density_dpi",
+        "color_format"
+      ],
+      "properties": {
+        "surface_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "width_logical": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height_logical": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "density_dpi": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "color_format": {
+          "enum": [
+            "rgba8",
+            "bgra8",
+            "rgba16f",
+            "other"
+          ]
+        },
+        "orientation": {
+          "enum": [
+            "portrait",
+            "landscape",
+            "unknown"
+          ]
+        },
+        "posture": {
+          "enum": [
+            "flat",
+            "book",
+            "tent",
+            "closed",
+            "unknown"
+          ]
+        },
+        "safe_insets": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "top": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "right": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "bottom": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "left": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clock_id",
+        "monotonic",
+        "discontinuity"
+      ],
+      "properties": {
+        "clock_id": {
+          "type": "string"
+        },
+        "monotonic": {
+          "type": "boolean"
+        },
+        "discontinuity": {
+          "type": "boolean"
+        }
+      }
+    },
+    "lifecycle": {
+      "enum": [
+        "foreground",
+        "visible",
+        "background",
+        "suspended",
+        "resuming",
+        "terminated"
+      ]
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "touch",
+          "keyboard",
+          "pointer",
+          "gamepad",
+          "vulkan",
+          "opengles",
+          "audio-playback",
+          "audio-capture",
+          "external-display"
+        ]
+      }
+    },
+    "resource_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "checkpoint_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "checkpoint_budget_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "target_frame_ms": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    }
+  }
+}
