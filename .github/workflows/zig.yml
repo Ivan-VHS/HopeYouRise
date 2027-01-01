@@ -1,14 +1,15 @@
-name: HYR Zig conformance
+name: HYR Zig build and conformance
 
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  zig-conformance:
+  zig-runtime:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -20,7 +21,13 @@ jobs:
           version: 0.17.1
 
       - name: Check formatting
-        run: zig fmt --check engine/hyr/zig/src/hyr.zig
+        run: zig fmt --check build.zig engine/hyr/zig/src/hyr.zig
 
-      - name: Run conformance tests
+      - name: Build complete C17 runtime and minimal game consumer
+        run: zig build
+
+      - name: Run full native C17 runtime and editor/host contract suites
+        run: zig build test
+
+      - name: Check numeric and geometry conformance
         run: zig test engine/hyr/zig/src/hyr.zig
