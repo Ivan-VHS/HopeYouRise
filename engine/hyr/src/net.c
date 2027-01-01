@@ -1,6 +1,7 @@
 #include "hyr/hyr_net.h"
 
 #include <string.h>
+#include <stdint.h>
 
 #define HYR_NET_CRC_OFFSET 40u
 #define HYR_NET_MAGIC "HYRN"
@@ -136,12 +137,12 @@ HyrNetStatus hyr_net_encode(
         type > HYR_NET_PACKET_DISCONNECT ||
         (payload == NULL && payload_length != 0u) ||
         payload_length > HYR_NET_MAX_PAYLOAD_BYTES) return HYR_NET_INVALID;
+    if (peer->next_send_sequence == 0u) return HYR_NET_SEQUENCE_EXHAUSTED;
     required = HYR_NET_HEADER_BYTES + payload_length;
     *required_bytes = required;
     if (output == NULL || output_capacity < required) return HYR_NET_BUFFER_SMALL;
 
     sequence = peer->next_send_sequence;
-    if (sequence == 0u) sequence = 1u;
     memcpy(output, HYR_NET_MAGIC, 4u);
     output[4] = (uint8_t)HYR_NET_PROTOCOL_VERSION;
     output[5] = (uint8_t)type;
@@ -161,9 +162,8 @@ HyrNetStatus hyr_net_encode(
     if (payload_length != 0u) memcpy(output + HYR_NET_HEADER_BYTES, payload, payload_length);
     put_u32(output + HYR_NET_CRC_OFFSET, datagram_crc(output, payload_length));
 
-    ++sequence;
-    if (sequence == 0u) sequence = 1u;
-    peer->next_send_sequence = sequence;
+    peer->next_send_sequence =
+        sequence == UINT32_MAX ? 0u : sequence + 1u;
     return HYR_NET_OK;
 }
 
