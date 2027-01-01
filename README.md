@@ -15,6 +15,11 @@ HopeYouRise (HYR) is a reusable engine project, not a game-specific product. HYR
 - **Rendering utilities:** native CPU 2D/3D algorithms and a bounded catalogue of 35 graphics techniques.
 - **Animation and scenes:** tick-based sprite animation, scene serialization, and edit-command history.
 - **Rollback primitives:** snapshots and input-timeline foundations for deterministic replay workflows.
+- **Input runtime:** generation-safe device slots, bounded input events, action bindings, SOCD resolution and tick-indexed QCF/QCB/DP/charge recognition.
+- **Fighting-game simulation:** data-driven move windows, hitbox/hurtbox/pushbox separation, clash/trade resolution, guard, hitstop, stun, cancel classes and event receipts.
+- **Utility AI:** feature curves, bounded action scoring, cooldown admission, stable priority ordering and seeded tie-breaking.
+- **Particles and camera rigs:** fixed-capacity Q16.16 particle simulation, stable draw projection, group framing, deadzones, bounds and deterministic shake.
+- **System scheduling:** deterministic dependency graph, fixed phases, read/write conflict serialization and host-ready execution batches.
 
 These are implemented runtime foundations. They do not mean every feature in the broader engine blueprint is complete.
 

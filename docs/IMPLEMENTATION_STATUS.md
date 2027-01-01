@@ -66,3 +66,24 @@ The repository now has real asset cooking/streaming and Linux host services. The
 - kernel modules or privileged drivers.
 
 These are next engineering integrations, not reasons to withhold or mislabel the subsystems already implemented.
+
+
+## Added deterministic gameplay and runtime modules
+
+| Capability | Evidence | Boundary |
+|---|---|---|
+| Host-normalized input events, device generations, action binding, axis arbitration and SOCD | `engine/hyr/src/input.c`, `engine/hyr/include/hyr/hyr_input.h` | No raw HID polling; a host submits timestamped events |
+| Motion command recognition | `hyr_input_motion_matches` | Tick history for QCF/QCB/DP and charge motions; command policy remains game-configurable |
+| Data-driven fighting-game move phases | `hyr_combat.c`, `hyr_combat.h` | Bounded move table; consuming game owns moves, health, rounds and balance |
+| Hitbox/hurtbox contact, pushbox separation and clash/trade receipts | `hyr_combat.c` | Fixed-point axis-aligned geometry; not a full 3D character controller |
+| Guard, hitstop, hitstun, blockstun, knockdown and cancel-class admission | `hyr_combat.c` | Combat events are emitted in a caller-provided bounded buffer |
+| Utility action scoring and deterministic tie-breaking | `hyr_ai.c`, `hyr_ai.h` | Bounded feature planner, not a full behavior-tree authoring system |
+| Fixed-capacity particle pool and tick simulation | `hyr_particles.c`, `hyr_particles.h` | 1,024 slots, Q16.16 integration, seeded spawn and atomic overflow handling |
+| Group-follow camera rig | `hyr_camera_rig.c`, `hyr_camera_rig.h` | Viewport-fit zoom, deadzone, smoothing, bounds and deterministic shake |
+| Deterministic system dependency graph | `hyr_system_graph.c`, `hyr_system_graph.h` | Stable topological ordering and resource-conflict batches; host owns actual worker execution |
+
+## Test additions
+
+`engine/hyr/tests/test_runtime_expansion.c` exercises input history and device generations, charge/SOCD recognition, combat hit/block/clash/pushbox behavior, short-event-buffer atomicity, utility AI selection/cooldown/tie determinism, particle lifetime and overflow, camera framing/shake, and system ordering/cycle rejection.
+
+The existing `hyr_pack.c` / `hyr_pack.h` implementation remains the authoritative HYRPAK1 cooker and streaming reader; this expansion does not add a competing pack format. Existing editor bridge, replay, and Linux host modules are retained and integrated in the same CMake target list.

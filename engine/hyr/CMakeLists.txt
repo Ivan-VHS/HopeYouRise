@@ -17,6 +17,13 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 add_library(hyr STATIC
     src/hyr.c
+    src/scene.c
+    src/input.c
+    src/hyr_combat.c
+    src/hyr_ai.c
+    src/hyr_particles.c
+    src/hyr_camera_rig.c
+    src/hyr_system_graph.c
     src/render.c
     src/render_plus.c
     src/animation.c
@@ -151,6 +158,7 @@ if(BUILD_TESTING)
         test_hyr_physics
         test_hyr_replay
         test_hyr_rollback
+        test_runtime_expansion
     )
         add_executable(${test_name} tests/${test_name}.c)
         target_link_libraries(${test_name} PRIVATE hyr)
