@@ -1,0 +1,3 @@
+import test from"node:test";import assert from"node:assert/strict";import{readFileSync}from"node:fs";const c=JSON.parse(readFileSync(new URL("../reaper-runtime.adoption.v1.json",import.meta.url),"utf8"));
+test("Reaper is mandatory and five format routes are complete",()=>{assert.equal(c.runtime_authority.mandatory,true);assert.deepEqual(Object.keys(c.format_routes).sort(),[".gdr",".ka",".most",".opl",".ptl"]);for(const r of Object.values(c.format_routes))assert.ok(Array.isArray(r.check_argv)&&r.check_argv.length>0);});
+test("engine fixed-step runtime stays native and deterministic",()=>{assert.equal(c.host_boundary.simulation_hot_path_owned_by,"HopeYouRise C17 runtime");assert.equal(c.host_boundary.general_runtime_in_fixed_step_loop,false);});

@@ -1,0 +1,8 @@
+import{readFileSync}from"node:fs";import{resolve}from"node:path";import{fileURLToPath}from"node:url";
+const root=resolve(fileURLToPath(new URL("..",import.meta.url)));const c=JSON.parse(readFileSync(resolve(root,"reaper-runtime.adoption.v1.json"),"utf8"));const exp={".ptl":"pytyliki",".opl":"opl",".ka":"reaper",".gdr":"godra",".most":"reaper"};const errs=[];const fail=m=>errs.push(m);
+if(c.schema!=="ivhs.reaper.runtime-consumer.v1")fail("unsupported Reaper contract schema");if(c.runtime_authority?.name!=="Reaper"||c.runtime_authority?.mandatory!==true||c.runtime_authority?.fallback!=="forbidden")fail("Reaper must be mandatory with no fallback");
+if(!c.project_role?.id||!c.project_role?.responsibility)fail("engine role missing");for(const[e,a]of Object.entries(exp)){const r=c.format_routes?.[e];if(!r||r.adapter!==a||!r.profile||!r.purpose||!r.execution_boundary||!Array.isArray(r.check_argv)||r.check_argv.length===0)fail(`invalid route ${e}`);}
+if(Object.keys(c.format_routes??{}).sort().join("|")!==Object.keys(exp).sort().join("|"))fail("required format set mismatch");
+if(c.host_boundary?.simulation_hot_path_owned_by!=="HopeYouRise C17 runtime"||c.host_boundary?.general_runtime_in_fixed_step_loop!==false)fail("C17 simulation boundary missing");
+for(const r of Object.values(c.format_routes??{})){if(r.check_argv?.some(x=>typeof x!=="string"||x.length===0))fail("invalid adapter argv");}
+if(errs.length){for(const e of errs)process.stderr.write(`REAPER-HYR-E001: ${e}\n`);process.exitCode=1;}else process.stdout.write("HopeYouRise Reaper runtime contract verified; deterministic C17 engine boundary preserved.\n");
