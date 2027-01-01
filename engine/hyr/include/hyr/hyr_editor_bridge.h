@@ -3,12 +3,13 @@
 
 #include "hyr/hyr_physics.h"
 #include "hyr/hyr_scene.h"
+#include "hyr/hyr_vfx.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define HYR_EDITOR_BRIDGE_ABI_VERSION 1u
+#define HYR_EDITOR_BRIDGE_ABI_VERSION 2u
 
 typedef struct HyrEditorSession HyrEditorSession;
 
@@ -79,6 +80,13 @@ HyrStatus hyr_editor_entity_list(
     HyrEditorEntityInfo *out_entities,
     size_t capacity,
     size_t *out_required);
+
+/* VFX preview state is separate from HyrWorld and is not scene-serialized. */
+HyrStatus hyr_editor_vfx_emit_burst(
+    HyrEditorSession *session, const HyrVfxEmitterConfig *config, uint32_t count);
+HyrStatus hyr_editor_vfx_get_info(
+    const HyrEditorSession *session, HyrVfxInfo *out_info);
+HyrStatus hyr_editor_vfx_clear(HyrEditorSession *session);
 
 HyrStatus hyr_editor_undo(HyrEditorSession *session);
 HyrStatus hyr_editor_redo(HyrEditorSession *session);
