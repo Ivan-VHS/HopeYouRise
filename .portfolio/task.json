@@ -31,8 +31,10 @@
     "editor/HyrEditor/.gitignore",
     "editor/HyrEditor/App.axaml",
     "editor/HyrEditor/App.axaml.cs",
-    "editor/HyrEditor/Program.cs"
+    "editor/HyrEditor/Program.cs",
+    ".github/workflows/contract-evidence-release.yml",
+    ".github/workflows/engine-ci.yml"
   ],
-  "evidence": "The existing C17 runtime and Zig 0.17.1 conformance remain canonical. PR #6 adds ABI v1, native editor-session tests and a C# / .NET 10 / Avalonia authoring shell. Q16.16 inspector conversion rejects non-finite values and rounded int32 overflow. All 13 Reaper portfolio rows contain role-specific editor deliverables. C17/ASan/UBSan/CTest, Zig, .NET and portfolio workflow results remain pending exact-head observation; status is implemented, not verified.",
+  "evidence": "The native C17 editor ABI, C# / Avalonia desktop shell and 13-repository portfolio participation are merged. Portfolio participation workflow passed on main. The contract evidence check exposed a stale prototype-domain assertion, and the legacy matrix workflow exposed a stale-SHA checkout on Windows; both workflow contracts are corrected in this revision. Native, Zig and .NET build results remain pending or must be rechecked on this exact commit.",
   "status": "implemented"
 }

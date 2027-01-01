@@ -48,7 +48,7 @@ jobs:
             and .portfolio_contract.participates_in_every_task == true
             and .portfolio_contract.local_contribution_required == true
             and (.portfolio_contract.minimum_deliverables | length >= 5)
-            and .workstream.domain == "portfolio-incubation-and-acceptance-evidence"
+            and .workstream.domain == "reusable-game-engine-and-editor"
             and (.workstream.owned_capabilities | length >= 3)
             and (.workstream.expected_outputs | length >= 4)
           ' .omni-repo/manifest.json >/dev/null
