@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-zig-native-profile",
+  "task_id": "2027-01-01-hyr-replay-zig-foundation",
   "repository": "Ivan-VHS/HopeYouRise",
-  "contribution": "Maintain the canonical C17 HYR simulation runtime and Zig numerical conformance module, and connect the same runtime to a C# / Avalonia desktop editor through a versioned, bounded C ABI while preserving all 13 portfolio ownership boundaries.",
+  "contribution": "Maintain the canonical C17 HYR runtime, Zig numerical/build integration and C# / Avalonia editor host while adding a bounded, revision-aware persistent replay envelope and preserving the 13-repository ownership boundaries.",
   "deliverables": [
     "engine/hyr/zig/src/hyr.zig",
     "engine/hyr/zig/README.md",
@@ -33,8 +33,14 @@
     "editor/HyrEditor/App.axaml.cs",
     "editor/HyrEditor/Program.cs",
     ".github/workflows/contract-evidence-release.yml",
-    ".github/workflows/engine-ci.yml"
+    ".github/workflows/engine-ci.yml",
+    "engine/hyr/include/hyr/hyr_replay.h",
+    "engine/hyr/src/replay.c",
+    "engine/hyr/tests/test_hyr_replay.c",
+    "build.zig",
+    "docs/REPLAY_ENVELOPE_V1.md",
+    "docs/DETERMINISM_AND_REPLAY.md"
   ],
-  "evidence": "The native C17 editor ABI, C# / Avalonia desktop shell and 13-repository portfolio participation are merged. Portfolio participation workflow passed on main. The contract evidence check exposed a stale prototype-domain assertion, and the legacy matrix workflow exposed a stale-SHA checkout on Windows; both workflow contracts are corrected in this revision. Native, Zig and .NET build results remain pending or must be rechecked on this exact commit.",
+  "evidence": "The native C17 editor ABI, C# / Avalonia desktop shell and 13-repository portfolio participation are merged. Portfolio participation workflow passed on main. The contract evidence check exposed a stale prototype-domain assertion, and the legacy matrix workflow exposed a stale-SHA checkout on Windows; both workflow contracts are corrected in this revision. Native, Zig and .NET build results remain pending or must be rechecked on this exact commit. Replay implementation files are present on main with the expected blob identities; focused strict-C17 and ASan/UBSan replay tests passed. This task's replay section has been added to IMPLEMENTATION_STATUS. Full CMake/CTest, Reaper replay-policy conformance and Zig 0.17.1 build/test remain pending on an exact CI head.",
   "status": "implemented"
 }
