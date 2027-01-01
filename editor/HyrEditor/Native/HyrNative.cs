@@ -403,6 +403,13 @@ internal sealed class HyrEditorSession : IDisposable
 
     public HyrEditorSession(ulong worldId, uint tickHz)
     {
+        if (Marshal.SizeOf<HyrScene3DTransform>() != 40 ||
+            Marshal.SizeOf<HyrScene3DMaterial>() != 80 ||
+            Marshal.SizeOf<HyrScene3DEntity>() != 192)
+        {
+            throw new InvalidOperationException("Managed 3D interop layout does not match the native ABI.");
+        }
+
         if (HyrNative.AbiVersion() != 1u)
         {
             throw new InvalidOperationException("Unsupported HYR editor bridge ABI version.");
