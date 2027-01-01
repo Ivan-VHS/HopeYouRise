@@ -1,0 +1,51 @@
+# Reaper local provider adapter v1: HopeYouRise deterministic gameplay adapter
+# This facade dispatches only to existing HopeYouRise functions; it does not copy their logic.
+import "../integrations/reaper/games/fighter_core.rpr" as fighter
+import "../integrations/reaper/applications/combat.rpr" as combat
+
+export craft provider_descriptor() {
+    yield {
+        "schema": "vhs.local-provider.v1",
+        "provider_id": "hope-you-rise",
+        "repository": "Ivan-VHS/HopeYouRise",
+        "adapter_abi": "reaper-polyglot-adapter.v1",
+        "transport": "reaper-provider-framed-json.v1",
+        "qualification_status": "pending_native_execution",
+        "operations": [{"id":"fighter.move-valid","function_id":"hy_fighter_move_valid","argument_count":1,"effect":"gameplay.validate","capability":"gameplay.policy"},{"id":"fighter.attack-phase","function_id":"hy_fighter_attack_phase","argument_count":2,"effect":"gameplay.simulate","capability":"gameplay.policy"},{"id":"fighter.guard-covers","function_id":"hy_fighter_guard_covers","argument_count":2,"effect":"gameplay.simulate","capability":"gameplay.policy"},{"id":"combat.intent-valid","function_id":"hope_you_rise_intent_valid","argument_count":2,"effect":"gameplay.validate","capability":"gameplay.policy"},{"id":"combat.contact-valid","function_id":"hope_you_rise_contact_valid","argument_count":2,"effect":"gameplay.validate","capability":"gameplay.policy"},{"id":"combat.action-valid","function_id":"hope_you_rise_action_valid","argument_count":1,"effect":"gameplay.validate","capability":"gameplay.policy"},{"id":"combat.profile-valid","function_id":"hope_you_rise_profile_valid","argument_count":4,"effect":"gameplay.validate","capability":"gameplay.policy"}]
+    }
+}
+
+export craft provider_call(operation, args) {
+    when kind(operation) != "text" or kind(args) != "list" {
+        yield ["ERR", "HOPE_YOU_RISE_PROVIDER_INVALID_ARGUMENTS"]
+    }
+    when operation == "fighter.move-valid" {
+        when size(args) != 1 { yield ["ERR", "HOPE_YOU_RISE_PROVIDER_ARGUMENT_COUNT"] }
+        yield fighter["hy_fighter_move_valid"](args[0])
+    }
+    when operation == "fighter.attack-phase" {
+        when size(args) != 2 { yield ["ERR", "HOPE_YOU_RISE_PROVIDER_ARGUMENT_COUNT"] }
+        yield fighter["hy_fighter_attack_phase"](args[0], args[1])
+    }
+    when operation == "fighter.guard-covers" {
+        when size(args) != 2 { yield ["ERR", "HOPE_YOU_RISE_PROVIDER_ARGUMENT_COUNT"] }
+        yield fighter["hy_fighter_guard_covers"](args[0], args[1])
+    }
+    when operation == "combat.intent-valid" {
+        when size(args) != 2 { yield ["ERR", "HOPE_YOU_RISE_PROVIDER_ARGUMENT_COUNT"] }
+        yield combat["hope_you_rise_intent_valid"](args[0], args[1])
+    }
+    when operation == "combat.contact-valid" {
+        when size(args) != 2 { yield ["ERR", "HOPE_YOU_RISE_PROVIDER_ARGUMENT_COUNT"] }
+        yield combat["hope_you_rise_contact_valid"](args[0], args[1])
+    }
+    when operation == "combat.action-valid" {
+        when size(args) != 1 { yield ["ERR", "HOPE_YOU_RISE_PROVIDER_ARGUMENT_COUNT"] }
+        yield combat["hope_you_rise_action_valid"](args[0])
+    }
+    when operation == "combat.profile-valid" {
+        when size(args) != 4 { yield ["ERR", "HOPE_YOU_RISE_PROVIDER_ARGUMENT_COUNT"] }
+        yield combat["hope_you_rise_profile_valid"](args[0], args[1], args[2], args[3])
+    }
+    yield ["ERR", "HOPE_YOU_RISE_PROVIDER_UNKNOWN_OPERATION"]
+}
