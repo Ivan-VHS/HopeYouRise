@@ -2,6 +2,7 @@
 
 - ARCHITECTURE.md — ownership, runtime layers and 2D/2.5D/3D model.
 - IMPLEMENTATION_STATUS.md — implemented code, partial providers and open qualification gates.
+- HYR_ZIG_NATIVE_PROFILE_V1.md — C17/Zig ownership, Q16.16 conformance, and Python-free archive policy.
 - ROADMAP_0_TO_100.md — consolidated staged capability roadmap.
 - DETERMINISM_AND_REPLAY.md — authoritative tick, input, state digest and rollback rules.
 - FIGHTING_GAME_PROFILE.md — optional real-time fighting-game profile and related gameplay research.
