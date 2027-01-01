@@ -179,6 +179,107 @@
             BorderBrush="#27313D"
             BorderThickness="0,1,0,0">
       <TabControl>
+        <TabItem Header="3D SCENE">
+          <Grid ColumnDefinitions="236,*,Auto" Margin="12" ColumnSpacing="14">
+            <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*,Auto">
+              <TextBlock Text="3D HIERARCHY" FontSize="9" FontWeight="Bold" Foreground="#82909E" />
+              <TextBlock x:Name="Scene3DCountText" Grid.Row="1" Text="0 ENTITIES · 0 MATERIALS"
+                         Margin="0,8,0,6" FontSize="9" Foreground="#FFD400" />
+              <ListBox x:Name="Scene3DEntityList" Grid.Row="2" SelectionMode="Single" />
+              <StackPanel Grid.Row="3" Spacing="6" Margin="0,8,0,0">
+                <Button x:Name="Add3DEntityButton" Classes="primary" Content="+ ENTITY" />
+                <Button x:Name="Delete3DEntityButton" Content="DELETE SELECTED" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                  <Button x:Name="Save3DSceneButton" Content="SAVE 3D" />
+                  <Button x:Name="Load3DSceneButton" Grid.Column="1" Content="OPEN 3D" />
+                </Grid>
+              </StackPanel>
+            </Grid>
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+              <StackPanel Spacing="10">
+                <TextBlock Text="3D ENTITY INSPECTOR" FontSize="9" FontWeight="Bold" Foreground="#82909E" />
+                <Border Background="#171F29" Padding="9" CornerRadius="4">
+                  <StackPanel Spacing="3">
+                    <TextBlock x:Name="Scene3DSelectedText" Text="No 3D entity selected"
+                               FontSize="12" FontWeight="Bold" />
+                    <TextBlock x:Name="Scene3DComponentMaskText" Text="Components: none"
+                               FontSize="9" Foreground="#8995A3" />
+                  </StackPanel>
+                </Border>
+
+                <TextBlock Text="TRANSFORM · POSITION / QUATERNION / SCALE"
+                           FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
+                <Grid ColumnDefinitions="28,*,28,*,28,*" RowDefinitions="Auto,Auto,Auto"
+                      ColumnSpacing="6" RowSpacing="5">
+                  <TextBlock Text="PX" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
+                  <TextBox x:Name="Scene3DPositionXBox" />
+                  <TextBlock Grid.Column="2" Text="PY" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
+                  <TextBox x:Name="Scene3DPositionYBox" Grid.Column="3" />
+                  <TextBlock Grid.Column="4" Text="PZ" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
+                  <TextBox x:Name="Scene3DPositionZBox" Grid.Column="5" />
+
+                  <TextBlock Grid.Row="1" Text="QX" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
+                  <TextBox x:Name="Scene3DRotationXBox" Grid.Row="1" Grid.Column="1" />
+                  <TextBlock Grid.Row="1" Grid.Column="2" Text="QY" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
+                  <TextBox x:Name="Scene3DRotationYBox" Grid.Row="1" Grid.Column="3" />
+                  <TextBlock Grid.Row="1" Grid.Column="4" Text="QZ" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
+                  <TextBox x:Name="Scene3DRotationZBox" Grid.Row="1" Grid.Column="5" />
+
+                  <TextBlock Grid.Row="2" Text="SX" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
+                  <TextBox x:Name="Scene3DScaleXBox" Grid.Row="2" Grid.Column="1" />
+                  <TextBlock Grid.Row="2" Grid.Column="2" Text="SY" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
+                  <TextBox x:Name="Scene3DScaleYBox" Grid.Row="2" Grid.Column="3" />
+                  <TextBlock Grid.Row="2" Grid.Column="4" Text="SZ" VerticalAlignment="Center" FontSize="9" Foreground="#8995A3" />
+                  <TextBox x:Name="Scene3DScaleZBox" Grid.Row="2" Grid.Column="5" />
+                </Grid>
+                <Button x:Name="Apply3DTransformButton" Content="APPLY TRANSFORM" />
+
+                <Border Height="1" Background="#27313D" />
+                <TextBlock Text="COMPONENTS" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
+                <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+                  <Button x:Name="Add3DMeshButton" Content="+ MESH" />
+                  <Button x:Name="Add3DCameraButton" Grid.Column="1" Content="+ CAMERA" />
+                  <Button x:Name="Add3DLightButton" Grid.Column="2" Content="+ LIGHT" />
+                  <Button x:Name="Add3DBodyButton" Grid.Row="1" Content="+ RIGID BODY" />
+                  <Button x:Name="Remove3DMeshButton" Grid.Row="1" Grid.Column="1" Content="− MESH" />
+                  <Button x:Name="Remove3DBodyButton" Grid.Row="1" Grid.Column="2" Content="− BODY" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="7">
+                  <TextBlock Text="MESH ASSET" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DMeshAssetBox" Grid.Column="1" Text="1" />
+                  <TextBlock Text="MATERIAL" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DMaterialIndexBox" Grid.Column="3" Text="0" />
+                </Grid>
+
+                <Border Height="1" Background="#27313D" />
+                <TextBlock Text="PBR MATERIAL · METALLIC / ROUGHNESS"
+                           FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
+                <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*" RowDefinitions="Auto,Auto"
+                      ColumnSpacing="6" RowSpacing="5">
+                  <TextBlock Text="RED" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBaseColorRBox" />
+                  <TextBlock Grid.Column="2" Text="GREEN" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBaseColorGBox" Grid.Column="3" />
+                  <TextBlock Grid.Column="4" Text="BLUE" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBaseColorBBox" Grid.Column="5" />
+                  <TextBlock Grid.Row="1" Text="METAL" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DMetallicBox" Grid.Row="1" Grid.Column="1" />
+                  <TextBlock Grid.Row="1" Grid.Column="2" Text="ROUGH" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DRoughnessBox" Grid.Row="1" Grid.Column="3" />
+                  <TextBlock Grid.Row="1" Grid.Column="4" Text="NORM" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DNormalScaleBox" Grid.Row="1" Grid.Column="5" />
+                </Grid>
+                <Button x:Name="Apply3DMaterialButton" Content="APPLY / CREATE MATERIAL" />
+                <TextBlock x:Name="Scene3DDocumentStatusText" Text="3D document is separate from the 2D scene."
+                           FontSize="9" Foreground="#8995A3" TextWrapping="Wrap" />
+                <Border Background="#171F29" Padding="9" CornerRadius="4">
+                  <TextBlock Text="GPU PREVIEW NOT AVAILABLE YET. This tab edits the live validated 3D document. The viewport becomes available when a real Vulkan or WebGPU provider is integrated; no fake preview is rendered."
+                             FontSize="9" Foreground="#AAB4BF" TextWrapping="Wrap" />
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
         <TabItem Header="CONSOLE">
           <Grid RowDefinitions="Auto,*" Margin="12">
             <TextBlock Text="EDITOR OUTPUT" FontSize="9" Foreground="#82909E" />
