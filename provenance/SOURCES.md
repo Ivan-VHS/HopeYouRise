@@ -40,3 +40,8 @@ The runtime files in engine/hyr/ are direct source snapshots. Their source path 
 ## Status semantics
 
 The source tree is a consolidation snapshot, not a claim that upstream CI was green on the target commit. The target CMake test wiring and CI workflow are new and must run before this import is marked verified.
+
+
+## Potreby version compatibility guard
+
+Potreby's existing integration notes pin a vendor snapshot from Reaper revision dbb58c87842de138f8ffad817e0806491649899b. This repository imports the standalone C17 runtime snapshot from Reaper revision f1dd48377460c7ea7e2ebce82288191e0d8aec23. These source revisions are not assumed ABI-compatible. Keep the Potreby adapter and its vendor snapshot pinned until a public-header/API diff and Potreby replay/conformance tests qualify an upgrade.
