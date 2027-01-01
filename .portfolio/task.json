@@ -9,6 +9,7 @@
     ".zigversion",
     ".github/workflows/zig.yml",
     "engine/hyr/CMakeLists.txt",
+    "README.md",
     "docs/HYR_ZIG_NATIVE_PROFILE_V1.md",
     "docs/IMPLEMENTATION_STATUS.md",
     "scripts/build_portfolio_bundle.sh",
@@ -16,6 +17,6 @@
     "portfolio/README.md",
     ".github/workflows/portfolio-bundle.yml"
   ],
-  "evidence": "Zig conformance module and tests were committed (75a14c5aac6bbdc657c4d9871bfa3e214463f652b54fafe199cd060d09e89f1c); CMake Zig integration (e8803a3f9f7f4e09fbc52bbd166c0b9ace89d17f96710f8b53ba789af32196e2); Python-excluding archive builder, 13-repository input manifest and CI artifact workflow committed (script c9c2a70b2d061c11a496e870c99daaefb48f5f0ef621a28fbaf4e6890cf10ddd, workflow ae8693bfeec629ddcc029f5aa885854139aed915667f7e73df288804d9bd4ac4). C17/Zig and bundle workflows were queued on the latest push; the local execution environment has no Zig compiler and no outbound network. Archive publication and CI results remain pending.",
+  "evidence": "Zig source and six conformance tests are on main; latest formatting pass commit b8875a446cbb4a8c7aa27b8abf34f82cb0ce67df5f20e6b8be9dd2e0d323f166. CMake Zig test integration commit e8803a3f9f7f4e09fbc52bbd166c0b9ace89d17f96710f8b53ba789af32196e2. Python-excluding bundle builder final sparse-checkout fix commit c9c2a70b2d061c11a496e870c99daaefb48f5f0ef621a28fbaf4e6890cf10ddd; input manifest commit d9a32baa569c8e5eb81a28f0a3a018299a5377e6f22acaa1c4ce90b284bc58d6; bundle workflow commit ae8693bfeec629ddcc029f5aa885854139aed915667f7e73df288804d9bd4ac4. Root README and archive documentation updated. All source artifacts and 13 local portfolio records are committed. GitHub Actions C17/Zig/archive runs remain pending as last observed; archive publication and final Reaper portfolio gate are not yet verified.",
   "status": "implemented"
 }
