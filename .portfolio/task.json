@@ -1,13 +1,14 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-dak-anthem-mobile-os-platform",
+  "task_id": "2027-01-01-application-modularization",
   "repository": "Ivan-VHS/HopeYouRise",
-  "contribution": "Specify a bounded mobile host bridge allowing the reusable C17 game engine to consume DAK Anthem surfaces, normalized input, monotonic time, audio endpoints and lifecycle events without taking ownership of OS drivers or app permissions.",
+  "contribution": "Establish a reusable-engine-specific modular target map for HopeYouRise: preserve the complete public C17 engine API, give core runtime capabilities canonical module owners, keep consuming-game content outside the engine, preserve scenes/replays/settings/history and gate legacy removal on consumer inventory, ABI/determinism parity and rollback.",
   "deliverables": [
-    "docs/DAK_ANTHEM_ENGINE_HOST_BRIDGE_V1.md",
-    "docs/DAK_ANTHEM_ENGINE_HOST_BRIDGE_V1.schema.json",
+    "docs/APPLICATION_MODULARIZATION_V1.md",
+    "config/application-modules.v1.json",
+    ".portfolio/history/2027-01-01-dak-anthem-mobile-os-platform.json",
     ".portfolio/task.json"
   ],
-  "evidence": "HYR mobile host bridge contract and schema committed to main: document 5f9f6b92f7b434ab7302013ceb3c7e526abc949c017e2081fc39175cddfe5678 and schema 1a82f176be902c38900e32ea0f0bd622a63f6a6f3c12c7e77c8817be22e24e4a. No running mobile backend was added to the game engine.",
+  "evidence": "The HopeYouRise engine module map, C17 API/data preservation contract and migration/cleanup gates are committed on feat/modular-apps-20270101. Previous portfolio task metadata is retained in the history archive. Source extraction, external game consumer audit, ABI/determinism parity and physical cleanup remain later gated phases.",
   "status": "implemented"
 }
