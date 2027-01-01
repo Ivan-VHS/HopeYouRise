@@ -1,4 +1,4 @@
-import "../src/integrations/reaper/games/rift_warden/engine_bridge.rpr" as bridge
+import "../../src/integrations/reaper/games/rift_warden/engine_bridge.rpr" as bridge
 
 make snapshot := [
     "hyr.rift-warden.snapshot.v1", 7, 120, 60,
