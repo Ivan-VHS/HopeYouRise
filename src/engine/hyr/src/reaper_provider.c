@@ -286,6 +286,8 @@ HYR_REAPER_EXPORT ReaperEcosystemStatus rpr_hope_you_rise_provider_v1(
         return REAPER_ECOSYSTEM_INVALID_ARGUMENT;
     }
 
+    context->rollback_ready = 0U;
+    memset(&context->rollback, 0, sizeof(context->rollback));
     memset(out_descriptor, 0, sizeof(*out_descriptor));
     out_descriptor->abi_version = REAPER_ECOSYSTEM_PROVIDER_ABI_VERSION;
     out_descriptor->struct_size = (uint32_t)sizeof(*out_descriptor);
