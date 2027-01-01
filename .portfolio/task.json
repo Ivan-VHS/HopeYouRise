@@ -1,11 +1,17 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-engine-consolidation",
+  "task_id": "2027-01-01-hyr-zig-native-profile",
   "repository": "Ivan-VHS/HopeYouRise",
-  "contribution": "Consolidate the standalone bounded HYR C17 runtime, native tests, Reaper policy snapshots, staged 2D/2.5D/3D roadmap and explicit Duck/Potreby/VentuSample integration boundaries in the canonical engine repository.",
+  "contribution": "Add a native Zig 0.17.1 conformance layer for the authoritative C17 HYR numerical and AABB contracts, wire optional CMake/CI checks, and exclude Python from the HopeYouRise bundle without deleting code in other repositories.",
   "deliverables": [
-    "docs/HYR_ENGINE_PORTFOLIO_DELIVERY_V1.md"
+    "engine/hyr/zig/src/hyr.zig",
+    "engine/hyr/zig/README.md",
+    ".zigversion",
+    ".github/workflows/zig.yml",
+    "engine/hyr/CMakeLists.txt",
+    "docs/HYR_ZIG_NATIVE_PROFILE_V1.md",
+    "docs/IMPLEMENTATION_STATUS.md"
   ],
-  "evidence": "GitHub artifact commit b7f4a9b05bd5633b8a30c21e0b08555badfe7a62a25bcc91fd35abe87e716244 created docs/HYR_ENGINE_PORTFOLIO_DELIVERY_V1.md on the repository default branch; task manifest is updated separately. Local task CI and the global portfolio gate have not yet been observed.",
+  "evidence": "Zig source, module README, toolchain pin, native workflow and profile were committed to main; CMake and status documentation updated. The local environment did not contain the Zig compiler, so zig fmt/zig test and the new GitHub Actions run remain pending.",
   "status": "implemented"
 }
