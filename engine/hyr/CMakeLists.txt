@@ -232,6 +232,13 @@ if(BUILD_TESTING)
             CXX_STANDARD_REQUIRED ON
             CXX_EXTENSIONS OFF
         )
+        if(MSVC)
+            target_compile_options(test_physics3d PRIVATE /W4 /UNDEBUG)
+        else()
+            target_compile_options(test_physics3d PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+            )
+        endif()
         add_test(NAME hyr-test_physics3d COMMAND test_physics3d)
     endif()
 
