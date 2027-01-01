@@ -6,7 +6,22 @@
 struct HyrEditorSession {
     HyrWorld world;
     HyrSceneEditor editor;
+    HyrVfxSystem vfx;
 };
+
+static HyrStatus map_vfx_status(HyrVfxStatus status)
+{
+    switch (status) {
+    case HYR_VFX_OK: return HYR_OK;
+    case HYR_VFX_INVALID: return HYR_INVALID;
+    case HYR_VFX_CAPACITY: return HYR_CAPACITY;
+    case HYR_VFX_STALE: return HYR_STALE;
+    case HYR_VFX_BUFFER_SMALL: return HYR_BUFFER_SMALL;
+    case HYR_VFX_OVERFLOW: return HYR_OVERFLOW;
+    case HYR_VFX_NOT_FOUND: return HYR_INVALID;
+    default: return HYR_INVALID;
+    }
+}
 
 static size_t active_entity_count(const HyrWorld *world)
 {
@@ -40,6 +55,10 @@ HyrStatus hyr_editor_session_create(
     if (status == HYR_OK) {
         status = hyr_scene_editor_init(&session->editor, &session->world);
     }
+    if (status == HYR_OK) {
+        status = map_vfx_status(hyr_vfx_init(
+            &session->vfx, tick_hz, world_id ^ UINT64_C(0x4859525f56465831)));
+    }
     if (status != HYR_OK) {
         free(session);
         return status;
@@ -71,7 +90,10 @@ HyrStatus hyr_editor_new_scene(HyrEditorSession *session)
     tick_hz = session->world.tick_hz;
     status = hyr_world_init(&session->world, next_world_id, tick_hz);
     if (status != HYR_OK) return status;
-    return hyr_scene_editor_init(&session->editor, &session->world);
+    status = hyr_scene_editor_init(&session->editor, &session->world);
+    if (status != HYR_OK) return status;
+    return map_vfx_status(hyr_vfx_init(
+        &session->vfx, tick_hz, next_world_id ^ UINT64_C(0x4859525f56465831)));
 }
 
 HyrStatus hyr_editor_session_info(
@@ -281,7 +303,11 @@ HyrStatus hyr_editor_scene_load(
     (void)state_hash;
 
     session->world = staged;
-    return hyr_scene_editor_init(&session->editor, &session->world);
+    status = hyr_scene_editor_init(&session->editor, &session->world);
+    if (status != HYR_OK) return status;
+    return map_vfx_status(hyr_vfx_init(
+        &session->vfx, session->world.tick_hz,
+        session->world.world_id ^ UINT64_C(0x4859525f56465831)));
 }
 
 HyrStatus hyr_editor_advance(
@@ -294,7 +320,7 @@ HyrStatus hyr_editor_advance(
     if (session == NULL || out_report == NULL || out_physics_report == NULL) {
         return HYR_INVALID;
     }
-    return hyr_physics_advance(
+    HyrStatus status = hyr_physics_advance(
         &session->world,
         elapsed_ns,
         max_steps,
@@ -303,6 +329,56 @@ HyrStatus hyr_editor_advance(
         HYR_Q16_ONE * 4 / 5,
         out_report,
         out_physics_report);
+    if (status != HYR_OK) return status;
+
+    /* Presentation effects cannot veto a committed gameplay/world advance. */
+    if (hyr_vfx_step(&session->vfx, out_report->steps) != HYR_VFX_OK) {
+        hyr_vfx_clear(&session->vfx);
+    }
+    return HYR_OK;
+}
+
+static uint32_t blend_particle_argb(uint32_t destination, uint32_t source)
+{
+    const uint32_t source_alpha = source >> 24;
+    const uint32_t destination_alpha = destination >> 24;
+    const uint32_t inverse_alpha = 255u - source_alpha;
+    const uint32_t output_alpha = source_alpha +
+        (destination_alpha * inverse_alpha + 127u) / 255u;
+    uint32_t red_premultiplied;
+    uint32_t green_premultiplied;
+    uint32_t blue_premultiplied;
+
+    if (output_alpha == 0u) return 0u;
+    red_premultiplied = ((source >> 16) & 255u) * source_alpha +
+        ((((destination >> 16) & 255u) * destination_alpha * inverse_alpha + 127u) / 255u);
+    green_premultiplied = ((source >> 8) & 255u) * source_alpha +
+        ((((destination >> 8) & 255u) * destination_alpha * inverse_alpha + 127u) / 255u);
+    blue_premultiplied = (source & 255u) * source_alpha +
+        (((destination & 255u) * destination_alpha * inverse_alpha + 127u) / 255u);
+    return (output_alpha << 24) |
+        (((red_premultiplied + output_alpha / 2u) / output_alpha) << 16) |
+        (((green_premultiplied + output_alpha / 2u) / output_alpha) << 8) |
+        ((blue_premultiplied + output_alpha / 2u) / output_alpha);
+}
+
+static void render_particle_square(
+    HyrSurface destination, int64_t x, int64_t y, int64_t size, uint32_t color)
+{
+    const int64_t left = x < 0 ? 0 : x;
+    const int64_t top = y < 0 ? 0 : y;
+    const int64_t right = x + size > destination.width
+        ? destination.width : x + size;
+    const int64_t bottom = y + size > destination.height
+        ? destination.height : y + size;
+    if (left >= right || top >= bottom) return;
+    for (int64_t py = top; py < bottom; ++py) {
+        for (int64_t px = left; px < right; ++px) {
+            const size_t offset = (size_t)py * destination.pitch_pixels + (size_t)px;
+            destination.pixels[offset] =
+                blend_particle_argb(destination.pixels[offset], color);
+        }
+    }
 }
 
 HyrStatus hyr_editor_render(
@@ -316,7 +392,50 @@ HyrStatus hyr_editor_render(
     uint32_t clear_argb)
 {
     HyrSurface surface;
+    HyrParticleDraw draws[HYR_PARTICLE_MAX_CAPACITY];
+    size_t draw_count = 0u;
+    HyrStatus status;
     if (session == NULL || pixels == NULL) return HYR_INVALID;
     surface = (HyrSurface){pixels, buffer_bytes, width, height, pitch_pixels};
-    return hyr_render(&session->world, surface, camera, clear_argb);
+    status = hyr_render(&session->world, surface, camera, clear_argb);
+    if (status != HYR_OK) return status;
+
+    if (hyr_vfx_build_draw_list(
+        &session->vfx, draws, HYR_PARTICLE_MAX_CAPACITY, &draw_count) == HYR_VFX_OK) {
+        for (size_t i = 0u; i < draw_count; ++i) {
+            const HyrParticleDraw *particle = &draws[i];
+            int64_t size = (int64_t)particle->size_q16 * camera.zoom / HYR_Q16_ONE;
+            int64_t x;
+            int64_t y;
+            if (size < 1) size = 1;
+            if (size > 32768) continue;
+            x = ((int64_t)particle->x_q16 - camera.x) * camera.zoom /
+                ((int64_t)HYR_Q16_ONE * HYR_Q16_ONE) - size / 2;
+            y = ((int64_t)particle->y_q16 - camera.y) * camera.zoom /
+                ((int64_t)HYR_Q16_ONE * HYR_Q16_ONE) - size / 2;
+            render_particle_square(surface, x, y, size, particle->color_argb);
+        }
+    }
+    return HYR_OK;
+}
+
+HyrStatus hyr_editor_vfx_emit_burst(
+    HyrEditorSession *session, const HyrVfxEmitterConfig *config, uint32_t count)
+{
+    if (session == NULL) return HYR_INVALID;
+    return map_vfx_status(hyr_vfx_emit_burst(&session->vfx, config, count));
+}
+
+HyrStatus hyr_editor_vfx_get_info(
+    const HyrEditorSession *session, HyrVfxInfo *out_info)
+{
+    if (session == NULL) return HYR_INVALID;
+    return map_vfx_status(hyr_vfx_get_info(&session->vfx, out_info));
+}
+
+HyrStatus hyr_editor_vfx_clear(HyrEditorSession *session)
+{
+    if (session == NULL) return HYR_INVALID;
+    hyr_vfx_clear(&session->vfx);
+    return HYR_OK;
 }
