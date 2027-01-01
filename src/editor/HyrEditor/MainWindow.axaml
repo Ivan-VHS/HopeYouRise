@@ -57,22 +57,23 @@
             BorderBrush="#27313D"
             BorderThickness="0,0,0,1"
             Padding="14,8">
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
         <StackPanel Orientation="Vertical" VerticalAlignment="Center" Spacing="0">
           <TextBlock Text="HOPE YOU RISE" FontSize="14" FontWeight="Bold" LetterSpacing="1.2" />
-          <TextBlock Text="ENGINE STUDIO  /  C17 RUNTIME" FontSize="9" Foreground="#8995A3" />
+          <TextBlock Tag="hyr.engineSubtitle" Text="ENGINE STUDIO  /  C17 RUNTIME" FontSize="9" Foreground="#8995A3" />
         </StackPanel>
-        <TextBlock Grid.Column="1" Text="PROJECT  /  UNTITLED.HYRSCENE"
+        <TextBlock Grid.Column="1" Tag="hyr.project" Text="PROJECT  /  UNTITLED.HYRSCENE"
                    VerticalAlignment="Center" Margin="20,0,0,0"
                    FontSize="10" Foreground="#93A0AE" />
-        <Button x:Name="NewSceneButton" Grid.Column="2" Content="NEW SCENE" />
-        <Button x:Name="SaveSceneButton" Grid.Column="3" Content="SAVE" />
-        <Button x:Name="LoadSceneButton" Grid.Column="4" Content="OPEN" />
-        <Button x:Name="AddEntityButton" Grid.Column="5" Classes="primary" Content="+ SPRITE" />
-        <Button x:Name="DeleteEntityButton" Grid.Column="6" Content="DELETE" />
-        <Button x:Name="UndoButton" Grid.Column="7" Content="UNDO" />
-        <Button x:Name="RedoButton" Grid.Column="8" Content="REDO" />
-        <Button x:Name="PlayButton" Grid.Column="9" Classes="primary" Content="▶ PLAY" />
+        <Button x:Name="NewSceneButton" Grid.Column="2" Tag="hyr.newScene" Content="NEW SCENE" />
+        <Button x:Name="SaveSceneButton" Grid.Column="3" Tag="hyr.save" Content="SAVE" />
+        <Button x:Name="LoadSceneButton" Grid.Column="4" Tag="hyr.open" Content="OPEN" />
+        <Button x:Name="AddEntityButton" Grid.Column="5" Classes="primary" Tag="hyr.addSprite" Content="+ SPRITE" />
+        <Button x:Name="DeleteEntityButton" Grid.Column="6" Tag="hyr.delete" Content="DELETE" />
+        <Button x:Name="UndoButton" Grid.Column="7" Tag="hyr.undo" Content="UNDO" />
+        <Button x:Name="RedoButton" Grid.Column="8" Tag="hyr.redo" Content="REDO" />
+        <Button x:Name="PlayButton" Grid.Column="9" Classes="primary" Tag="hyr.play" Content="▶ PLAY" />
+        <ComboBox x:Name="LocaleSelector" Grid.Column="10" Width="112" VerticalAlignment="Center" />
       </Grid>
     </Border>
 
@@ -82,15 +83,15 @@
             BorderThickness="0,0,1,0"
             Padding="12">
       <Grid RowDefinitions="Auto,Auto,*,Auto">
-        <TextBlock Text="WORLD OUTLINER" FontSize="10" FontWeight="Bold"
+        <TextBlock Tag="hyr.worldOutliner" Text="WORLD OUTLINER" FontSize="10" FontWeight="Bold"
                    Foreground="#9AA6B3" LetterSpacing="1.1" />
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,12,0,7">
-          <TextBlock Text="SCENE OBJECTS" FontSize="9" Foreground="#647282" VerticalAlignment="Center" />
-          <TextBlock x:Name="EntityCountText" Grid.Column="1" Text="0 OBJECTS"
+          <TextBlock Tag="hyr.sceneObjects" Text="SCENE OBJECTS" FontSize="9" Foreground="#647282" VerticalAlignment="Center" />
+          <TextBlock x:Name="EntityCountText" Grid.Column="1" Tag="hyr.objectCount" Text="0 OBJECTS"
                      FontSize="9" Foreground="#FFD400" />
         </Grid>
         <ListBox x:Name="EntityList" Grid.Row="2" SelectionMode="Single" />
-        <TextBlock Grid.Row="3" Text="Generation-qualified handles · fixed-capacity world"
+        <TextBlock Grid.Row="3" Tag="hyr.generationHandles" Text="Generation-qualified handles · fixed-capacity world"
                    TextWrapping="Wrap" FontSize="9" Foreground="#687685" Margin="2,12,2,0" />
       </Grid>
     </Border>
@@ -99,9 +100,9 @@
       <Border Background="#0E141B" BorderBrush="#27313D" BorderThickness="0,0,0,1" Padding="12,0">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <TextBlock Text="2D VIEWPORT" FontSize="10" FontWeight="Bold" LetterSpacing="1.1" />
+            <TextBlock Tag="hyr.viewport" Text="2D VIEWPORT" FontSize="10" FontWeight="Bold" LetterSpacing="1.1" />
             <TextBlock Text="·" Foreground="#637180" />
-            <TextBlock x:Name="ViewportModeText" Text="CPU REFERENCE  /  ARGB8888"
+            <TextBlock x:Name="ViewportModeText" Tag="hyr.cpuReference" Text="CPU REFERENCE  /  ARGB8888"
                        FontSize="9" Foreground="#8995A3" />
           </StackPanel>
           <TextBlock x:Name="ViewportStatusText" Grid.Column="1" Text="960 × 540"
@@ -122,17 +123,17 @@
             Padding="14">
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="12">
-          <TextBlock Text="INSPECTOR" FontSize="10" FontWeight="Bold"
+          <TextBlock Tag="hyr.inspector" Text="INSPECTOR" FontSize="10" FontWeight="Bold"
                      Foreground="#9AA6B3" LetterSpacing="1.1" />
           <Border Background="#171F29" Padding="10" CornerRadius="4">
             <StackPanel Spacing="3">
-              <TextBlock x:Name="SelectedEntityText" Text="No selection"
+              <TextBlock x:Name="SelectedEntityText" Tag="hyr.noSelection" Text="No selection"
                          FontSize="12" FontWeight="Bold" />
-              <TextBlock x:Name="SelectedHandleText" Text="Select an entity in the hierarchy"
+              <TextBlock x:Name="SelectedHandleText" Tag="hyr.selectEntity" Text="Select an entity in the hierarchy"
                          FontSize="9" Foreground="#8995A3" />
             </StackPanel>
           </Border>
-          <TextBlock Text="TRANSFORM" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
+          <TextBlock Tag="hyr.transform" Text="TRANSFORM" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
           <Grid ColumnDefinitions="42,*,42,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="7">
             <TextBlock Text="X" VerticalAlignment="Center" FontSize="10" Foreground="#8995A3" />
             <TextBox x:Name="PositionXBox" />
@@ -143,32 +144,32 @@
             <TextBlock Grid.Row="1" Grid.Column="2" Text="SY" VerticalAlignment="Center" FontSize="10" Foreground="#8995A3" />
             <TextBox x:Name="ScaleYBox" Grid.Row="1" Grid.Column="3" />
           </Grid>
-          <Button x:Name="ApplyTransformButton" Content="APPLY TRANSFORM" />
+          <Button x:Name="ApplyTransformButton" Tag="hyr.applyTransform" Content="APPLY TRANSFORM" />
           <Border Height="1" Background="#27313D" />
-          <TextBlock Text="SPRITE" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
+          <TextBlock Tag="hyr.sprite" Text="SPRITE" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
           <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
             <StackPanel>
-              <TextBlock Text="WIDTH" FontSize="9" Foreground="#8995A3" />
+              <TextBlock Tag="hyr.width" Text="WIDTH" FontSize="9" Foreground="#8995A3" />
               <TextBlock x:Name="SpriteWidthText" Text="—" FontSize="12" />
             </StackPanel>
             <StackPanel Grid.Column="1">
-              <TextBlock Text="HEIGHT" FontSize="9" Foreground="#8995A3" />
+              <TextBlock Tag="hyr.height" Text="HEIGHT" FontSize="9" Foreground="#8995A3" />
               <TextBlock x:Name="SpriteHeightText" Text="—" FontSize="12" />
             </StackPanel>
             <StackPanel Grid.Row="1">
-              <TextBlock Text="LAYER" FontSize="9" Foreground="#8995A3" />
+              <TextBlock Tag="hyr.layer" Text="LAYER" FontSize="9" Foreground="#8995A3" />
               <TextBlock x:Name="SpriteLayerText" Text="—" FontSize="12" />
             </StackPanel>
             <StackPanel Grid.Row="1" Grid.Column="1">
-              <TextBlock Text="ARGB TINT" FontSize="9" Foreground="#8995A3" />
+              <TextBlock Tag="hyr.argbTint" Text="ARGB TINT" FontSize="9" Foreground="#8995A3" />
               <TextBlock x:Name="SpriteColorText" Text="—" FontSize="12" />
             </StackPanel>
           </Grid>
           <Border Height="1" Background="#27313D" />
-          <TextBlock Text="DOCUMENT" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
-          <TextBlock x:Name="DocumentStatusText" Text="Unsaved scene"
+          <TextBlock Tag="hyr.document" Text="DOCUMENT" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
+          <TextBlock x:Name="DocumentStatusText" Tag="hyr.unsavedScene" Text="Unsaved scene"
                      FontSize="10" Foreground="#AAB4BF" TextWrapping="Wrap" />
-          <TextBlock Text="Edits are applied to the native C17 world. File access stays in the editor host."
+          <TextBlock Tag="hyr.nativeEditBoundary" Text="Edits are applied to the native C17 world. File access stays in the editor host."
                      FontSize="9" Foreground="#687685" TextWrapping="Wrap" />
         </StackPanel>
       </ScrollViewer>
@@ -179,43 +180,43 @@
             BorderBrush="#27313D"
             BorderThickness="0,1,0,0">
       <TabControl>
-        <TabItem Header="CONSOLE">
+        <TabItem Tag="hyr.console" Header="CONSOLE">
           <Grid RowDefinitions="Auto,*" Margin="12">
-            <TextBlock Text="EDITOR OUTPUT" FontSize="9" Foreground="#82909E" />
+            <TextBlock Tag="hyr.editorOutput" Text="EDITOR OUTPUT" FontSize="9" Foreground="#82909E" />
             <TextBox x:Name="ConsoleText" Grid.Row="1" IsReadOnly="True"
                      AcceptsReturn="True" TextWrapping="Wrap"
                      VerticalScrollBarVisibility="Auto"
                      Background="#0A0F15" />
           </Grid>
         </TabItem>
-        <TabItem Header="TIMELINE">
+        <TabItem Tag="hyr.timeline" Header="TIMELINE">
           <Grid RowDefinitions="Auto,*" Margin="12">
-            <TextBlock Text="FIXED-STEP SIMULATION" FontSize="9" Foreground="#82909E" />
+            <TextBlock Tag="hyr.fixedStep" Text="FIXED-STEP SIMULATION" FontSize="9" Foreground="#82909E" />
             <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
               <TextBlock x:Name="TickText" Text="TICK  0" FontSize="12" />
               <TextBlock x:Name="TickRateText" Text="60 HZ" FontSize="12" Foreground="#FFD400" />
-              <TextBlock Text="Physics runs only while PLAY is active."
+              <TextBlock Tag="hyr.physicsPlayOnly" Text="Physics runs only while PLAY is active."
                          FontSize="10" Foreground="#8995A3" />
             </StackPanel>
           </Grid>
         </TabItem>
-        <TabItem Header="ASSETS">
+        <TabItem Tag="hyr.assets" Header="ASSETS">
           <StackPanel Margin="12" Spacing="6">
-            <TextBlock Text="ASSET PIPELINE" FontSize="9" Foreground="#82909E" />
-            <TextBlock Text="Scene sprites currently use solid ARGB colors or caller-owned registered textures. The full import, package cooker and streaming browser are staged work."
+            <TextBlock Tag="hyr.assetPipeline" Text="ASSET PIPELINE" FontSize="9" Foreground="#82909E" />
+            <TextBlock Tag="hyr.assetPipelineDescription" Text="Scene sprites currently use solid ARGB colors or caller-owned registered textures. The full import, package cooker and streaming browser are staged work."
                        FontSize="10" TextWrapping="Wrap" />
           </StackPanel>
         </TabItem>
-        <TabItem Header="REAPER">
+        <TabItem Tag="hyr.reaper" Header="REAPER">
           <StackPanel Margin="12" Spacing="6">
-            <TextBlock Text="GAMEPLAY POLICY / AUTHORING" FontSize="9" Foreground="#FFD400" />
-            <TextBlock Text="Reaper owns gameplay semantics, typed commands and validation. This editor owns scene authoring and calls the bounded HYR C ABI; it does not create a second simulation world."
+            <TextBlock Tag="hyr.gameplayPolicy" Text="GAMEPLAY POLICY / AUTHORING" FontSize="9" Foreground="#FFD400" />
+            <TextBlock Tag="hyr.reaperDescription" Text="Reaper owns gameplay semantics, typed commands and validation. This editor owns scene authoring and calls the bounded HYR C ABI; it does not create a second simulation world."
                        FontSize="10" TextWrapping="Wrap" />
           </StackPanel>
         </TabItem>
-        <TabItem Header="AUDIO">
+        <TabItem Tag="hyr.audio" Header="AUDIO">
           <StackPanel Margin="12" Spacing="6">
-            <TextBlock Text="VENTUSAMPLE AUDIO HANDOFF" FontSize="9" Foreground="#FFD400" />
+            <TextBlock Tag="hyr.ventuHandoff" Text="VENTUSAMPLE AUDIO HANDOFF" FontSize="9" Foreground="#FFD400" />
             <TextBlock Text="HYR emits semantic cue IDs only. VentuSample owns sample assets, DSP, mixing and offline rendering; Duck supplies the selected output device. No mixer or audio callback is embedded in HYR."
                        FontSize="10" TextWrapping="Wrap" />
           </StackPanel>

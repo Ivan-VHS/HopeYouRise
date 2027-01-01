@@ -5,6 +5,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using HopeYouRise.Editor.Native;
 
 namespace HopeYouRise.Editor;
@@ -22,10 +23,13 @@ public sealed partial class MainWindow : Window
     private HyrEditorEntityInfo? _selectedEntity;
     private bool _isRefreshing;
     private bool _isPlaying;
+    private string _locale = "en";
 
     public MainWindow()
     {
         InitializeComponent();
+        EditorLocalization.Load();
+        PopulateLocaleSelector();
 
         _frameTimer = new DispatcherTimer
         {
@@ -35,6 +39,85 @@ public sealed partial class MainWindow : Window
 
         WireCommands();
         CreateNativeSession();
+    }
+
+
+    private void PopulateLocaleSelector()
+    {
+        var selector = FindControl<ComboBox>("LocaleSelector");
+        if (selector is null) return;
+
+        foreach (var language in EditorLocalization.Languages)
+        {
+            selector.Items.Add(new ComboBoxItem { Content = language.Name, Tag = language.Tag });
+        }
+
+        var preferencePath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "HopeYouRise", "editor-locale.txt");
+        var preferred = "en";
+        try
+        {
+            if (File.Exists(preferencePath))
+                preferred = EditorLocalization.Normalize(File.ReadAllText(preferencePath).Trim());
+            else
+                preferred = EditorLocalization.Normalize(CultureInfo.CurrentUICulture.Name);
+        }
+        catch (IOException) { }
+
+        var selected = selector.Items
+            .OfType<ComboBoxItem>()
+            .FirstOrDefault(item => string.Equals(item.Tag as string, preferred, StringComparison.Ordinal));
+        selector.SelectedItem = selected ?? selector.Items.OfType<ComboBoxItem>().FirstOrDefault();
+        _locale = (selector.SelectedItem as ComboBoxItem)?.Tag as string ?? "en";
+        ApplyLocalization();
+    }
+
+    private void ApplySelectedLocale()
+    {
+        var selector = FindControl<ComboBox>("LocaleSelector");
+        if (selector?.SelectedItem is not ComboBoxItem item || item.Tag is not string tag) return;
+        _locale = EditorLocalization.Normalize(tag);
+        ApplyLocalization();
+
+        try
+        {
+            var preferencePath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "HopeYouRise", "editor-locale.txt");
+            Directory.CreateDirectory(Path.GetDirectoryName(preferencePath)!);
+            File.WriteAllText(preferencePath, _locale);
+        }
+        catch (IOException exception)
+        {
+            AppendConsole($"Could not save language preference: {exception.Message}");
+        }
+    }
+
+    private void ApplyLocalization()
+    {
+        Title = EditorLocalization.Translate(_locale, "hyr.title", "HopeYouRise Studio");
+        foreach (var control in this.GetVisualDescendants().OfType<Control>())
+        {
+            if (control.Tag is not string key || !key.StartsWith("hyr.", StringComparison.Ordinal))
+                continue;
+
+            var source = EditorLocalization.Translate("en", key, string.Empty);
+            var translated = EditorLocalization.Translate(_locale, key, source);
+            switch (control)
+            {
+                case TextBlock textBlock:
+                    textBlock.Text = translated;
+                    break;
+                case Button button:
+                    button.Content = translated;
+                    break;
+                case TabItem tab:
+                    tab.Header = translated;
+                    break;
+            }
+        }
+        FlowDirection = _locale == "ar" ? Avalonia.Media.FlowDirection.RightToLeft : Avalonia.Media.FlowDirection.LeftToRight;
     }
 
     private void WireCommands()
@@ -48,6 +131,7 @@ public sealed partial class MainWindow : Window
         FindControl<Button>("RedoButton")!.Click += (_, _) => Redo();
         FindControl<Button>("PlayButton")!.Click += (_, _) => TogglePlay();
         FindControl<Button>("ApplyTransformButton")!.Click += (_, _) => ApplyTransform();
+        FindControl<ComboBox>("LocaleSelector")!.SelectionChanged += (_, _) => ApplySelectedLocale();
         FindControl<ListBox>("EntityList")!.SelectionChanged += OnEntitySelectionChanged;
     }
 
