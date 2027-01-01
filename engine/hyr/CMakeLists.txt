@@ -26,6 +26,7 @@ add_library(hyr STATIC
     src/hyr_system_graph.c
     src/broadphase.c
     src/navgrid.c
+    src/event_bus.c
     src/render.c
     src/render_plus.c
     src/animation.c
