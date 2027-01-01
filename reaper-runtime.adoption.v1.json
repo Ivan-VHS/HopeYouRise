@@ -1,0 +1,95 @@
+{
+  "schema": "ivhs.reaper.runtime-consumer.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/HopeYouRise",
+  "runtime_authority": {
+    "name": "Reaper",
+    "mandatory": true,
+    "entrypoint": "Reaper Polyglot Fabric",
+    "source_of_truth": "https://github.com/Ivan-VHS/Reaper/blob/main/language/reaper-required-runtime-formats.v1.json",
+    "fallback": "forbidden"
+  },
+  "project_role": {
+    "id": "reusable-deterministic-game-engine",
+    "responsibility": "Owns the reusable C17 game-engine runtime, deterministic simulation, entity/world state, collision queries and CPU reference rendering. Reaper is the mandatory language/runtime and build-policy authority for the five source formats; it does not replace the engine's low-level deterministic C17 hot paths or turn the engine into a game."
+  },
+  "format_routes": {
+    ".ptl": {
+      "language": "Pytyliki",
+      "adapter": "pytyliki",
+      "profile": "pytyliki-c11",
+      "purpose": "Offline numeric tools, asset metadata checks and bounded test/analysis workers.",
+      "execution_boundary": "Not part of the fixed-step simulation or renderer hot path; C11 workers require an explicit admitted ABI and resource budget.",
+      "check_argv": [
+        "pytyliki-source-check",
+        "check",
+        "{file}"
+      ]
+    },
+    ".opl": {
+      "language": "OPL",
+      "adapter": "opl",
+      "profile": "opl-v1-readonly",
+      "purpose": "Read-only inspection of build manifests, engine package metadata and artifact evidence.",
+      "execution_boundary": "No mutation of game assets or engine runtime state; reports only.",
+      "check_argv": [
+        "python",
+        "-m",
+        "oplague.lang",
+        "check",
+        "{file}"
+      ]
+    },
+    ".ka": {
+      "language": "KA",
+      "adapter": "reaper",
+      "profile": "ka",
+      "purpose": "Ukrainian Reaper workflows for engine builds, test orchestration, deterministic fixtures and release policy.",
+      "execution_boundary": "One Reaper canonical IR/runtime; native engine systems remain C17.",
+      "check_argv": [
+        "reaper",
+        "--check",
+        "{file}"
+      ]
+    },
+    ".gdr": {
+      "language": "GodRa",
+      "adapter": "godra",
+      "profile": "godra-0.1",
+      "purpose": "Mathematical models for simulation invariants and explicit proof obligations.",
+      "execution_boundary": "Syntax validation only until typed canonical Reaper IR lowering and independent proof checkers; finite tests are not universal proofs.",
+      "check_argv": [
+        "reaper-godra",
+        "{file}"
+      ]
+    },
+    ".most": {
+      "language": "MOST",
+      "adapter": "reaper",
+      "profile": "most-ru",
+      "purpose": "Russian Reaper workflows for engine build and release automation.",
+      "execution_boundary": "Same Reaper semantics and runtime as KA.",
+      "check_argv": [
+        "reaper",
+        "--check",
+        "{file}"
+      ]
+    }
+  },
+  "host_boundary": {
+    "native_provider_is_not_semantic_authority": true,
+    "explicit_capability_grants": true,
+    "source_digest_binding_required": true,
+    "unsupported_constructs": "stable-diagnostic",
+    "unknown_formats": "reject",
+    "runtime_fallback": "none",
+    "simulation_hot_path_owned_by": "HopeYouRise C17 runtime",
+    "general_runtime_in_fixed_step_loop": false
+  },
+  "release_gates": [
+    "Keep the fixed-step simulation and CPU renderer deterministic and native.",
+    "Admit PTL helpers only as bounded offline workers.",
+    "Link math obligations to independent checkers or leave them explicitly unproved.",
+    "Run the five-format Reaper conformance corpus and repository-local adoption tests."
+  ]
+}
