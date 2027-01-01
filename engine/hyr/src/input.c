@@ -376,9 +376,9 @@ int hyr_input_motion_matches(
         directions, ticks, HYR_INPUT_HISTORY_CAPACITY, &count)) return 0;
     if (motion == HYR_MOTION_QCF || motion == HYR_MOTION_QCB || motion == HYR_MOTION_DP) {
         const uint8_t *pattern = NULL;
-        static const uint8_t qcf[3] = {HYR_DIR_FORWARD, HYR_DIR_DOWN_FORWARD, HYR_DIR_DOWN};
-        static const uint8_t qcb[3] = {HYR_DIR_BACK, HYR_DIR_DOWN_BACK, HYR_DIR_DOWN};
-        static const uint8_t dp[3] = {HYR_DIR_DOWN, HYR_DIR_DOWN_FORWARD, HYR_DIR_FORWARD};
+        static const uint8_t qcf[3] = {HYR_DIR_DOWN, HYR_DIR_DOWN_FORWARD, HYR_DIR_FORWARD};
+        static const uint8_t qcb[3] = {HYR_DIR_DOWN, HYR_DIR_DOWN_BACK, HYR_DIR_BACK};
+        static const uint8_t dp[3] = {HYR_DIR_FORWARD, HYR_DIR_DOWN, HYR_DIR_DOWN_FORWARD};
         pattern = motion == HYR_MOTION_QCF ? qcf : (motion == HYR_MOTION_QCB ? qcb : dp);
         if (count < 3u) return 0;
         return directions[2] == pattern[0] && directions[1] == pattern[1] && directions[0] == pattern[2];

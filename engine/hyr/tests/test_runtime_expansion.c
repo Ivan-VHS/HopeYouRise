@@ -125,32 +125,41 @@ static void setup_fight(HyrCombatWorld *world, int two_attacks, int guarding) {
     assert(hyr_combat_add_fighter(world, 2u, 2u, (int32_t)(Q16 * 2u), 0,
         0, 100u, (int32_t)(Q16 / 2u)) == HYR_COMBAT_OK);
     if (guarding != 0) assert(hyr_combat_set_guarding(world, 2u, 1) == HYR_COMBAT_OK);
-    assert(hyr_combat_start_move(world, 1u, 10u) == HYR_COMBAT_OK);
-    if (two_attacks != 0) assert(hyr_combat_start_move(world, 2u, 10u) == HYR_COMBAT_OK);
+    (void)two_attacks;
 }
 
 static void test_combat_hit_block_clash_and_pushboxes(void) {
     HyrCombatWorld fight;
     HyrCombatEvent events[HYR_COMBAT_MAX_EVENTS];
+    HyrInputFrame inputs[2] = {{0}};
     size_t required = 0u;
     HyrFighter defender;
+    HyrFighter attacker;
+    const uint32_t attack_bit = UINT32_C(1) << 4u;
+    const uint32_t guard_bit = UINT32_C(1) << 0u;
+
     setup_fight(&fight, 0, 0);
-    assert(hyr_combat_tick(&fight, NULL, 0u, NULL, 0u, &required) == HYR_COMBAT_BUFFER_SMALL);
+    inputs[0].pressed = attack_bit;
+    inputs[0].buttons = attack_bit;
+    assert(hyr_combat_tick(&fight, inputs, 2u, NULL, 0u, &required) == HYR_COMBAT_BUFFER_SMALL);
     assert(required == 1u && fight.tick == 0u);
-    assert(hyr_combat_tick(&fight, NULL, 0u, events, HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
+    assert(hyr_combat_tick(&fight, inputs, 2u, events, HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
     assert(required == 1u && events[0].kind == HYR_COMBAT_EVENT_MOVE_START);
-    assert(hyr_combat_tick(&fight, NULL, 0u, events, HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
+    assert(hyr_combat_tick(&fight, inputs, 2u, events, HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
     assert(hyr_combat_get_fighter(&fight, 2u, &defender) == HYR_COMBAT_OK);
     assert(defender.health == 90u);
     assert(defender.hitstun_remaining == 3u);
-    assert(required >= 1u);
     int hit_found = 0;
     for (size_t i = 0u; i < required; ++i) if (events[i].kind == HYR_COMBAT_EVENT_HIT) hit_found = 1;
     assert(hit_found == 1);
 
     setup_fight(&fight, 0, 1);
-    assert(hyr_combat_tick(&fight, NULL, 0u, events, HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
-    assert(hyr_combat_tick(&fight, NULL, 0u, events, HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
+    inputs[0].pressed = attack_bit;
+    inputs[0].buttons = attack_bit;
+    inputs[1].pressed = 0u;
+    inputs[1].buttons = guard_bit;
+    assert(hyr_combat_tick(&fight, inputs, 2u, events, HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
+    assert(hyr_combat_tick(&fight, inputs, 2u, events, HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
     assert(hyr_combat_get_fighter(&fight, 2u, &defender) == HYR_COMBAT_OK);
     assert(defender.health == 100u);
     assert(defender.blockstun_remaining == 2u);
@@ -159,9 +168,12 @@ static void test_combat_hit_block_clash_and_pushboxes(void) {
     assert(block_found == 1);
 
     setup_fight(&fight, 1, 0);
-    assert(hyr_combat_tick(&fight, NULL, 0u, events, HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
-    assert(hyr_combat_tick(&fight, NULL, 0u, events, HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
-    HyrFighter attacker;
+    inputs[0].pressed = attack_bit;
+    inputs[0].buttons = attack_bit;
+    inputs[1].pressed = attack_bit;
+    inputs[1].buttons = attack_bit;
+    assert(hyr_combat_tick(&fight, inputs, 2u, events, HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
+    assert(hyr_combat_tick(&fight, inputs, 2u, events, HYR_COMBAT_MAX_EVENTS, &required) == HYR_COMBAT_OK);
     assert(hyr_combat_get_fighter(&fight, 1u, &attacker) == HYR_COMBAT_OK);
     assert(hyr_combat_get_fighter(&fight, 2u, &defender) == HYR_COMBAT_OK);
     assert(attacker.health == 100u && defender.health == 100u);
