@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-all-repositories-zero-na-rollout",
+  "repository": "Ivan-VHS/HopeYouRise",
+  "contribution": "Translate each portfolio task into an engine-owned runtime primitive, deterministic simulation or replay contract, bounded resource/asset fixture, renderer descriptor, native C17 test or explicit host-integration boundary; keep game-domain rules with consuming games and audio outside HYR.",
+  "deliverables": [
+    "README.md",
+    "SYSTEM_CONTEXT.prompt",
+    "ALL_REPOSITORIES_EXECUTION_STANDARD.md",
+    "docs/PORTFOLIO_TASK_INTEGRATION.md",
+    ".portfolio/task.json",
+    ".github/workflows/portfolio-task.yml"
+  ],
+  "evidence": "Existing HopeYouRise Engine README and ownership boundaries inspected; GitHub contents writes establish the engine-specific participation contract and the local CI workflow validates deliverable paths.",
+  "status": "implemented"
+}
