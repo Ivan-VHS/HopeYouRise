@@ -1,21 +1,21 @@
 # HopeYouRise — Sovereign Roadmap 2027.1
 
-**Локальный срез единого портфельного плана, не самостоятельная дорожная карта.**  
+**Локальный срез единого портфельного плана; не самостоятельная дорожная карта.**  
 Канонический источник: [Reaper / SOVEREIGN-ROADMAP.md](https://github.com/Ivan-VHS/Reaper/blob/main/SOVEREIGN-ROADMAP.md)  
 Машинный реестр: [sovereign-roadmap.v1.json](https://github.com/Ivan-VHS/Reaper/blob/main/sovereign-roadmap.v1.json)  
 Локальная привязка: [sovereign-roadmap.binding.v1.json](sovereign-roadmap.binding.v1.json)  
-Репозиторий: Ivan-VHS/HopeYouRise · SHA источника `cb5c60fa3ab946dc2e64e5469577fb77295b810a`
+Репозиторий: Ivan-VHS/HopeYouRise · SHA источника `c34b5f187a8f27f731089bf490698934e52e8b80`
 
-## Роль и ограничения
+## Роль и границы
 
 **Reusable C17 game engine; not a game**  
 Deterministic simulation, world/entity primitives, collision, CPU reference rendering, serialization, input and rollback foundations.
 
 
 
-## Общая очередность
+## Единый порядок фаз
 
-S0 инвентаризация → S1 Reaper semantics/toolchain → S2 безопасная автоматизация → S3 OS/hardware → S4 research/workbenches → S5 engine/game → S6 release/independent verification.
+S0 — инвентаризация → S1 — Reaper semantics/toolchain → S2 — безопасная автоматизация и SVG quality gate → S3 — OS/hardware evidence → S4 — research/workbenches → S5 — game engine/game → S6 — releases/independent verification.
 
 ## Задачи владельца
 
@@ -49,6 +49,6 @@ S0 инвентаризация → S1 Reaper semantics/toolchain → S2 без�
 **Зависимости:** HYR-001, HYR-004  
 **Приёмка:** editor/engine public ABI, version negotiation, native bridge ownership/lifecycle, project serialization and compatibility policy are documented and covered by native plus editor consumer fixtures; editor is not represented as GPU-capable without provider evidence
 
-## Правило завершения
+## Завершение
 
-Статус verified требует реализации на точном commit, свежих успешных обязательных checks и artifact/test evidence с SHA-256. Пропуск, неизвестность или устаревшее подтверждение блокируют продвижение. Менять приоритеты, зависимости и объём можно только в каноническом реестре Reaper.
+verified требует реализации на точном commit, свежих обязательных checks и artifact/test evidence с SHA-256. Отсутствующие, пропущенные или устаревшие проверки не считаются PASS. Приоритеты, зависимости и статус меняются только в каноническом реестре Reaper.
