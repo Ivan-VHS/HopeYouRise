@@ -1,0 +1,159 @@
+name: HopeYouRise Contract Evidence Release
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".omni-repo/manifest.json"
+      - "README.md"
+      - ".github/workflows/contract-evidence-release.yml"
+  push:
+    branches: [main]
+    tags:
+      - "hyr-v*"
+    paths:
+      - ".omni-repo/manifest.json"
+      - "README.md"
+      - ".github/workflows/contract-evidence-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hyr-contract-evidence-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-evidence:
+    name: Validate and package HYR integration evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact source revision
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Validate the repository ownership and contribution contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -e '
+            .schema == "ivhs.omni-repo-repository.v1"
+            and .program == "OmniRepo"
+            and .repository.id == "hopeyourise"
+            and .repository.full_name == "Ivan-VHS/HopeYouRise"
+            and .portfolio_contract.required == true
+            and .portfolio_contract.participates_in_every_task == true
+            and .portfolio_contract.local_contribution_required == true
+            and (.portfolio_contract.minimum_deliverables | length >= 5)
+            and .workstream.domain == "portfolio-incubation-and-acceptance-evidence"
+            and (.workstream.owned_capabilities | length >= 3)
+            and (.workstream.expected_outputs | length >= 4)
+          ' .omni-repo/manifest.json >/dev/null
+          grep -Fq "HopeYouRise" README.md
+          grep -Fq "standalone, bounded C17 runtime" README.md
+          echo "HYR_REPOSITORY_CONTRACT:PASS"
+
+      - name: Build reproducible contract evidence archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          source_date_epoch="$(git show -s --format=%ct "$GITHUB_SHA")"
+          archive="HopeYouRise-Integration-Evidence-${GITHUB_SHA:0:12}.tar.gz"
+          tar --sort=name --mtime="@${source_date_epoch}" --owner=0 --group=0 --numeric-owner \
+            -cf - README.md .omni-repo/manifest.json \
+            | gzip -n -9 > "dist/$archive"
+          test -s "dist/$archive"
+          tar -tzf "dist/$archive" | grep -qx "README.md"
+          tar -tzf "dist/$archive" | grep -qx ".omni-repo/manifest.json"
+
+          archive_sha="$(sha256sum "dist/$archive" | cut -d ' ' -f 1)"
+          archive_size="$(stat -c '%s' "dist/$archive")"
+          release_label="${GITHUB_REF_NAME}"
+          jq -n \
+            --arg schema "ivan-vhs.hyr-contract-evidence-release.v1" \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg release_label "$release_label" \
+            --arg source_ref "$GITHUB_REF" \
+            --arg source_commit "$GITHUB_SHA" \
+            --arg artifact "$archive" \
+            --arg sha256 "$archive_sha" \
+            --argjson size_bytes "$archive_size" \
+            '{
+              schema: $schema,
+              schema_version: 1,
+              repository: $repository,
+              release_label: $release_label,
+              source_ref: $source_ref,
+              source_commit: $source_commit,
+              artifact: {
+                path: $artifact,
+                sha256: $sha256,
+                size_bytes: $size_bytes,
+                includes: ["README.md", ".omni-repo/manifest.json"]
+              },
+              delivery_scope: "integration-contract-and-acceptance-evidence",
+              executable_runtime_included: false
+            }' > dist/RELEASE-MANIFEST.json
+
+          (
+            cd dist
+            sha256sum "$archive" RELEASE-MANIFEST.json > SHA256SUMS.txt
+            sha256sum --check SHA256SUMS.txt
+          )
+          echo "HYR_EVIDENCE_ARTIFACT=$archive"
+          echo "HYR_EVIDENCE_SHA256=$archive_sha"
+
+      - name: Upload contract evidence bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: hyr-contract-evidence
+          path: dist/
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    name: Publish tagged HYR contract evidence prerelease
+    if: startsWith(github.ref, 'refs/tags/hyr-v')
+    needs: build-evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download the verified evidence bundle
+        uses: actions/download-artifact@v7
+        with:
+          name: hyr-contract-evidence
+          path: release-assets
+
+      - name: Publish immutable contract evidence prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Refusing to overwrite an existing release: $RELEASE_TAG" >&2
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" \
+            release-assets/*.tar.gz \
+            release-assets/RELEASE-MANIFEST.json \
+            release-assets/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --prerelease \
+            --title "HopeYouRise Contract Evidence $RELEASE_TAG" \
+            --notes "This release contains the HopeYouRise integration contract and acceptance-evidence package only. It does not contain the HYR C17 executable runtime; runtime source and canonical implementation remain owned by the Reaper repository. The manifest records the exact source commit and SHA-256 digest."
