@@ -741,8 +741,8 @@ public sealed partial class MainWindow : Window
                 ColorB = ParseFloat(FindControl<TextBox>("Scene3DLightBlueBox")!.Text),
                 Intensity = ParseFloat(FindControl<TextBox>("Scene3DLightIntensityBox")!.Text),
                 Range = ParseFloat(FindControl<TextBox>("Scene3DLightRangeBox")!.Text),
-                InnerConeRadians = selected.Light.InnerConeRadians,
-                OuterConeRadians = selected.Light.OuterConeRadians
+                InnerConeRadians = ParseFloat(FindControl<TextBox>("Scene3DLightInnerConeBox")!.Text),
+                OuterConeRadians = ParseFloat(FindControl<TextBox>("Scene3DLightOuterConeBox")!.Text)
             });
             RefreshScene3D(selected.Id);
             AppendConsole($"Light properties validated for entity {selected.Id}.");
@@ -831,6 +831,8 @@ public sealed partial class MainWindow : Window
             SetText("Scene3DLightBlueBox", "1");
             SetText("Scene3DLightIntensityBox", "1200");
             SetText("Scene3DLightRangeBox", "12");
+            SetText("Scene3DLightInnerConeBox", "0");
+            SetText("Scene3DLightOuterConeBox", "0.5");
             SetText("Scene3DBodyShapeBox", "1");
             SetText("Scene3DBodyMotionBox", "2");
             SetText("Scene3DBodyHalfXBox", "0.5");
@@ -915,6 +917,8 @@ public sealed partial class MainWindow : Window
         SetText("Scene3DLightBlueBox", FormatFloat(light.ColorB));
         SetText("Scene3DLightIntensityBox", FormatFloat(light.Intensity));
         SetText("Scene3DLightRangeBox", FormatFloat(light.Range));
+        SetText("Scene3DLightInnerConeBox", FormatFloat(light.InnerConeRadians));
+        SetText("Scene3DLightOuterConeBox", FormatFloat(light.OuterConeRadians));
 
         var body = HasScene3DComponent(selected, Scene3DRigidBodyBit)
             ? selected.RigidBody
