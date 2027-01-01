@@ -14,6 +14,8 @@ int main(void)
     HyrReport report;
     HyrPhysicsReport physics;
     HyrEditorScene3DInfo scene3d_info;
+    uint32_t can_undo3d = 0u;
+    uint32_t can_redo3d = 0u;
     HyrScene3DEntity scene3d_entities[4];
     HyrScene3DMaterial scene3d_materials[2];
     HyrScene3DMaterial material3d = {0};
@@ -123,6 +125,22 @@ int main(void)
     assert(hyr_editor_scene3d_entity_set_camera(session, child3d, &camera3d) == HYR_OK);
     assert(hyr_editor_scene3d_entity_set_light(session, child3d, &light3d) == HYR_OK);
     assert(hyr_editor_scene3d_entity_set_rigid_body(session, child3d, &rigid3d) == HYR_OK);
+    assert(hyr_editor_scene3d_history_status(
+        session, &can_undo3d, &can_redo3d) == HYR_OK);
+    assert(can_undo3d == 1u && can_redo3d == 0u);
+    assert(hyr_editor_scene3d_undo(session) == HYR_OK);
+    assert(hyr_editor_scene3d_entity_list(
+        session, scene3d_entities, 4u, &scene3d_required) == HYR_OK);
+    assert((scene3d_entities[1].component_mask &
+        HYR_SCENE3D_COMPONENT_RIGID_BODY) == 0u);
+    assert(hyr_editor_scene3d_history_status(
+        session, &can_undo3d, &can_redo3d) == HYR_OK);
+    assert(can_undo3d == 1u && can_redo3d == 1u);
+    assert(hyr_editor_scene3d_redo(session) == HYR_OK);
+    assert(hyr_editor_scene3d_entity_list(
+        session, scene3d_entities, 4u, &scene3d_required) == HYR_OK);
+    assert((scene3d_entities[1].component_mask &
+        HYR_SCENE3D_COMPONENT_RIGID_BODY) != 0u);
     assert(hyr_editor_scene3d_info(session, &scene3d_info) == HYR_OK);
     assert(scene3d_info.entity_count == 2u && scene3d_info.material_count == 1u);
     assert(hyr_editor_scene3d_entity_list(
