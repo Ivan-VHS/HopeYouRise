@@ -1,75 +1,106 @@
-name: Build HopeYouRise portfolio archive
+name: Build HopeYouRise full-source portfolio
 
 on:
   push:
     branches: [main]
     paths:
       - ".github/workflows/portfolio-bundle.yml"
+      - "scripts/build_portfolio_bundle.py"
       - "scripts/build_portfolio_bundle.sh"
-      - "provenance/PORTFOLIO_BUNDLE_INPUTS_V1.tsv"
-      - "engine/**"
-      - "docs/**"
-      - "integrations/**"
+      - "provenance/**"
       - "portfolio/**"
+      - "docs/**"
+      - "engine/**"
+      - "editor/**"
+      - "integrations/**"
       - ".portfolio/task.json"
       - "README.md"
-      - ".zigversion"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: hyr-portfolio-archive-${{ github.ref }}
-  cancel-in-progress: true
+  group: hope-you-rise-full-source-portfolio
+  cancel-in-progress: false
 
 jobs:
   package:
-    name: Verify and build Python-free C17 + Zig bundle
+    name: Build, test and package all 13 source trees
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - name: Checkout HopeYouRise
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          lfs: true
+          submodules: recursive
 
-      - name: Install pinned Zig toolchain
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Git LFS
+        run: |
+          if ! git lfs version >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y git-lfs
+          fi
+          git lfs install
+
+      - name: Install Zig 0.17.1
         uses: step-security/setup-zig@v2
         with:
           version: 0.17.1
 
-      - name: Configure C17 runtime with Zig conformance
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Validate local source registry
+        run: python3 scripts/build_portfolio_bundle.py --validate-only
+
+      - name: Configure strict C17 and Zig conformance
         run: >-
-          cmake -S engine/hyr -B "$RUNNER_TEMP/hyr-build"
-          -DCMAKE_BUILD_TYPE=Release
+          cmake -S engine/hyr -B "${{ runner.temp }}/hyr-build"
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
           -DBUILD_TESTING=ON
+          -DHYR_ENABLE_SANITIZERS=ON
           -DHYR_ENABLE_ZIG_CONFORMANCE=ON
 
-      - name: Build C17 runtime
-        run: cmake --build "$RUNNER_TEMP/hyr-build" --parallel
+      - name: Build native engine and editor bridge
+        run: cmake --build "${{ runner.temp }}/hyr-build" --parallel 2
 
-      - name: Run C17 and Zig conformance tests
-        run: ctest --test-dir "$RUNNER_TEMP/hyr-build" --output-on-failure
+      - name: Run native CTest and Zig tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: ctest --test-dir "${{ runner.temp }}/hyr-build" --output-on-failure
 
       - name: Check Zig formatting
         run: zig fmt --check engine/hyr/zig/src/hyr.zig
 
-      - name: Check archive script syntax
-        run: bash -n scripts/build_portfolio_bundle.sh
-
-      - name: Build archive and verify Python exclusions
-        shell: bash
+      - name: Restore and build Avalonia Studio
         run: |
-          chmod +x scripts/build_portfolio_bundle.sh
-          scripts/build_portfolio_bundle.sh "$RUNNER_TEMP/hyr-dist"
+          dotnet restore editor/HyrEditor/HyrEditor.csproj
+          dotnet build editor/HyrEditor/HyrEditor.csproj --no-restore --configuration Release
 
-      - name: Publish ZIP and checksum
+      - name: Build full-source archive
+        run: |
+          python3 scripts/build_portfolio_bundle.py --output "${{ runner.temp }}/hyr-dist/HopeYouRise-Portfolio.zip"
+          python3 -m zipfile -t "${{ runner.temp }}/hyr-dist/HopeYouRise-Portfolio.zip"
+          (cd "${{ runner.temp }}/hyr-dist" && sha256sum -c HopeYouRise-Portfolio.zip.sha256)
+
+      - name: Upload the ZIP and SHA-256 sidecar
         uses: actions/upload-artifact@v4
         with:
-          name: HopeYouRise-portfolio-${{ github.sha }}
+          name: HopeYouRise-Full-Portfolio
           path: |
-            ${{ runner.temp }}/hyr-dist/*.zip
-            ${{ runner.temp }}/hyr-dist/*.sha256
+            ${{ runner.temp }}/hyr-dist/HopeYouRise-Portfolio.zip
+            ${{ runner.temp }}/hyr-dist/HopeYouRise-Portfolio.zip.sha256
           if-no-files-found: error
           compression-level: 0
           retention-days: 30

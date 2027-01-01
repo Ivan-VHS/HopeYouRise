@@ -150,3 +150,13 @@ The production direction includes heavyweight East Coast rap/trap, modern East C
 - **NUN / NUNLauncher:** historical early x86_64 bring-up and launcher names in earlier planning context. The operating-system product name in current usage remains Duck.
 
 The above additions expand the conversation index; they do not alter the current source repository registry or the 13-row Reaper work order.
+
+## Current GitHub runtime-v2 integration snapshot
+
+The current Reaper portfolio work order is task \`2027-01-01-hyr-reaper-runtime-expansion-v2\`. Its 13 rows describe role-specific contributions from all portfolio repositories. The HopeYouRise tree contains the integration-side source mirrors for Reaper's runtime policy modules and an expanded conformance test.
+
+The 15 Reaper-owned runtime modules in the current work order are: world runtime, spatial partition, animation graph, rollback timeline, asset catalog, particle runtime, frame graph, AI behavior, input router, deterministic RNG, transform hierarchy, navigation graph, event bus, scene streaming and material pipeline. HopeYouRise mirrors those policy modules under \`integrations/reaper/games/hope_you_rise/runtime/\`, with a Reaper backend adapter and a runtime-v2 regression fixture. This is an integration snapshot: Reaper remains the owner of the policy semantics; the C17 engine remains the native mutable-world owner.
+
+The companion work-order artifacts define the surrounding boundaries: Pytyliki's read-only benchmark profile, OPlague's backend admission evidence, VentuSample's game-event/audio boundary, Duck's user-space provider contract, Kaskad's deterministic properties, SAM's release gate, Kungen's movement/frame-timing lesson, Potreby's game-consumer contract, DIND's animation-frame handoff, Noi's frame-review protocol and Builder-UPT's build plan.
+
+All current runtime-v2 source, code, tests, assets and documentation are captured in the full source archive. The archive records each repository's exact main commit and preserves each repository's task manifest. \`implemented\` is not the same as \`verified\`: CI conclusions must be checked against the exact archive source SHA.

@@ -21,7 +21,6 @@ HopeYouRise (HYR) is a reusable engine project, not a game-specific product. HYR
 - **Particles and camera rigs:** fixed-capacity Q16.16 particle simulation, stable draw projection, group framing, deadzones, bounds and deterministic shake.
 - **System scheduling:** deterministic dependency graph, fixed phases, read/write conflict serialization and host-ready execution batches.
 - **2D broadphase:** bounded sweep-and-prune AABB candidates, symmetric category/mask filters, generation-qualified pairs and deterministic spatial queries.
-- **Navigation:** fixed-workspace integer-cost A*, 4/8-neighbour movement, stable tie-breaking, traversal costs and no diagonal corner-cutting.
 
 These are implemented runtime foundations. They do not mean every feature in the broader engine blueprint is complete.
 
@@ -111,3 +110,15 @@ A capability is **implemented** only when its owning code, contract, failure beh
 ## Search terms
 
 C17 game engine · portable game runtime · deterministic simulation · entity management · fixed-point game loop · CPU reference renderer · AABB collision · sprite animation · game engine integration · rollback simulation primitives
+
+## Complete 13-repository source archive
+
+The full source archive keeps HopeYouRise at its root and places complete current working-tree snapshots of the 12 companion repositories under \`portfolio/\`. Native languages, Python tools, tests, docs, media/game assets, and each project's licences remain with their owning source tree. Git history and generated build/cache folders are excluded.
+
+The packager validates Reaper's 13-repository work order and every local task manifest, pins exact upstream main commits (including SHA-1 and SHA-256 repositories), resolves submodules and Git LFS, and writes per-file SHA-256 checksums.
+
+- [Archive build contract](docs/PORTFOLIO_ARCHIVE.md)
+- [Chat development catalog](docs/CHAT_DEVELOPMENT_CATALOG.md)
+- [Run the full-source archive workflow](https://github.com/Ivan-VHS/HopeYouRise/actions/workflows/portfolio-bundle.yml)
+
+The resulting GitHub Actions artifact is named \`HopeYouRise-Full-Portfolio\`.

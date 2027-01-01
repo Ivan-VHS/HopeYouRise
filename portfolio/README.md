@@ -1,29 +1,22 @@
-# HopeYouRise portfolio bundle
+# HopeYouRise — complete portfolio source bundle
 
-This bundle contains the complete HopeYouRise engine repository (C17 runtime plus the Zig 0.17.1 native conformance module) and one task-specific, role-fit contribution from each connected companion repository. The full source repositories remain independent projects and are not copied wholesale into this archive.
+The archive root contains HopeYouRise. This folder contains full source snapshots of all 12 companion projects, each in an independent directory:
 
-## Included
+- Pytyliki
+- Reaper
+- OPlague
+- VentuSample
+- Duck (upstream repository slug: DAK)
+- Kaskad
+- SAM
+- Kungen
+- Potreby
+- DIND
+- Noi
+- Builder-UPT
 
-- HopeYouRise source, tests, architecture and release documentation.
-- Zig conformance source and tests, pinned compiler version, and dedicated CI workflow.
-- The Reaper portfolio work order and one contribution artifact from each of the other 11 companion repositories.
-- Each companion repository's local portfolio task record and, when present, its LICENSE file.
-- A build receipt and SHA-256 file inventory.
+Each source snapshot preserves the project's complete current working tree, including native languages, code, tests, documentation, assets, project manifests, licences, legal notices and recursive submodule/LFS content when present. Git history and generated build/cache folders are excluded. No project source language is removed.
 
-## Language policy
+Exact pinned commits and upstream URLs are recorded in provenance/PORTFOLIO_SOURCE_COMMITS.json and provenance/PORTFOLIO_BUNDLE_INPUTS_V1.tsv. The archive build checks all 13 rows and local task manifests against Reaper's canonical portfolio work order.
 
-The native HopeYouRise build path uses C17 and Zig 0.17.1. Python source files, bytecode, notebooks, Python package metadata, virtual environments and Python-only caches are excluded from this archive. This does not delete or modify Python tools in the independent source repositories.
-
-## Rebuild
-
-From the repository root, run:
-
-```sh
-scripts/build_portfolio_bundle.sh
-```
-
-The script clones only the public source repositories needed to retrieve the listed artifacts, using sparse checkout. It writes a ZIP and its SHA-256 sidecar into `dist/`. GitHub Actions runs the same script and publishes the ZIP as a workflow artifact.
-
-## Verification boundary
-
-The bundle is assembled from the repository's current checked-out commit and the current default branches of the companion repositories. The receipt records the source commit for each fetched companion. A generated archive is not considered release-verified until the C17 workflow, Zig conformance workflow and Reaper portfolio gate pass.
+See docs/PORTFOLIO_ARCHIVE.md for the complete build and verification contract. Continue development and access full Git history through the original GitHub repositories in provenance/source-repositories.v1.json.
