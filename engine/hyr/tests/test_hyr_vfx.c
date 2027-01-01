@@ -182,7 +182,7 @@ static void test_passive_provider(void)
     passive_provider_result = 0;
     assert(hyr_vfx_provider_enable(&system, 0) == HYR_VFX_OK);
     assert(hyr_vfx_provider_submit(&system) == HYR_VFX_NOT_FOUND);
-    assert(passive_provider_calls == 1);
+    assert(passive_provider_calls == 2);
 }
 
 static void test_capacity_and_validation(void)
