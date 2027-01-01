@@ -1,0 +1,24 @@
+import "../../src/integrations/reaper/games/rift_warden/engine_bridge.rpr" as bridge
+
+make snapshot := [
+    "hyr.rift-warden.snapshot.v1", 7, 120, 60,
+    1, 1, 2, 1, 0, 0, 98304, 0, 0, 1, 840
+]
+assert(bridge["hyr_rift_snapshot_valid"](snapshot), "anchored player and bounded orbital boss snapshot is valid")
+assert(not bridge["hyr_rift_snapshot_valid"]([
+    "hyr.rift-warden.snapshot.v1", 7, 120, 144,
+    1, 1, 2, 1, 0, 0, 98304, 0, 0, 1, 840
+]), "unsupported simulation tick rate is rejected")
+assert(not bridge["hyr_rift_snapshot_valid"]([
+    "hyr.rift-warden.snapshot.v1", 7, 120, 60,
+    1, 1, 1, 1, 0, 0, 98304, 0, 0, 1, 840
+]), "aliased player and boss handles are rejected")
+
+make receipt := ["hyr.rift-warden.tick-receipt.v1", 7, 121, 10, 2, 1]
+assert(bridge["hyr_rift_tick_receipt_valid"](receipt, 7, 120, 9),
+    "consecutive engine tick receipt is accepted")
+assert(not bridge["hyr_rift_tick_receipt_valid"](receipt, 7, 119, 9),
+    "tick gap is rejected")
+assert(bridge["hyr_rift_world_recreated"](7, 8), "world recreation advances generation")
+assert(not bridge["hyr_rift_world_recreated"](7, 7), "stale world generation is rejected")
+emit "RIFT_WARDEN_HOPE_YOU_RISE_BRIDGE:PASS"
