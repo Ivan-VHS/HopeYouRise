@@ -37,6 +37,19 @@ static int upscale_texture_valid(const HyrRenderTexture *texture)
     return pixels <= texture->buffer_bytes / sizeof(uint32_t);
 }
 
+static int buffers_overlap(const void *a, size_t a_bytes,
+                           const void *b, size_t b_bytes)
+{
+    const uintptr_t a_begin = (uintptr_t)a;
+    const uintptr_t b_begin = (uintptr_t)b;
+    uintptr_t a_end;
+    uintptr_t b_end;
+    if (a_bytes > UINTPTR_MAX - a_begin || b_bytes > UINTPTR_MAX - b_begin) return 1;
+    a_end = a_begin + a_bytes;
+    b_end = b_begin + b_bytes;
+    return a_begin < b_end && b_begin < a_end;
+}
+
 static int rect_inside(Hyr2DRect rect, uint32_t width, uint32_t height)
 {
     int64_t right;
@@ -236,8 +249,9 @@ HyrRenderStatus hyr2d_upscale(HyrRenderSurface destination,
         !upscale_texture_valid(source) ||
         !rect_inside(source_rect, source->width, source->height) ||
         !rect_inside(destination_rect, destination.width, destination.height) ||
-        destination.pixels == source->pixels ||
-        filter < HYR_UPSCALE_NEAREST || filter > HYR_UPSCALE_LANCZOS3) {
+        buffers_overlap(destination.pixels, destination.buffer_bytes,
+                        source->pixels, source->buffer_bytes) ||
+        (unsigned)filter > (unsigned)HYR_UPSCALE_LANCZOS3) {
         return HYR_RENDER_INVALID;
     }
     if (destination_rect.width < source_rect.width ||
