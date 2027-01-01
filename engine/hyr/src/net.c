@@ -74,6 +74,10 @@ static void accept_sequence(HyrNetPeer *peer, uint32_t sequence) {
         if (ahead != 0u && ahead < UINT32_C(0x80000000)) {
             if (ahead > 32u) {
                 peer->receive_previous_mask = 0u;
+            } else if (ahead == 32u) {
+                /* The former highest packet moves to bit 31. Avoid shifting
+                 * a 32-bit value by its width, which is undefined in C. */
+                peer->receive_previous_mask = UINT32_C(1) << 31u;
             } else {
                 peer->receive_previous_mask =
                     (peer->receive_previous_mask << ahead) |
