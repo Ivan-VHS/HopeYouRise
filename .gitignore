@@ -13,3 +13,5 @@
 *.ilk
 *.tmp
 *.log
+
+/dist/
