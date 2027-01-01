@@ -274,6 +274,72 @@
                   <TextBox x:Name="Scene3DNormalScaleBox" Grid.Row="1" Grid.Column="5" />
                 </Grid>
                 <Button x:Name="Apply3DMaterialButton" Content="APPLY / CREATE MATERIAL" />
+
+                <Border Height="1" Background="#27313D" />
+                <TextBlock Text="CAMERA COMPONENT" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
+                <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="5">
+                  <TextBlock Text="FOV" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DCameraFovBox" Grid.Column="1" />
+                  <TextBlock Text="NEAR" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DCameraNearBox" Grid.Column="3" />
+                  <TextBlock Text="FAR" Grid.Row="1" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DCameraFarBox" Grid.Row="1" Grid.Column="1" />
+                  <TextBlock Text="EXPOSURE" Grid.Row="1" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DCameraExposureBox" Grid.Row="1" Grid.Column="3" />
+                </Grid>
+                <Button x:Name="Apply3DCameraButton" Content="APPLY CAMERA" />
+
+                <Border Height="1" Background="#27313D" />
+                <TextBlock Text="LIGHT COMPONENT" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
+                <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="5">
+                  <TextBlock Text="TYPE" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DLightTypeBox" Grid.Column="1" />
+                  <TextBlock Text="POWER" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DLightIntensityBox" Grid.Column="3" />
+                  <TextBlock Text="RED" Grid.Row="1" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DLightRedBox" Grid.Row="1" Grid.Column="1" />
+                  <TextBlock Text="GREEN" Grid.Row="1" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DLightGreenBox" Grid.Row="1" Grid.Column="3" />
+                  <TextBlock Text="BLUE" Grid.Row="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DLightBlueBox" Grid.Row="2" Grid.Column="1" />
+                  <TextBlock Text="RANGE" Grid.Row="2" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DLightRangeBox" Grid.Row="2" Grid.Column="3" />
+                </Grid>
+                <Button x:Name="Apply3DLightButton" Content="APPLY LIGHT" />
+
+                <Border Height="1" Background="#27313D" />
+                <TextBlock Text="RIGID BODY COMPONENT" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
+                <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="5">
+                  <TextBlock Text="SHAPE" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBodyShapeBox" Grid.Column="1" />
+                  <TextBlock Text="MOTION" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBodyMotionBox" Grid.Column="3" />
+                  <TextBlock Text="HALF X" Grid.Row="1" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBodyHalfXBox" Grid.Row="1" Grid.Column="1" />
+                  <TextBlock Text="HALF Y" Grid.Row="1" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBodyHalfYBox" Grid.Row="1" Grid.Column="3" />
+                  <TextBlock Text="HALF Z" Grid.Row="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBodyHalfZBox" Grid.Row="2" Grid.Column="1" />
+                  <TextBlock Text="RADIUS" Grid.Row="2" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBodyRadiusBox" Grid.Row="2" Grid.Column="3" />
+                  <TextBlock Text="MASS" Grid.Row="3" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBodyMassBox" Grid.Row="3" Grid.Column="1" />
+                  <TextBlock Text="FRICTION" Grid.Row="3" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBodyFrictionBox" Grid.Row="3" Grid.Column="3" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
+                  <TextBlock Text="RESTITUTION" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBodyRestitutionBox" Grid.Column="1" />
+                  <TextBlock Text="HALF HEIGHT" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBodyHalfHeightBox" Grid.Column="3" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
+                  <TextBlock Text="LIN DAMP" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBodyLinearDampingBox" Grid.Column="1" />
+                  <TextBlock Text="ANG DAMP" Grid.Column="2" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
+                  <TextBox x:Name="Scene3DBodyAngularDampingBox" Grid.Column="3" />
+                </Grid>
+                <Button x:Name="Apply3DBodyButton" Content="APPLY RIGID BODY" />
                 <TextBlock x:Name="Scene3DDocumentStatusText" Text="3D document is separate from the 2D scene."
                            FontSize="9" Foreground="#8995A3" TextWrapping="Wrap" />
                 <Border Background="#171F29" Padding="9" CornerRadius="4">
