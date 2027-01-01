@@ -64,6 +64,10 @@ VFX uses deterministic seeded random streams and fixed ticks. It is a presentati
 - Integer overflow, invalid configuration, stale emitter handles, provider rejection and full-pool drops are reported explicitly.
 - State updates are staged; failed operations do not publish a partial simulation state.
 
+## JSON preset and SaaS integration boundary
+
+The machine-readable preset contract is [hyr-vfx-preset.v1.schema.json](schemas/hyr-vfx-preset.v1.schema.json). A preset describes validated authored parameters; it is not executable code and contains no provider URL, script, dynamic library name, credential or remote command. The local runtime accepts validated values through its C API. A future service may store and distribute these manifests, but hosted accounts, authentication, billing, storage, networking and telemetry are separate products and are not implemented here.
+
 ## Verification
 
 The native regression suite covers deterministic streams, emitter-generation safety, continuous emission, all spawn geometries, callback commit boundaries, callback reentrancy rejection, passive provider opt-in, pool pressure, draw-list sizing and scheduler tick mismatch.
