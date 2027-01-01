@@ -11,6 +11,7 @@
 ## Stage 2 — authoring workflow
 - [x] Versioned 3D scene document with hierarchy, transforms, PBR material values and mesh/camera/light/rigid-body authoring descriptors
 - [x] Native Studio ABI and Avalonia 3D entity/component/material inspector with dedicated scene save/load
+- [x] Separate bounded 3D undo/redo history, isolated from 2D scene history
 - [ ] 3D viewport, camera navigation, picking, transform gizmos and material preview
 - [x] Native-backed camera, light and rigid-body property editors with staged component validation
 - [ ] Component schema registry, per-version migrations and property metadata for custom/game-defined components
