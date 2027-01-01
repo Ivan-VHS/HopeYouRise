@@ -37,7 +37,7 @@ The current runtime does not claim to provide a complete hardware GPU renderer, 
 | Layer | Responsibility |
 |---|---|
 | HopeYouRise runtime | World, entity lifecycle, fixed ticks and CPU reference rendering |
-| Reaper | Game-domain policy, deterministic rules, command and replay contracts |
+| Reaper (.rpr) | Game-domain logic, deterministic rules, gameplay extensions, build/content pipelines and conformance policy |
 | Duck host integration | Explicit clock, input, session, window, surface and device providers |
 | Consuming game | Roster, levels, combat rules, authored assets and balance |
 | HopeYouRise Studio | C# / .NET 10 + Avalonia authoring shell through a versioned C ABI |
@@ -107,6 +107,14 @@ The imported HYR/Reaper source is redistributed under Apache-2.0; see [LICENSE](
 ## Engineering rule
 
 A capability is implemented only when its owning code, contract, failure behavior, tests and target evidence agree. A roadmap row, descriptor, reference policy or open integration is not proof of a working native provider.
+
+
+HopeYouRise remains a reusable engine: Reaper owns game-domain policy and integration orchestration, while the C17 runtime owns bounded deterministic simulation and rendering primitives.
+
+## Reaper-first architecture
+
+Reaper (`.rpr`) is the canonical language for this repository's application logic, domain rules, workflow orchestration, validation, tests and developer tools. Native components are retained only for the documented platform, ABI, hardware, rendering, media or real-time boundaries. Python is not an accepted target dependency for shipped runtime or first-party tooling; remaining legacy paths are migration work and must be replaced behavior-first with parity evidence. See [Reaper-first architecture](docs/REAPER_FIRST_ARCHITECTURE_V1.md).
+
 
 ## Maintainer
 
