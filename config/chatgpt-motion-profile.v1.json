@@ -1,0 +1,52 @@
+{
+  "schema": "ivhs.chatgpt-motion-profile.v1",
+  "profile_version": "1.0.0",
+  "repository": "Ivan-VHS/HopeYouRise",
+  "product_role": "reusable_game_engine_motion_showcase",
+  "purpose": "Create engine-focused motion demos for deterministic simulation, animation, scene, collision, rendering and input primitives without embedding game-specific content.",
+  "handoff": {
+    "generation_surface": "ChatGPT user interface",
+    "invocation": "manual_copy_paste_and_manual_download",
+    "direct_chatgpt_api_assumed": false,
+    "credentials": "none stored in repository"
+  },
+  "motion_outputs": {
+    "gif": "sprite animation, collision and camera demos (3–8 seconds)",
+    "video": "engine architecture and deterministic runtime explainers (20–60 seconds)"
+  },
+  "visual_direction": {
+    "style": "clean technical game-engine showcase, precise 2D/3D visualizations, debug overlays, deterministic timeline visualization",
+    "palette": [
+      "neutral graphite",
+      "white",
+      "engine demo accent"
+    ],
+    "continuity_invariants": [
+      "HopeYouRise is a reusable game engine, not a game; demos must use neutral sample assets.",
+      "Do not copy Potreby fighters, characters, arenas or game-specific rules into engine examples.",
+      "Only show runtime capabilities present in the C17 source and current tests.",
+      "Do not invent frame-rate, performance, memory or determinism guarantees; use measured outputs only when a real benchmark receipt exists."
+    ],
+    "exclusions": [
+      "Potreby character/arena content",
+      "invented engine APIs",
+      "unsupported renderer features",
+      "fake FPS benchmarks",
+      "fake memory figures",
+      "unimplemented rollback claims",
+      "game-specific mechanics"
+    ]
+  },
+  "quality_gates": [
+    "source_reference_attached",
+    "claims_verified",
+    "metadata_or_runtime_evidence_traceable",
+    "identity_and_layout_stable",
+    "no_flicker_or_unintended_motion",
+    "privacy_rights_and_provenance_review"
+  ],
+  "integration": {
+    "prompt_pack": "prompts/CHATGPT_GIF_VIDEO_PROMPTS.md",
+    "workflow": "docs/CHATGPT_GIF_VIDEO_WORKFLOW.md"
+  }
+}
