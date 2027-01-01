@@ -58,6 +58,7 @@ if(BUILD_TESTING)
         test_techniques
         test_hyr_systems
         test_hyr_texture
+        test_hyr_rollback
     )
         add_executable(${test_name} tests/${test_name}.c)
         target_link_libraries(${test_name} PRIVATE hyr)
