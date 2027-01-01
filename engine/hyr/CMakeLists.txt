@@ -46,7 +46,10 @@ target_compile_features(hyr PUBLIC c_std_17)
 set_target_properties(hyr PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_sources(hyr PRIVATE src/host_linux.c)
+    target_sources(hyr PRIVATE
+        src/host_linux.c
+        src/host_net_udp.c
+    )
 endif()
 
 if(HYR_ENABLE_JOLT_PHYSICS)
@@ -213,6 +216,20 @@ if(BUILD_TESTING)
     add_test(NAME hyr-editor-bridge COMMAND test_editor_bridge)
 
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        add_executable(test_host_net_udp tests/test_host_net_udp.c)
+        target_link_libraries(test_host_net_udp PRIVATE hyr)
+        set_target_properties(test_host_net_udp PROPERTIES
+            C_STANDARD 17
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
+        if(NOT MSVC)
+            target_compile_options(test_host_net_udp PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+            )
+        endif()
+        add_test(NAME hyr-test_host_net_udp COMMAND test_host_net_udp)
+
         add_executable(test_host_linux tests/test_host_linux.c)
         target_link_libraries(test_host_linux PRIVATE hyr)
         set_target_properties(test_host_linux PROPERTIES
