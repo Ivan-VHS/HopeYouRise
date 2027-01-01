@@ -1,75 +1,83 @@
 # HopeYouRise Engine (HYR)
 
-**HopeYouRise** is a reusable game-engine project. **HYR** is its standalone, bounded C17 runtime. It is not a game-specific product build: consuming games own their characters, rules, levels, assets, campaigns and balance.
+**HopeYouRise** is a reusable game-engine project. **HYR** is its standalone C17 runtime. It is not a game-specific product build: consuming games own their characters, rules, levels, assets, campaigns and balance.
 
-This repository consolidates the HYR runtime work, Reaper game-policy contracts, the 2D / 2.5D / 3D engine blueprint, deterministic simulation and fighting-game research, plus documented host-integration boundaries.
+This repository combines deterministic simulation, CPU rendering, Reaper-owned game policy, asset authoring/runtime services, and explicit native host adapters.
 
-## Current implementation
+## Native runtime
 
-The initial import includes the current non-audio HYR C17 implementation and focused native tests:
+The C17 core currently provides:
 
-- caller-owned world storage, generation-qualified entities and bounded Q16.16 fixed-step simulation;
-- deterministic state hashing, stable draw-command generation and a CPU ARGB8888 reference renderer;
-- texture registration and bounded BMP import;
-- 2D AABB contact response and 3D AABB contact/query foundations;
-- native CPU 2D/3D rendering utilities and a bounded catalog of 35 graphics techniques;
-- tick-based sprite animation, scene serialization/edit-command history, and snapshot/input-timeline rollback primitives.
+- caller-owned world storage, generation-qualified entity handles, fixed-step Q16.16 simulation and deterministic state hashing;
+- renderer-neutral draw commands and a CPU ARGB8888 reference renderer;
+- texture registration, bounded BMP import and 2D/3D CPU graphics/geometry utilities;
+- bounded 2D AABB contact response, 3D AABB contact/query foundations and fixed-tick sprite animation;
+- scene save/load, transform command history, rollback snapshots and ordered input timelines.
 
-A companion Zig 0.17.1 conformance module covers Q16.16 arithmetic and deterministic AABB contact decisions. It supplements the C17 runtime; it does not replace the runtime or claim a second owner for world state.
+## Asset pipeline
 
-These are runtime foundations, not a claim that every feature in the full 0–100 blueprint is finished.
+The new HYRPAK1 asset pipeline is executable, not just a file-format proposal:
 
-## Explicitly not claimed
+- `hyr-pack-cook` reads named input files and produces a deterministic package;
+- assets are sorted by canonical path, assigned stable IDs and encoded as raw bytes or RLE when that reduces size;
+- package open validates names, path traversal, IDs, offsets, payload overlap and codec constraints;
+- CRC32 protects decoded asset contents from accidental corruption;
+- memory-backed reads and callback-backed file streaming support bounded range reads without loading an entire asset into memory.
 
-See [the capability boundary and evidence policy](docs/EXPLICIT_NOT_CLAIMED.md) for the normative, expanded form of these exclusions.
-
-- No production Vulkan, Direct3D 12, Metal or WebGPU renderer, swapchain or shader compiler.
-- No complete 3D rigid-body physics system, arbitrary-shape CCD, joints or production navigation.
-- No complete content cooker, general asset streaming service, full scene editor or game-authoring IDE.
-- No authenticated online transport, matchmaking service or production rollback coordinator.
-- No operating-system privileges, kernel module, built-in device polling or process launcher.
-
-The 2.5D / 3D paths are staged capabilities. CPU algorithms and descriptors must not be confused with a qualified hardware backend.
-
-## Ownership boundaries
-
-| Layer | Owner | Responsibility |
-|---|---|---|
-| World, entity lifecycle, fixed ticks, CPU reference rendering | HYR | Standalone C17 runtime |
-| Numerical/geometry conformance helpers | HYR Zig module | Pure deterministic checks; no world ownership |
-| Game-domain rules, deterministic policy, command and replay contracts | Reaper | .rpr policy modules and validation |
-| Clock/input/session/window/surface/device providers | Duck host integration | Explicit user-space adapters |
-| Roster, levels, combat rules, authored assets and balance | Consuming game | Authoritative application state |
-| Creative audio, DSP and audio assets | VentuSample or a separately qualified provider | Outside the HYR runtime |
-
-One mutable simulation world must have exactly one authority. A game may use HYR as its world runtime, or consume a read-only HYR presentation projection; those modes must not compete.
-
-## Build and test
+Example:
 
 ~~~sh
 cmake -S engine/hyr -B build/hyr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/hyr --parallel
 ctest --test-dir build/hyr --output-on-failure
 
-# Optional Zig conformance suite (Zig 0.17.1)
-zig fmt --check engine/hyr/zig/src/hyr.zig
-zig test engine/hyr/zig/src/hyr.zig
+build/hyr/hyr-pack-cook build/assets.hyrpak \
+  textures/title=assets/title.rgba \
+  scenes/intro=assets/intro.scene
 ~~~
 
-The standalone C17 target has no mandatory third-party dependencies. Zig is an optional conformance toolchain; enable it in CMake with `-DHYR_ENABLE_ZIG_CONFORMANCE=ON`. Neither build path requires Python.
+The file-backed reader accepts a host `read_at` callback so desktop, virtual file, archive and remote-storage adapters can share the same validated package index.
+
+## Linux host services
+
+On Linux, HYR now includes a native host adapter:
+
+- evdev device open/poll/close with capability validation, nonblocking polling and a bounded event queue;
+- dropped-event notification for `SYN_DROPPED`;
+- process start through `posix_spawnp` (no shell interpolation), nonblocking status polling and SIGTERM;
+- a least-privilege helper that only drops UID/GID and supplementary groups; it never elevates.
+
+These functions are host-side Linux integrations. They do not load a kernel module or silently request elevated permissions. Device nodes and process permissions remain governed by the host operating system.
+
+## Game-domain ownership
+
+| Layer | Owner | Responsibility |
+|---|---|---|
+| World, entity lifecycle, fixed ticks and CPU reference rendering | HYR | Shared C17 runtime |
+| Numerical conformance helpers | HYR Zig module | Pure arithmetic/geometry checks |
+| Game-domain rules, policy and replay contracts | Reaper | .rpr modules and validation |
+| Clock, window, surface and platform-specific services | Duck host integration / HYR host adapters | Explicit native calls |
+| Roster, levels, campaign, authored content and balance | Consuming game | Authoritative game state |
+| Creative audio, DSP and audio assets | VentuSample or a separately qualified provider | Outside the HYR runtime |
+
+One mutable simulation world must have exactly one authority. A game may use HYR as its world runtime, or consume a read-only HYR presentation projection; those modes must not compete.
+
+## Next native integration layers
+
+The existing runtime is the foundation for further native systems. GPU device presentation and shader toolchains, general 3D physics/CCD/joints, navmesh building/querying, authenticated online transport and matchmaking, and full graphical authoring tools need concrete backend integration and target-level conformance. Reaper contracts are not substitutes for those native providers.
 
 ## Repository guide
 
-- engine/hyr/ — standalone C17 runtime, public headers, and native tests.
-- engine/hyr/zig/ — Zig conformance module and its independent tests.
-- integrations/reaper/ — Reaper-owned contracts and policy source snapshots; run them with the matching Reaper toolchain.
-- docs/ — architecture, maturity, staged roadmap, gameplay profiles, verification and integration boundaries.
-- provenance/ — upstream paths, revisions, license and transfer notes.
+- `engine/hyr/` — standalone C17 runtime, public headers, host adapters, tools and native tests.
+- `engine/hyr/zig/` — Zig numerical/geometry conformance module.
+- `integrations/reaper/` — Reaper-owned contracts and policy source.
+- `docs/` — architecture, implementation evidence, staged roadmap and integration guides.
+- `provenance/` — source origin, revisions, license and transfer notes.
 
 ## License and provenance
 
-The imported HYR/Reaper source is redistributed under Apache-2.0; see LICENSE. Upstream origin and file-level provenance are recorded in provenance/SOURCES.md. External host code with a different reuse status is linked, not silently copied.
+The imported HYR/Reaper source is redistributed under Apache-2.0; see LICENSE. Upstream origin and file-level provenance are recorded in `provenance/SOURCES.md`. External host code with a different reuse status is linked, not silently copied.
 
-## Project rule
+## Engineering rule
 
-A capability is **implemented** only when its owning code, contract, failure behavior, tests and target evidence agree. A roadmap row, descriptor, reference policy or open integration is not proof of a working native provider.
+Implementations are wired into the build and exercised by focused tests. Keep platform-specific capabilities behind explicit native adapters and preserve the separation between prototype evidence, integrated code and production qualification.
