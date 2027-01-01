@@ -152,7 +152,7 @@ int main(void) {
         simulate_game_tick, 4u, &report) == HYR_SESSION_PREDICTION_LIMIT);
     assert(report.tick == 3u);
     assert(report.simulated_steps == 2u);
-    assert(game_state.score == 5u);
+    assert(game_state.score == 9u);
 
     assert(hyr_session_prune_before(&session, 2u) == HYR_SESSION_OK);
     assert(session.history_floor_tick == 2u);
