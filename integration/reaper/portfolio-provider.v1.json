@@ -21,39 +21,58 @@
     "primary_capability": "hope-you-rise.engine",
     "registration_symbol_required": "rpr_hope_you_rise_provider_v1",
     "registration": "explicit-at-startup",
-    "status": "contract-only",
+    "status": "implementation_available",
     "runtime_registered": false,
     "exports": [
       {
         "id": "engine.world.create",
-        "summary": "Create or validate bounded world/entity storage.",
-        "maturity": "contract-to-implement"
+        "summary": "Initialize the host-owned C17 HyrWorld and optional caller-owned rollback storage.",
+        "maturity": "implemented"
       },
       {
         "id": "engine.simulation.step",
-        "summary": "Advance deterministic fixed-step simulation.",
-        "maturity": "contract-to-implement"
+        "summary": "Run bounded fixed-step Hyr simulation through hyr_advance (at most 64 steps and 250 ms elapsed input per call).",
+        "maturity": "implemented"
+      },
+      {
+        "id": "engine.world.state_hash",
+        "summary": "Return the canonical native world state hash.",
+        "maturity": "implemented"
       },
       {
         "id": "engine.collision.query",
-        "summary": "Run bounded AABB/contact queries.",
-        "maturity": "contract-to-implement"
+        "summary": "Return bounded AABB collision pairs from the native engine.",
+        "maturity": "implemented"
       },
       {
-        "id": "engine.render.reference",
-        "summary": "Generate CPU reference render commands or ARGB output.",
-        "maturity": "contract-to-implement"
+        "id": "engine.render.commands",
+        "summary": "Return canonical sorted HyrDrawCommand records from the native renderer.",
+        "maturity": "implemented"
       },
       {
-        "id": "engine.rollback.snapshot",
-        "summary": "Create/read deterministic snapshots and input timelines.",
-        "maturity": "contract-to-implement"
+        "id": "engine.rollback.capture",
+        "summary": "Capture an immutable caller-backed rollback snapshot.",
+        "maturity": "implemented"
+      },
+      {
+        "id": "engine.rollback.restore",
+        "summary": "Restore a matching snapshot and return the restored world hash.",
+        "maturity": "implemented"
       }
     ],
-    "allowed_effects": [
-      "filesystem.read",
-      "filesystem.write"
-    ]
+    "allowed_effects": [],
+    "maturity": "adapter-built-not-registered",
+    "module": {
+      "target": "hyr_reaper_provider",
+      "build_artifact": "hyr_reaper_provider shared library",
+      "source": "src/engine/hyr/src/reaper_provider.c",
+      "public_adapter_header": "src/engine/hyr/include/hyr/hyr_reaper_provider.h",
+      "vendored_peer_sdk": "src/integrations/reaper/include/reaper/ecosystem_provider.h",
+      "sdk_upstream": "Ivan-VHS/Reaper provider ABI v1 initializer revision 764e55abb147e83352ce6a65842901ffb89008c1",
+      "cmake_target": "hyr_reaper_provider",
+      "conformance_test": "hyr-reaper-provider",
+      "concurrency": "serialize all requests per HyrWorld context; the adapter is stateful and not reentrant"
+    }
   },
   "imports_through_reaper": [
     {
@@ -151,13 +170,14 @@
       "required_by_default": false
     }
   ],
-  "ownership_boundary": "HopeYouRise is a reusable engine, not a consumer game. Potreby and other games own game-specific rules, roster, levels, assets and campaigns; no game-specific content is moved into the engine.",
+  "ownership_boundary": "HopeYouRise is a reusable engine, not a consumer game. Potreby and other games own game-specific rules, roster, levels, assets and campaigns; no game-specific content is moved into the engine. The Reaper adapter is compiled into a separate shared library and calls real HYR C17 APIs. It does not load files, access devices, issue network requests or run real-time callbacks. Host owns world/rollback memory; calls must be serialized per context.",
   "security": {
     "default_effect_grants": [],
     "effects_are_per_invocation": true,
     "unregistered_provider": "deny",
     "unknown_abi": "deny",
-    "native_provider_isolation": "in-process trusted code; this ABI is not a sandbox"
+    "native_provider_isolation": "in-process trusted code; this ABI is not a sandbox",
+    "concurrency": "The host serializes requests per HyrWorld context; concurrent mutation of one context is unsupported."
   },
   "promotion_gates": [
     "implement the exported provider callback against Reaper ABI v1",
