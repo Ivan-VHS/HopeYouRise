@@ -1,0 +1,53 @@
+# Reaper-native Q16.16 numeric conformance over the canonical shared fixture file.
+# Arithmetic is signed Q16.16 with truncation toward zero.
+
+make fixture_path := absolute_path(path_join("integrations", "kaskad", "fixedpoint-fixtures.v1.json"))
+make payload := read_json(fixture_path)
+
+craft q16_multiply(left, right) {
+    make product := left * right
+    make magnitude := int(abs(product) / 65536)
+    when product < 0 {
+        yield 0 - magnitude
+    }
+    yield magnitude
+}
+
+craft q16_divide(left, right) {
+    when right == 0 {
+        yield ["ERR", "HYR-NUM-001"]
+    }
+    make numerator := left * 65536
+    make magnitude := int(abs(numerator) / abs(right))
+    when (numerator < 0 and right > 0) or (numerator > 0 and right < 0) {
+        yield ["OK", 0 - magnitude]
+    }
+    yield ["OK", magnitude]
+}
+
+assert(payload["schema"] == "hyr.numeric-fixtures/v1", "fixture schema mismatch")
+assert(payload["arithmetic"] == "signed-Q16.16", "fixture arithmetic mismatch")
+assert(payload["rounding"] == "truncate-toward-zero", "rounding contract mismatch")
+assert(size(payload["cases"]) >= 5, "numeric fixture corpus is incomplete")
+
+each item in payload["cases"] {
+    make observed := 0
+    when item["op"] == "add" {
+        change observed := item["a"] + item["b"]
+    }
+    when item["op"] == "mul" {
+        change observed := q16_multiply(item["a"], item["b"])
+    }
+    when item["op"] == "div" {
+        make division := q16_divide(item["a"], item["b"])
+        assert(division[0] == "OK", "valid Q16.16 division was rejected")
+        change observed := division[1]
+    }
+    assert(observed == item["expected"], "Q16.16 fixture mismatch: " ++ item["id"])
+}
+
+make zero_denominator := q16_divide(65536, 0)
+assert(zero_denominator == ["ERR", "HYR-NUM-001"],
+       "division by zero must fail closed with a stable diagnostic")
+
+emit "HOPE_YOU_RISE_Q16_NUMERIC_FIXTURES:PASS"
