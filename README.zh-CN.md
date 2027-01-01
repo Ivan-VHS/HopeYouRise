@@ -1,15 +1,10 @@
 <!-- HopeYouRise README · 简体中文 · top-tier repository identity v1 -->
+<!-- HopeYouRise / editorial README identity 2027 -->
 <div align="center">
-
-# HopeYouRise — 可复用 C17 游戏引擎
-
-**确定性模拟、有界运行时基础组件与可移植游戏集成。**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Runtime-C17-171717?style=for-the-badge" alt="C17 runtime" />
-<img src="https://img.shields.io/badge/Simulation-Deterministic-d4af37?style=for-the-badge" alt="Deterministic simulation" />
-<img src="https://img.shields.io/badge/Renderer-CPU%20reference-171717?style=for-the-badge" alt="CPU reference renderer" />
+<img src="docs/brand/readme-cover-2027.svg" alt="HopeYouRise editorial identity cover" width="100%" />
+<h1>HopeYouRise — 可复用 C17 游戏引擎</h1>
+<p><strong>确定性模拟、有界运行时基础组件与可移植游戏集成。</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## 项目概览
@@ -98,3 +93,11 @@ Contributions should preserve the separation between engine runtime, Reaper-owne
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). HopeYouRise 是可复用引擎。使用该引擎的游戏保持为独立项目。</sub>
+
+## 视觉识别与证据
+
+封面属于品牌编辑视觉，并非引擎运行截图。架构图用于解释运行时边界，不能证明游戏构建正在运行。真实画面必须注明引擎提交、使用该引擎的游戏提交、宿主平台、渲染器、内容测试夹具和执行模式。编辑器、参考渲染器和独立运行时拥有各自的成熟度与验证状态；其中一项的证据不能替代其他部分的认证。
+
+---
+
+> 厚积其基，方成其势。
