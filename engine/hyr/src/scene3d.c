@@ -384,7 +384,6 @@ HyrScene3DStatus hyr_scene3d_decode(
     cursor = encoded + 8u;
     version = get_u32(&cursor);
     if (version != HYR_SCENE3D_VERSION) return HYR_SCENE3D_UNSUPPORTED_VERSION;
-    hyr_scene3d_init(&staged, get_u64(&cursor + 4), 1u);
     /* Header fields are decoded explicitly to keep the on-disk layout fixed. */
     cursor = encoded + 12u;
     staged.tick_hz = get_u32(&cursor);
