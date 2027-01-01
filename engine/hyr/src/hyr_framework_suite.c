@@ -14,6 +14,7 @@ HyrFrameworkStatus hyr_callback_hub_init(HyrCallbackHub *hub) {
     for (uint32_t i = 0u; i < HYR_CALLBACK_MAX_SUBSCRIPTIONS; ++i) {
         hub->slots[i].generation = 1u;
     }
+    hub->next_sequence = 1u;
     hub->initialized = 1u;
     return HYR_FRAMEWORK_OK;
 }
@@ -26,12 +27,14 @@ HyrFrameworkStatus hyr_callback_subscribe(
         return HYR_FRAMEWORK_INVALID;
     }
     if (hub->dispatching != 0u) return HYR_FRAMEWORK_BUSY;
+    if (hub->next_sequence == UINT64_MAX) return HYR_FRAMEWORK_CAPACITY;
     for (uint32_t i = 0u; i < HYR_CALLBACK_MAX_SUBSCRIPTIONS; ++i) {
         HyrCallbackSlot *slot = &hub->slots[i];
         if (slot->active == 0u) {
             const uint32_t generation = slot->generation;
             memset(slot, 0, sizeof(*slot));
             slot->generation = generation;
+            slot->registration_sequence = hub->next_sequence++;
             slot->event_type = event_type;
             slot->owner_id = owner_id;
             slot->callback = callback;
@@ -76,15 +79,26 @@ HyrFrameworkStatus hyr_callback_dispatch(
     report->delivered = 0u;
     report->failed_owner_id = 0u;
     hub->dispatching = 1u;
-    for (uint32_t i = 0u; i < HYR_CALLBACK_MAX_SUBSCRIPTIONS; ++i) {
-        const HyrCallbackSlot *slot = &hub->slots[i];
-        if (slot->active != 1u || slot->event_type != event->type_id) continue;
-        if (slot->callback(slot->user, event) != 0) {
-            report->failed_owner_id = slot->owner_id;
+    uint64_t last_sequence = 0u;
+    for (uint32_t delivered = 0u; delivered < HYR_CALLBACK_MAX_SUBSCRIPTIONS; ++delivered) {
+        const HyrCallbackSlot *next = NULL;
+        for (uint32_t i = 0u; i < HYR_CALLBACK_MAX_SUBSCRIPTIONS; ++i) {
+            const HyrCallbackSlot *candidate = &hub->slots[i];
+            if (candidate->active != 1u || candidate->event_type != event->type_id ||
+                candidate->registration_sequence <= last_sequence) continue;
+            if (next == NULL ||
+                candidate->registration_sequence < next->registration_sequence) {
+                next = candidate;
+            }
+        }
+        if (next == NULL) break;
+        if (next->callback == NULL || next->callback(next->user, event) != 0) {
+            report->failed_owner_id = next->owner_id;
             hub->dispatching = 0u;
             return HYR_FRAMEWORK_CALLBACK_FAILED;
         }
         ++report->delivered;
+        last_sequence = next->registration_sequence;
     }
     hub->dispatching = 0u;
     return HYR_FRAMEWORK_OK;
@@ -172,7 +186,10 @@ static HyrFrameworkStatus capability_visit(
     uint64_t *visiting, uint64_t *done, HyrCapabilityReport *report) {
     const uint64_t bit = UINT64_C(1) << index;
     if ((*done & bit) != 0u) return HYR_FRAMEWORK_OK;
-    if ((*visiting & bit) != 0u) return HYR_FRAMEWORK_CYCLE;
+    if ((*visiting & bit) != 0u) {
+        report->failing_capability_id = index + 1u;
+        return HYR_FRAMEWORK_CYCLE;
+    }
     if ((registry->present_mask & bit) == 0u) {
         report->failing_capability_id = index + 1u;
         report->missing_evidence = HYR_CAPABILITY_COMPLETE;

@@ -63,6 +63,47 @@ static void test_j_callback(void) {
     assert(report.delivered == 0u);
 }
 
+
+typedef struct CallbackOrderState {
+    uint32_t *values;
+    uint32_t *count;
+    uint32_t value;
+} CallbackOrderState;
+
+static int callback_order(void *user, const HyrEvent *event) {
+    CallbackOrderState *state = (CallbackOrderState *)user;
+    if (state == NULL || event == NULL || event->type_id != 79u) return 1;
+    state->values[(*state->count)++] = state->value;
+    return 0;
+}
+
+static void test_j_callback_reused_slot_keeps_registration_order(void) {
+    HyrCallbackHub hub;
+    HyrCallbackToken first;
+    HyrCallbackToken second;
+    HyrCallbackToken third;
+    HyrCallbackReport report;
+    uint32_t values[2] = {0u, 0u};
+    uint32_t count = 0u;
+    CallbackOrderState states[3] = {
+        {values, &count, 1u}, {values, &count, 2u}, {values, &count, 3u}
+    };
+    HyrEvent event = {0};
+    event.type_id = 79u;
+
+    assert(hyr_callback_hub_init(&hub) == HYR_FRAMEWORK_OK);
+    assert(hyr_callback_subscribe(&hub, 1u, 79u, callback_order, &states[0], &first)
+        == HYR_FRAMEWORK_OK);
+    assert(hyr_callback_subscribe(&hub, 2u, 79u, callback_order, &states[1], &second)
+        == HYR_FRAMEWORK_OK);
+    assert(hyr_callback_unsubscribe(&hub, first) == HYR_FRAMEWORK_OK);
+    assert(hyr_callback_subscribe(&hub, 3u, 79u, callback_order, &states[2], &third)
+        == HYR_FRAMEWORK_OK);
+    assert(hyr_callback_dispatch(&hub, &event, &report) == HYR_FRAMEWORK_OK);
+    assert(report.delivered == 2u && count == 2u);
+    assert(values[0] == 2u && values[1] == 3u);
+}
+
 static void test_codehh_diagnostics(void) {
     HyrDiagnosticQueue queue;
     HyrDiagnostic diagnostic = {0};
@@ -240,6 +281,7 @@ static void test_ope_n(void) {
 
 int main(void) {
     test_j_callback();
+    test_j_callback_reused_slot_keeps_registration_order();
     test_codehh_diagnostics();
     test_next_gen_actual();
     test_new_modern_beast();

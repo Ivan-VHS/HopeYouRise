@@ -43,6 +43,7 @@ typedef struct HyrCallbackSlot {
     uint32_t event_type;
     uint32_t owner_id;
     uint32_t generation;
+    uint64_t registration_sequence;
     HyrEventCallback callback;
     void *user;
     uint8_t active;
@@ -53,6 +54,7 @@ typedef struct HyrCallbackHub {
     HyrCallbackSlot slots[HYR_CALLBACK_MAX_SUBSCRIPTIONS];
     uint32_t initialized;
     uint32_t dispatching;
+    uint64_t next_sequence;
 } HyrCallbackHub;
 
 typedef struct HyrCallbackReport {
