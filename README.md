@@ -58,6 +58,10 @@ zig test engine/hyr/zig/src/hyr.zig
 
 The standalone C17 target has no mandatory third-party dependencies. Zig is an optional conformance toolchain; enable it in CMake with `-DHYR_ENABLE_ZIG_CONFORMANCE=ON`. Neither build path requires Python.
 
+## Portfolio archive
+
+Run `scripts/build_portfolio_bundle.sh` to create a Python-free ZIP containing the HopeYouRise source plus the 12 role-specific companion-repository contributions and their portfolio records. The archive inputs are pinned in `provenance/PORTFOLIO_BUNDLE_INPUTS_V1.tsv`; the build receipt and SHA-256 inventory are included in the ZIP. GitHub Actions runs the C17 and Zig checks before publishing the archive artifact. See [portfolio bundle details](portfolio/README.md).
+
 ## Repository guide
 
 - engine/hyr/ — standalone C17 runtime, public headers, and native tests.
