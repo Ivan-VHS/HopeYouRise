@@ -38,6 +38,24 @@ build/hyr/hyr-pack-cook build/assets.hyrpak \
 
 The file-backed reader accepts a host `read_at` callback so desktop, virtual file, archive and remote-storage adapters can share the same validated package index.
 
+## 3D physics and navigation backends
+
+HYR exposes native C interfaces over pinned third-party backends:
+
+- `HYR_ENABLE_JOLT_PHYSICS=ON` builds the [Jolt Physics 5.6.0](https://github.com/jrouwe/JoltPhysics/tree/v5.6.0) adapter: dynamic/static/kinematic rigid bodies, box/sphere/capsule/convex-hull shapes, linear-cast CCD, fixed and hinge constraints, forces/impulses, state access and ray queries.
+- `HYR_ENABLE_RECAST_NAVIGATION=ON` builds the [Recast Navigation 1.6.0](https://github.com/recastnavigation/recastnavigation/tree/v1.6.0) adapter: indexed triangle-mesh rasterization, slope/clearance/ledge filtering, agent-radius erosion, region/contour/polygon/detail-mesh generation, Detour nearest-poly, path-corridor and straight-path queries.
+
+Enable and test both native backends together:
+
+~~~sh
+cmake -S engine/hyr -B build/integrations -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTING=ON \\
+  -DHYR_ENABLE_JOLT_PHYSICS=ON -DHYR_ENABLE_RECAST_NAVIGATION=ON
+cmake --build build/integrations --parallel
+ctest --test-dir build/integrations --output-on-failure
+~~~
+
+These are real library-backed runtime integrations, but they are optional dependencies rather than mandatory C17 core dependencies. The exact implementation scope is recorded in [implementation status](docs/IMPLEMENTATION_STATUS.md). GitHub CI has a separate job to fetch, compile and exercise both backends.
+
 ## Linux host services
 
 On Linux, HYR now includes a native host adapter:
@@ -62,9 +80,9 @@ These functions are host-side Linux integrations. They do not load a kernel modu
 
 One mutable simulation world must have exactly one authority. A game may use HYR as its world runtime, or consume a read-only HYR presentation projection; those modes must not compete.
 
-## Next native integration layers
+## Remaining integration work
 
-The existing runtime is the foundation for further native systems. GPU device presentation and shader toolchains, general 3D physics/CCD/joints, navmesh building/querying, authenticated online transport and matchmaking, and full graphical authoring tools need concrete backend integration and target-level conformance. Reaper contracts are not substitutes for those native providers.
+The Jolt and Recast adapters now provide the 3D physics and navigation implementations listed above. The remaining major product layers are hardware graphics presentation and cross-platform shader compilation, authenticated online transport/matchmaking with a session rollback coordinator, and the graphical scene editor/authoring IDE. Reaper contracts remain policy inputs; they are not substituted for native providers.
 
 ## Repository guide
 
