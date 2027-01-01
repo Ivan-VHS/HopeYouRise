@@ -150,6 +150,23 @@ if(HYR_BUILD_TOOLS)
     endif()
 endif()
 
+# Reaper provider over the real C17 world/simulation/hash implementation.
+add_library(hyr_reaper_provider SHARED src/reaper_provider.c)
+target_link_libraries(hyr_reaper_provider PRIVATE hyr)
+target_include_directories(hyr_reaper_provider PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_definitions(hyr_reaper_provider PRIVATE HYR_REAPER_PROVIDER_BUILD=1)
+set_target_properties(hyr_reaper_provider PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+)
+if(MSVC)
+    target_compile_options(hyr_reaper_provider PRIVATE /W4 /sdl)
+else()
+    target_compile_options(hyr_reaper_provider PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 if(BUILD_TESTING)
     add_executable(test_reaper_provider tests/test_reaper_provider.c)
     target_link_libraries(test_reaper_provider PRIVATE hyr_reaper_provider)
