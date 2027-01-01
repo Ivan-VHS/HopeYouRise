@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-hyr-next-gen-vfx-open-systems",
+  "repository": "Ivan-VHS/HopeYouRise",
+  "status": "verification-pending",
+  "contribution": "Extend the existing bounded C17 particle subsystem into a deterministic VFX runtime, expose burst and continuous preview authoring through native editor bridge ABI v3, and publish open-provider, callback, narrative-cue and versioned preset/service contracts.",
+  "deliverables": [
+    "engine/hyr/include/hyr/hyr_particles.h",
+    "engine/hyr/src/hyr_particles.c",
+    "engine/hyr/include/hyr/hyr_vfx.h",
+    "engine/hyr/src/hyr_vfx.c",
+    "engine/hyr/tests/test_hyr_vfx.c",
+    "engine/hyr/tests/test_editor_bridge.c",
+    "engine/hyr/include/hyr/hyr_editor_bridge.h",
+    "engine/hyr/src/editor_bridge.c",
+    "editor/HyrEditor/Native/HyrNative.cs",
+    "editor/HyrEditor/MainWindow.axaml",
+    "editor/HyrEditor/MainWindow.axaml.cs",
+    "docs/HYR_VFX_OPEN_EXTENSION_V1.md",
+    "docs/VFX_SERVICE_CONTRACT_V1.md",
+    "docs/schemas/hyr-vfx-preset.v1.schema.json",
+    "examples/vfx/ember-burst.hyrvfx.json",
+    "integrations/reaper/games/hope_you_rise/runtime/vfx_narrative.rpr",
+    "integrations/reaper/games/hope_you_rise/runtime/particle_runtime.rpr",
+    "README.md",
+    "README.ru.md",
+    "editor/HyrEditor/Native/HyrNative.cs (ABI v3 continuous-stream bindings)",
+    "editor/HyrEditor/MainWindow.axaml.cs (burst and continuous-stream VFX controls)",
+    "editor/HyrEditor/MainWindow.axaml (VFX authoring panel)"
+  ],
+  "verification": {
+    "status": "pending_ci",
+    "completed_local_evidence": [
+      "An earlier strict C17 compile/run of the initial core VFX regression suite passed; it did not include every final provider, scheduler, bridge and ABI v3 refinement.",
+      "Kaskad integer-only circle-spawn check passed 208 samples across 16 directions and 13 radii up to INT32_MAX."
+    ],
+    "pending_evidence": [
+      "Final branch CMake build and full CTest",
+      "Final branch Zig conformance",
+      "HopeYouRise Studio .NET build",
+      "Final provider/scheduler/bridge ABI v3 regression tests",
+      "Portfolio contract validators",
+      "Run the final editor viewport pixel regression after Q16.16 size-to-pixel conversion fix"
+    ],
+    "note": "GitHub Actions were observed queued at initial inspection, with several unrelated fast-lane jobs reporting startup_failure. No final branch green result is claimed. The final editor source also contains a corrected Q16.16 size-to-pixel conversion; the native bridge regression asserts the rendered particle pixel, but that final test has not run in this environment."
+  },
+  "integration_boundaries": {
+    "reaper": "Typed narrative cue adapter; gameplay/story truth remains in Reaper or the consuming game.",
+    "editor": "Native editor bridge ABI v3 exposes burst, continuous stream start/stop, clear and VFX diagnostics; preview renders into the CPU reference viewport and is reset on scene load/new-scene.",
+    "providers": "Versioned draw-provider seam is unattached and disabled by default.",
+    "service": "Versioned JSON preset schema only; no hosted SaaS, authentication, billing or network runtime."
+  }
+}

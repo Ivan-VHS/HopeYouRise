@@ -1,0 +1,39 @@
+{
+  "schema": "hope-you-rise.vfx-preset",
+  "version": 1,
+  "id": "ember-burst",
+  "name": "Ember burst",
+  "description": "A compact deterministic burst preset for native HYR VFX preview.",
+  "emitter": {
+    "enabled": true,
+    "shape": "circle",
+    "position": {
+      "x": 480,
+      "y": 270
+    },
+    "extent": {
+      "radius": 36
+    },
+    "rate_per_second": 0,
+    "velocity": {
+      "x_min": -85,
+      "x_max": 85,
+      "y_min": -180,
+      "y_max": -45
+    },
+    "gravity": {
+      "x": 0,
+      "y": 280
+    },
+    "size": {
+      "min": 2,
+      "max": 5
+    },
+    "lifetime_ticks": {
+      "min": 30,
+      "max": 60
+    },
+    "color_argb": 4294950912,
+    "layer": 100
+  }
+}

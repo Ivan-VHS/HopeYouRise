@@ -2,7 +2,7 @@
 # Particle records are simulation-independent presentation effects with explicit bounds.
 
 export make HYRPT_SCHEMA := "hope-you-rise.particle-system/v2"
-export make HYRPT_MAX_CAPACITY := 65536
+export make HYRPT_MAX_CAPACITY := 1024
 export make HYRPT_MAX_STEP := 1048576
 export make HYRPT_MAX_COORDINATE := 1073741824
 
@@ -68,7 +68,7 @@ export craft hyrpt_next_seed(seed) {
 # Spawn: [count, x, y, vx, vy, life, size, argb, velocity_spread].
 export craft hyrpt_emit(system, spawn) {
     when not hyrpt_system_valid(system) or kind(spawn) != "list" or size(spawn) != 9 or
-         not hyrpt_integer_between(spawn[0], 1, 4096) or
+         not hyrpt_integer_between(spawn[0], 1, HYRPT_MAX_CAPACITY) or
          not hyrpt_integer_between(spawn[1], -HYRPT_MAX_COORDINATE, HYRPT_MAX_COORDINATE) or
          not hyrpt_integer_between(spawn[2], -HYRPT_MAX_COORDINATE, HYRPT_MAX_COORDINATE) or
          not hyrpt_integer_between(spawn[3], -HYRPT_MAX_COORDINATE, HYRPT_MAX_COORDINATE) or
