@@ -221,6 +221,11 @@ static void test_j_novell(void) {
     uint32_t choices[2] = {0u, 0u};
     size_t required = 0u;
     assert(hyr_novell_validate(&graph) == HYR_NOVELL_OK);
+    assert(hyr_novell_start(&graph, 0u, &state) == HYR_NOVELL_OK);
+    choices[0] = UINT32_C(0xaaaaaaaau);
+    assert(hyr_novell_available_choices(&graph, &state, choices, 1u, &required)
+        == HYR_NOVELL_BUFFER_SMALL);
+    assert(required == 2u && choices[0] == UINT32_C(0xaaaaaaaau));
     assert(hyr_novell_start(&graph, UINT64_C(1), &state) == HYR_NOVELL_OK);
     assert(hyr_novell_available_choices(&graph, &state, choices, 2u, &required)
         == HYR_NOVELL_OK);

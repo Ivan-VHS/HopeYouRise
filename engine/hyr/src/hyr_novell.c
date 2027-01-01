@@ -74,16 +74,25 @@ HyrNovellStatus hyr_novell_available_choices(
     size_t count = 0u;
     for (uint32_t i = 0u; i < node->choice_count; ++i) {
         const HyrNovellChoice *choice = &node->choices[i];
-        if ((state->flags & choice->required_flags) != choice->required_flags ||
-            (state->flags & choice->forbidden_flags) != 0u) continue;
-        if (count < capacity && choice_ids != NULL) choice_ids[count] = choice->choice_id;
-        ++count;
+        if ((state->flags & choice->required_flags) == choice->required_flags &&
+            (state->flags & choice->forbidden_flags) == 0u) {
+            ++count;
+        }
     }
     *required = count;
     if (count > capacity || (count != 0u && choice_ids == NULL)) {
         return HYR_NOVELL_BUFFER_SMALL;
     }
-    return count == 0u ? HYR_NOVELL_LOCKED : HYR_NOVELL_OK;
+    if (count == 0u) return HYR_NOVELL_LOCKED;
+
+    size_t written = 0u;
+    for (uint32_t i = 0u; i < node->choice_count; ++i) {
+        const HyrNovellChoice *choice = &node->choices[i];
+        if ((state->flags & choice->required_flags) != choice->required_flags ||
+            (state->flags & choice->forbidden_flags) != 0u) continue;
+        choice_ids[written++] = choice->choice_id;
+    }
+    return HYR_NOVELL_OK;
 }
 
 HyrNovellStatus hyr_novell_choose(
