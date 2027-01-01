@@ -50,6 +50,8 @@ public sealed partial class MainWindow : Window
         FindControl<Button>("ApplyTransformButton")!.Click += (_, _) => ApplyTransform();
         FindControl<Button>("VfxEmitButton")!.Click += (_, _) => EmitVfxBurst();
         FindControl<Button>("VfxClearButton")!.Click += (_, _) => ClearVfx();
+        FindControl<Button>("VfxStreamStartButton")!.Click += (_, _) => StartVfxStream();
+        FindControl<Button>("VfxStreamStopButton")!.Click += (_, _) => StopVfxStream();
         FindControl<ListBox>("EntityList")!.SelectionChanged += OnEntitySelectionChanged;
     }
 
@@ -190,6 +192,77 @@ public sealed partial class MainWindow : Window
         {
             AppendConsole($"VFX emission rejected: {exception.Message}");
             SetStatus("VFX INPUT ERROR");
+        }
+    }
+
+    private void StartVfxStream()
+    {
+        if (_session is null) return;
+        try
+        {
+            var rate = ToQ16(ParseNumber(FindControl<TextBox>("VfxRateBox")!.Text));
+            if (rate <= 0)
+                throw new FormatException("Particle rate must be greater than zero and no more than 32767 per second.");
+
+            if (!uint.TryParse(FindControl<TextBox>("VfxLifeBox")!.Text,
+                NumberStyles.None, CultureInfo.InvariantCulture, out var lifetime) ||
+                lifetime is 0 or > 4096)
+                throw new FormatException("Particle lifetime must be between 1 and 4096 ticks.");
+
+            var size = ToQ16(ParseNumber(FindControl<TextBox>("VfxSizeBox")!.Text));
+            if (size <= 0) throw new FormatException("Particle size must be greater than zero.");
+            var shapeIndex = FindControl<ComboBox>("VfxShapeBox")!.SelectedIndex;
+            if (shapeIndex < 0 || shapeIndex > 4) shapeIndex = 0;
+
+            var config = new HyrVfxEmitterConfig
+            {
+                Particle = new HyrParticleConfig
+                {
+                    OriginXQ16 = ToQ16(ParseNumber(FindControl<TextBox>("VfxXBox")!.Text)),
+                    OriginYQ16 = ToQ16(ParseNumber(FindControl<TextBox>("VfxYBox")!.Text)),
+                    VelocityXMinQ16 = ToQ16(-110),
+                    VelocityXMaxQ16 = ToQ16(110),
+                    VelocityYMinQ16 = ToQ16(-260),
+                    VelocityYMaxQ16 = ToQ16(-60),
+                    GravityYQ16 = ToQ16(ParseNumber(FindControl<TextBox>("VfxGravityBox")!.Text)),
+                    SizeMinQ16 = size,
+                    SizeMaxQ16 = size,
+                    LifetimeMinTicks = lifetime,
+                    LifetimeMaxTicks = lifetime,
+                    ColorArgb = 0xFFFFD400,
+                    Layer = 100
+                },
+                ParticlesPerSecondQ16 = (uint)rate,
+                WidthQ16 = ToQ16(120),
+                HeightQ16 = ToQ16(100),
+                RadiusQ16 = ToQ16(56),
+                Shape = (byte)shapeIndex,
+                Enabled = 1
+            };
+
+            _session.StartVfxStream(config);
+            AppendConsole($"Started continuous VFX emission at {rate / 65536.0:F2} particles/second.");
+            SetStatus("VFX STREAM ACTIVE");
+        }
+        catch (Exception exception)
+        {
+            AppendConsole($"VFX stream rejected: {exception.Message}");
+            SetStatus("VFX INPUT ERROR");
+        }
+    }
+
+    private void StopVfxStream()
+    {
+        if (_session is null) return;
+        try
+        {
+            _session.StopVfxStream();
+            AppendConsole("Stopped continuous VFX emission.");
+            SetStatus("VFX STREAM STOPPED");
+        }
+        catch (Exception exception)
+        {
+            AppendConsole($"VFX stream stop failed: {exception.Message}");
         }
     }
 
