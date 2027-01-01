@@ -1,16 +1,11 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-all-repositories-zero-na-rollout",
+  "task_id": "2027-01-01-hyr-engine-consolidation",
   "repository": "Ivan-VHS/HopeYouRise",
-  "contribution": "Translate each portfolio task into an engine-owned runtime primitive, deterministic simulation or replay contract, bounded resource/asset fixture, renderer descriptor, native C17 test or explicit host-integration boundary; keep game-domain rules with consuming games and audio outside HYR.",
+  "contribution": "Consolidate the standalone bounded HYR C17 runtime, native tests, Reaper policy snapshots, staged 2D/2.5D/3D roadmap and explicit Duck/Potreby/VentuSample integration boundaries in the canonical engine repository.",
   "deliverables": [
-    "README.md",
-    "SYSTEM_CONTEXT.prompt",
-    "ALL_REPOSITORIES_EXECUTION_STANDARD.md",
-    "docs/PORTFOLIO_TASK_INTEGRATION.md",
-    ".portfolio/task.json",
-    ".github/workflows/portfolio-task.yml"
+    "docs/HYR_ENGINE_PORTFOLIO_DELIVERY_V1.md"
   ],
-  "evidence": "Existing HopeYouRise Engine README and ownership boundaries inspected; GitHub contents writes establish the engine-specific participation contract and the local CI workflow validates deliverable paths.",
+  "evidence": "GitHub artifact commit b7f4a9b05bd5633b8a30c21e0b08555badfe7a62a25bcc91fd35abe87e716244 created docs/HYR_ENGINE_PORTFOLIO_DELIVERY_V1.md on the repository default branch; task manifest is updated separately. Local task CI and the global portfolio gate have not yet been observed.",
   "status": "implemented"
 }
