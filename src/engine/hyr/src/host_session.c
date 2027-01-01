@@ -70,6 +70,40 @@ static int authority_matches(const HyrSessionHostLease *lease,
         lease->authority_epoch == epoch;
 }
 
+
+static int session_transition_allowed(uint32_t old_state, uint32_t new_state)
+{
+    if (old_state == new_state) return 1;
+    switch (old_state) {
+        case HYR_SESSION_HOST_ACTIVE:
+        case HYR_SESSION_HOST_BACKGROUND:
+        case HYR_SESSION_HOST_SUSPENDED:
+            return new_state == HYR_SESSION_HOST_ACTIVE ||
+                new_state == HYR_SESSION_HOST_BACKGROUND ||
+                new_state == HYR_SESSION_HOST_SUSPENDED ||
+                new_state == HYR_SESSION_HOST_STOPPING ||
+                new_state == HYR_SESSION_HOST_REVOKED;
+        case HYR_SESSION_HOST_STOPPING:
+            return new_state == HYR_SESSION_HOST_REVOKED;
+        case HYR_SESSION_HOST_REVOKED:
+        default:
+            return 0;
+    }
+}
+
+static int surface_descriptor_changed(
+    const HyrSessionHostLease *old_lease,
+    const HyrSessionHostLease *new_lease
+)
+{
+    return old_lease->surface_id != new_lease->surface_id ||
+        old_lease->surface_width != new_lease->surface_width ||
+        old_lease->surface_height != new_lease->surface_height ||
+        old_lease->surface_pitch_bytes != new_lease->surface_pitch_bytes ||
+        old_lease->pixel_format != new_lease->pixel_format ||
+        old_lease->surface_buffer_bytes != new_lease->surface_buffer_bytes;
+}
+
 HyrSessionHostStatus hyr_session_host_api_validate(
     const HyrSessionHostApi *api, const HyrSessionHostLease *lease)
 {
@@ -119,12 +153,22 @@ HyrSessionHostStatus hyr_session_host_guard_refresh(
         lease->authority_epoch < previous_epoch ||
         lease->surface_generation < guard->lease.surface_generation ||
         lease->input_sequence_floor < guard->last_input_sequence ||
-        lease->tick_id_floor < guard->last_tick_id)
+        lease->tick_id_floor < guard->last_tick_id ||
+        !session_transition_allowed(guard->lease.state, lease->state) ||
+        (lease->authority_epoch == previous_epoch &&
+         lease->capabilities != guard->lease.capabilities) ||
+        (surface_descriptor_changed(&guard->lease, lease) &&
+         lease->surface_generation <= guard->lease.surface_generation))
         return HYR_SESSION_HOST_STALE;
     guard->lease = *lease;
     if (lease->authority_epoch > previous_epoch) {
         guard->last_input_sequence = lease->input_sequence_floor;
         guard->last_tick_id = lease->tick_id_floor;
+    } else {
+        if (lease->input_sequence_floor > guard->last_input_sequence)
+            guard->last_input_sequence = lease->input_sequence_floor;
+        if (lease->tick_id_floor > guard->last_tick_id)
+            guard->last_tick_id = lease->tick_id_floor;
     }
     return HYR_SESSION_HOST_OK;
 }
