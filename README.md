@@ -21,6 +21,7 @@ HopeYouRise (HYR) is a reusable engine project, not a game-specific product. HYR
 - **Particles and camera rigs:** fixed-capacity Q16.16 particle simulation, stable draw projection, group framing, deadzones, bounds and deterministic shake.
 - **System scheduling:** deterministic dependency graph, fixed phases, read/write conflict serialization and host-ready execution batches.
 - **2D broadphase:** bounded sweep-and-prune AABB candidates, symmetric category/mask filters, generation-qualified pairs and deterministic spatial queries.
+- **Navigation:** fixed-workspace integer-cost A*, 4/8-neighbour movement, stable tie-breaking, traversal costs and no diagonal corner-cutting.
 
 These are implemented runtime foundations. They do not mean every feature in the broader engine blueprint is complete.
 
