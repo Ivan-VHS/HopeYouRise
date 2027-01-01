@@ -7,6 +7,9 @@ struct HyrEditorSession {
     HyrWorld world;
     HyrSceneEditor editor;
     HyrVfxSystem vfx;
+    HyrVfxEmitterHandle preview_emitter;
+    uint8_t preview_emitter_valid;
+    uint8_t reserved[3];
 };
 
 static HyrStatus map_vfx_status(HyrVfxStatus status)
@@ -92,8 +95,10 @@ HyrStatus hyr_editor_new_scene(HyrEditorSession *session)
     if (status != HYR_OK) return status;
     status = hyr_scene_editor_init(&session->editor, &session->world);
     if (status != HYR_OK) return status;
-    return map_vfx_status(hyr_vfx_init(
+    status = map_vfx_status(hyr_vfx_init(
         &session->vfx, tick_hz, next_world_id ^ UINT64_C(0x4859525f56465831)));
+    if (status == HYR_OK) session->preview_emitter_valid = 0u;
+    return status;
 }
 
 HyrStatus hyr_editor_session_info(
@@ -305,9 +310,11 @@ HyrStatus hyr_editor_scene_load(
     session->world = staged;
     status = hyr_scene_editor_init(&session->editor, &session->world);
     if (status != HYR_OK) return status;
-    return map_vfx_status(hyr_vfx_init(
+    status = map_vfx_status(hyr_vfx_init(
         &session->vfx, session->world.tick_hz,
         session->world.world_id ^ UINT64_C(0x4859525f56465831)));
+    if (status == HYR_OK) session->preview_emitter_valid = 0u;
+    return status;
 }
 
 HyrStatus hyr_editor_advance(
@@ -334,6 +341,7 @@ HyrStatus hyr_editor_advance(
     /* Presentation effects cannot veto a committed gameplay/world advance. */
     if (hyr_vfx_step(&session->vfx, out_report->steps) != HYR_VFX_OK) {
         hyr_vfx_clear(&session->vfx);
+        session->preview_emitter_valid = 0u;
     }
     return HYR_OK;
 }
@@ -426,6 +434,41 @@ HyrStatus hyr_editor_vfx_emit_burst(
     return map_vfx_status(hyr_vfx_emit_burst(&session->vfx, config, count));
 }
 
+HyrStatus hyr_editor_vfx_stream_start(
+    HyrEditorSession *session, const HyrVfxEmitterConfig *config)
+{
+    HyrVfxEmitterConfig enabled_config;
+    HyrVfxStatus status;
+    if (session == NULL || config == NULL) return HYR_INVALID;
+    enabled_config = *config;
+    enabled_config.enabled = 1u;
+
+    if (session->preview_emitter_valid == 1u) {
+        status = hyr_vfx_emitter_update(
+            &session->vfx, session->preview_emitter, &enabled_config);
+        if (status != HYR_VFX_OK) {
+            session->preview_emitter_valid = 0u;
+            return map_vfx_status(status);
+        }
+        return map_vfx_status(hyr_vfx_emitter_set_enabled(
+            &session->vfx, session->preview_emitter, 1));
+    }
+
+    status = hyr_vfx_emitter_create(
+        &session->vfx, &enabled_config, &session->preview_emitter);
+    if (status != HYR_VFX_OK) return map_vfx_status(status);
+    session->preview_emitter_valid = 1u;
+    return HYR_OK;
+}
+
+HyrStatus hyr_editor_vfx_stream_stop(HyrEditorSession *session)
+{
+    if (session == NULL) return HYR_INVALID;
+    if (session->preview_emitter_valid == 0u) return HYR_OK;
+    return map_vfx_status(hyr_vfx_emitter_set_enabled(
+        &session->vfx, session->preview_emitter, 0));
+}
+
 HyrStatus hyr_editor_vfx_get_info(
     const HyrEditorSession *session, HyrVfxInfo *out_info)
 {
@@ -437,5 +480,6 @@ HyrStatus hyr_editor_vfx_clear(HyrEditorSession *session)
 {
     if (session == NULL) return HYR_INVALID;
     hyr_vfx_clear(&session->vfx);
+    session->preview_emitter_valid = 0u;
     return HYR_OK;
 }
