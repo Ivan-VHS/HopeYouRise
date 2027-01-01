@@ -238,13 +238,15 @@
 
                 <Border Height="1" Background="#27313D" />
                 <TextBlock Text="COMPONENTS" FontSize="9" FontWeight="Bold" Foreground="#FFD400" />
-                <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+                <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="6">
                   <Button x:Name="Add3DMeshButton" Content="+ MESH" />
                   <Button x:Name="Add3DCameraButton" Grid.Column="1" Content="+ CAMERA" />
                   <Button x:Name="Add3DLightButton" Grid.Column="2" Content="+ LIGHT" />
                   <Button x:Name="Add3DBodyButton" Grid.Row="1" Content="+ RIGID BODY" />
                   <Button x:Name="Remove3DMeshButton" Grid.Row="1" Grid.Column="1" Content="− MESH" />
                   <Button x:Name="Remove3DBodyButton" Grid.Row="1" Grid.Column="2" Content="− BODY" />
+                  <Button x:Name="Remove3DCameraButton" Grid.Row="2" Content="− CAMERA" />
+                  <Button x:Name="Remove3DLightButton" Grid.Row="2" Grid.Column="1" Content="− LIGHT" />
                 </Grid>
                 <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="7">
                   <TextBlock Text="MESH ASSET" FontSize="9" Foreground="#8995A3" VerticalAlignment="Center" />
