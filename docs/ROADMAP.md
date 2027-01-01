@@ -10,7 +10,8 @@
 
 ## Stage 2 — authoring workflow
 - [x] Versioned 3D scene document with hierarchy, transforms, PBR material values and mesh/camera/light/rigid-body authoring descriptors
-- [ ] Connect 3D documents to the Studio C ABI and native editor session
+- [x] Native Studio ABI and Avalonia 3D entity/component/material inspector with dedicated scene save/load
+- [ ] 3D viewport, camera navigation, picking, transform gizmos and material preview
 - [ ] Full scene/component inspector and validated property schemas
 - [ ] Asset browser, import queue, metadata editor and thumbnail cache
 - [ ] Prefab/variant workflow and transactional scene hot reload
