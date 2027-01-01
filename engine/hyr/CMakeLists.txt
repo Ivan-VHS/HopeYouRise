@@ -11,6 +11,7 @@ option(HYR_ENABLE_ZIG_CONFORMANCE "Run the optional Zig numerical/geometry confo
 option(HYR_BUILD_TOOLS "Build native HYR command-line tools" ON)
 option(HYR_ENABLE_JOLT_PHYSICS "Build the Jolt-backed 3D rigid-body/CCD/joint backend (downloads Jolt 5.6.0)" OFF)
 option(HYR_ENABLE_RECAST_NAVIGATION "Build the Recast/Detour navigation mesh backend (downloads Recast Navigation 1.6.0)" OFF)
+option(HYR_ENABLE_SECURE_NETWORK "Build authenticated ChaCha20-Poly1305 UDP transport (requires OpenSSL Crypto)" OFF)
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -32,6 +33,16 @@ add_library(hyr STATIC
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(hyr PRIVATE src/host_linux.c)
+endif()
+
+if(HYR_ENABLE_SECURE_NETWORK)
+    find_package(OpenSSL 1.1.1 REQUIRED COMPONENTS Crypto)
+    target_sources(hyr PRIVATE src/net.c src/net_udp.c)
+    target_link_libraries(hyr PUBLIC OpenSSL::Crypto)
+    if(WIN32)
+        target_link_libraries(hyr PUBLIC ws2_32)
+    endif()
+    target_compile_definitions(hyr PUBLIC HYR_ENABLE_SECURE_NETWORK=1)
 endif()
 
 if(HYR_ENABLE_JOLT_PHYSICS)
@@ -198,6 +209,17 @@ if(BUILD_TESTING)
             CXX_EXTENSIONS OFF
         )
         add_test(NAME hyr-test_physics3d COMMAND test_physics3d)
+    endif()
+
+    if(HYR_ENABLE_SECURE_NETWORK)
+        add_executable(test_net tests/test_net.c)
+        target_link_libraries(test_net PRIVATE hyr)
+        set_target_properties(test_net PROPERTIES
+            C_STANDARD 17
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
+        add_test(NAME hyr-test_net COMMAND test_net)
     endif()
 
     if(HYR_ENABLE_RECAST_NAVIGATION)
