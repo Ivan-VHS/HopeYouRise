@@ -14,7 +14,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-for command_name in git rsync zip sha256sum find sort; do
+for command_name in git rsync zip sha256sum find sort awk; do
     if ! command -v "$command_name" >/dev/null 2>&1; then
         printf 'Required command not found: %s\n' "$command_name" >&2
         exit 2
