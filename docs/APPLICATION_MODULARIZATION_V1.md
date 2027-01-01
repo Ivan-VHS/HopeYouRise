@@ -43,3 +43,7 @@ Implementation roots currently identified: `engine/hyr/`, `docs/`, `tests/`, `bu
 5. Remove superseded code only after no consumer remains, all relevant CMake/Zig and consumer tests pass, and rollback is proven.
 
 Do not delete game-owned data, project/scene history, asset references, user settings or supported engine features. The final cleanup removes obsolete duplicate engine implementations, not user or game content. See the [portfolio modularization standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/APPLICATION_MODULARIZATION_PORTFOLIO_STANDARD_V1.md) and [manifest schema](https://github.com/Ivan-VHS/Reaper/blob/main/schemas/application-modules.v1.schema.json).
+
+## Existing local task-path compatibility
+
+This repository's current local portfolio workflow still consumes `config/.portfolio/task.json`. It is retained as a temporary compatibility mirror of the canonical root `.portfolio/task.json`; its pre-migration content is archived under `config/.portfolio/history/`. Remove this path only after the workflow and all callers migrate and CI verifies the root path exclusively.
