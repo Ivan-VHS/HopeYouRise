@@ -98,9 +98,20 @@ int main(void)
     assert(hyr_editor_session_info(session, &info) == HYR_OK);
     assert(info.world_id != entity.world_id && info.entity_count == 1u);
 
+    vfx_config.particles_per_second_q16 = 60u * 65536u;
+    assert(hyr_editor_vfx_stream_start(session, &vfx_config) == HYR_OK);
     assert(hyr_editor_advance(
         session, UINT64_C(16666667), 4u, &report, &physics) == HYR_OK);
     assert(report.steps == 1u && report.tick == 1u);
+    assert(hyr_editor_vfx_get_info(session, &vfx_info) == HYR_OK);
+    assert(vfx_info.active_emitters == 1u && vfx_info.active_particles == 1u);
+    assert(hyr_editor_vfx_stream_stop(session) == HYR_OK);
+    assert(hyr_editor_advance(
+        session, UINT64_C(16666667), 4u, &report, &physics) == HYR_OK);
+    assert(report.steps == 1u && report.tick == 2u);
+    assert(hyr_editor_vfx_get_info(session, &vfx_info) == HYR_OK);
+    assert(vfx_info.active_emitters == 1u && vfx_info.active_particles == 1u);
+    assert(hyr_editor_vfx_clear(session) == HYR_OK);
 
     assert(hyr_editor_new_scene(session) == HYR_OK);
     assert(hyr_editor_session_info(session, &info) == HYR_OK);
