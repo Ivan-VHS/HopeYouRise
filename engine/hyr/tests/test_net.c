@@ -8,6 +8,7 @@ int main(void) {
     HyrNetPeer alice;
     HyrNetPeer bob;
     HyrNetPeer wrong_session;
+    HyrNetPeer exhausted_peer;
     HyrNetPacket packet;
     HyrNetPacket unchanged;
     uint8_t datagram[HYR_NET_MAX_DATAGRAM_BYTES];
@@ -87,5 +88,16 @@ int main(void) {
         NULL, HYR_NET_MAX_PAYLOAD_BYTES + 1u,
         datagram, sizeof(datagram), &required) == HYR_NET_INVALID);
     assert(hyr_net_decode(&bob, datagram, 3u, &packet) == HYR_NET_INVALID);
+
+    assert(hyr_net_peer_init(&exhausted_peer, 101u, 10u, 11u) == HYR_NET_OK);
+    exhausted_peer.next_send_sequence = UINT32_MAX;
+    assert(hyr_net_encode(&exhausted_peer, HYR_NET_PACKET_PING,
+        NULL, 0u, datagram, sizeof(datagram), &required) == HYR_NET_OK);
+    assert(datagram[24] == 0xffu && datagram[25] == 0xffu &&
+        datagram[26] == 0xffu && datagram[27] == 0xffu);
+    assert(exhausted_peer.next_send_sequence == 0u);
+    assert(hyr_net_encode(&exhausted_peer, HYR_NET_PACKET_PING,
+        NULL, 0u, datagram, sizeof(datagram), &required) ==
+        HYR_NET_SEQUENCE_EXHAUSTED);
     return 0;
 }
