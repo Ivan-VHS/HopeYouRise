@@ -1,0 +1,48 @@
+{
+  "schema": "ivhs.hyr.application-presentation-cue-fixture.v1",
+  "engine_output_only": true,
+  "audio_runtime_in_engine": false,
+  "fixtures": [
+    {
+      "sequence": 1001,
+      "event": "hit_connected",
+      "expected_application_cue": "impact"
+    },
+    {
+      "sequence": 1002,
+      "event": "counter_connected",
+      "expected_application_cue": "counter"
+    },
+    {
+      "sequence": 1003,
+      "event": "guard_break",
+      "expected_application_cue": "guard_break"
+    },
+    {
+      "sequence": 1004,
+      "event": "combo_activated",
+      "message_class": "signature",
+      "expected_application_cue": "signature"
+    },
+    {
+      "sequence": 1005,
+      "event": "combo_activated",
+      "message_class": "ultimate",
+      "expected_application_cue": "ultimate"
+    },
+    {
+      "sequence": 1006,
+      "event": "round_completed",
+      "winner_slot": 1,
+      "expected_application_cue": "victory"
+    }
+  ],
+  "invariant_checks": [
+    "monotonic_event_sequence",
+    "no_world_state_write",
+    "no_simulation_rng_access",
+    "no_fixed_step_blocking",
+    "silent_when_provider_missing",
+    "replay_state_independent_of_audio"
+  ]
+}
