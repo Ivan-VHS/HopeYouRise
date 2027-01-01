@@ -21,6 +21,8 @@ These are runtime foundations, not a claim that every feature in the full 0–10
 
 ## Explicitly not claimed
 
+See [the capability boundary and evidence policy](docs/EXPLICIT_NOT_CLAIMED.md) for the normative, expanded form of these exclusions.
+
 - No production Vulkan, Direct3D 12, Metal or WebGPU renderer, swapchain or shader compiler.
 - No complete 3D rigid-body physics system, arbitrary-shape CCD, joints or production navigation.
 - No complete content cooker, general asset streaming service, full scene editor or game-authoring IDE.
