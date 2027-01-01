@@ -1,15 +1,10 @@
 <!-- HopeYouRise README · Русский · top-tier repository identity v1 -->
+<!-- HopeYouRise / editorial README identity 2027 -->
 <div align="center">
-
-# HopeYouRise — переиспользуемый игровой движок на C17
-
-**Детерминированная симуляция, ограниченные примитивы среды исполнения и переносимая интеграция игр.**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Runtime-C17-171717?style=for-the-badge" alt="C17 runtime" />
-<img src="https://img.shields.io/badge/Simulation-Deterministic-d4af37?style=for-the-badge" alt="Deterministic simulation" />
-<img src="https://img.shields.io/badge/Renderer-CPU%20reference-171717?style=for-the-badge" alt="CPU reference renderer" />
+<img src="docs/brand/readme-cover-2027.svg" alt="HopeYouRise editorial identity cover" width="100%" />
+<h1>HopeYouRise — переиспользуемый игровой движок на C17</h1>
+<p><strong>Детерминированная симуляция, ограниченные примитивы среды исполнения и переносимая интеграция игр.</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## Обзор
@@ -98,3 +93,11 @@ Contributions should preserve the separation between engine runtime, Reaper-owne
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). HopeYouRise — переиспользуемый движок. Использующие его игры остаются отдельными проектами.</sub>
+
+## Визуальная айдентика и доказательства
+
+Обложка — редакционный бренд-материал, а не скриншот движка. Архитектурные схемы объясняют границы runtime, но не доказывают, что игровая сборка запущена. Настоящий кадр должен указывать коммит движка, коммит использующей игры, платформу хоста, рендерер, тестовый контент и режим выполнения. Редактор, эталонный рендерер и standalone-runtime имеют отдельные состояния зрелости и проверки; доказательства для одного не сертифицируют остальные.
+
+---
+
+> 厚积其基，方成其势。
