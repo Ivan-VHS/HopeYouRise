@@ -1,0 +1,69 @@
+name: Build HopeYouRise portfolio archive
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - archive/hope-you-rise-2027-01-01
+    paths:
+      - "README.md"
+      - "docs/CHAT_DEVELOPMENT_CATALOG.md"
+      - "docs/PORTFOLIO_ARCHIVE.md"
+      - "provenance/source-repositories.v1.json"
+      - "scripts/build_portfolio_archive.py"
+      - ".github/workflows/build-portfolio-archive.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hope-you-rise-portfolio-archive
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Validate and package all portfolio sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout HopeYouRise
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ensure Git LFS support
+        run: |
+          if ! git lfs version >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y git-lfs
+          fi
+          git lfs install
+
+      - name: Validate archive registry
+        run: python scripts/build_portfolio_archive.py --validate-only
+
+      - name: Build complete source archive
+        run: python scripts/build_portfolio_archive.py --output dist/HopeYouRise-Portfolio.zip
+
+      - name: Verify ZIP and SHA-256
+        run: |
+          python -m zipfile -t dist/HopeYouRise-Portfolio.zip
+          (cd dist && sha256sum -c HopeYouRise-Portfolio.zip.sha256)
+
+      - name: Upload archive artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HopeYouRise-Portfolio
+          path: |
+            dist/HopeYouRise-Portfolio.zip
+            dist/HopeYouRise-Portfolio.zip.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

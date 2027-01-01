@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "archive": "HopeYouRise",
+  "primary_repository": "Ivan-VHS/HopeYouRise",
+  "source_snapshot_policy": "Current default-branch HEAD for each source repository. Exact branch and commit are recorded in the generated archive manifest.",
+  "source_repositories": [
+    {"project":"Pytyliki","repository":"Ivan-VHS/Pytyliki","archive_directory":"Pytyliki","role":"C11 processor systems workbench: read-only hardware discovery, bounded measurements, source diagnostics, native ABI and systems tooling."},
+    {"project":"Reaper","repository":"Ivan-VHS/Reaper","archive_directory":"Reaper","role":"Flow-first programming language, compiler/toolchain, runtime, Studio, diagnostics, contracts and canonical portfolio coordination."},
+    {"project":"OPlague","repository":"Ivan-VHS/OPlague","archive_directory":"OPlague","role":"Device and driver management workbench, bounded package inspection, hardware evidence and controlled lifecycle planning."},
+    {"project":"VentuSample","repository":"Ivan-VHS/VentuSample","archive_directory":"VentuSample","role":"Sole audio product owner: sample creation, audio assets, DSP, audio rendering and related workstation workflows."},
+    {"project":"Duck","repository":"Ivan-VHS/DAK","archive_directory":"Duck","repository_slug_note":"The upstream GitHub repository slug is preserved as DAK; the operating-system project name in this archive is Duck.","role":"Operating-system project: kernel and platform foundations, desktop shell, native applications, host adapters and system integration."},
+    {"project":"Kaskad","repository":"Ivan-VHS/Kaskad","archive_directory":"Kaskad","role":"Vyunenko Theory K3 mathematical research corpus, finite base-1000 arithmetic, formal claims and reproducible computational models."},
+    {"project":"SAM","repository":"Ivan-VHS/SAM","archive_directory":"SAM","role":"Local ecosystem control center for guarded GitHub delivery, pull-request policy, queue planning, audit and reconciliation."},
+    {"project":"Kungen","repository":"Ivan-VHS/Kungen","archive_directory":"Kungen","role":"Karate school handbook and methodology: curriculum, pedagogy, movement literacy, safety and governance."},
+    {"project":"Potreby","repository":"Ivan-VHS/Potreby","archive_directory":"Potreby","role":"Native C++20 fighting-game project: deterministic gameplay, roster/content contracts, sprite assets and game tests."},
+    {"project":"DIND","repository":"Ivan-VHS/DIND","archive_directory":"DIND","role":"Reaper-native AI video and animation studio: briefs, scene/shot plans, motion, compositing and authorized execution adapters."},
+    {"project":"Noi","repository":"Ivan-VHS/Noi","archive_directory":"Noi","role":"Offline-first video player and look-development workstation with visual review, lens profiles, media tools and native helpers."},
+    {"project":"Builder-UPT","repository":"Ivan-VHS/Builder-UPT","archive_directory":"Builder-UPT","role":"Local build orchestrator: project/toolchain discovery, reviewed build graphs, execution receipts and verified portable packaging."}
+  ]
+}
