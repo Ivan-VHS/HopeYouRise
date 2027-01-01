@@ -1,0 +1,28 @@
+# Reaper native provider for the HopeYouRise C17 simulation kernel.
+# Build: cmake -S src/engine/hyr -B build/hyr-provider -DBUILD_TESTING=ON
+# Load only an explicit trusted shared-library path with native FFI enabled.
+
+export craft provider_open(library_path) {
+    make library := ffi_open(library_path)
+    make abi_check := ffi_bind(library, "hyr_reaper_provider_abi_compatible_v1", "u32", "u32")
+    make motion_hash := ffi_bind(library, "hyr_reaper_world_motion_hash_v1", "u64", "i32,i32,u32")
+    when abi_check(1) != 1 {
+        ffi_close(library)
+        yield ["ERR", "HYR-REAPER-ABI-0001", "HopeYouRise provider ABI v1 is unavailable"]
+    }
+    yield ["OK", library, motion_hash]
+}
+
+export craft provider_call(provider, operation, arguments) {
+    when kind(arguments) != "list" { yield ["ERR", "HYR-REAPER-ABI-0002", "arguments must be a list"] }
+    when operation == "world.motion_hash" {
+        when size(arguments) != 3 { yield ["ERR", "HYR-REAPER-ABI-0003", "world.motion_hash expects 3 arguments"] }
+        yield ["OK", provider[2](arguments[0], arguments[1], arguments[2])]
+    }
+    yield ["ERR", "HYR-REAPER-ABI-0004", "unknown HopeYouRise provider operation"]
+}
+
+export craft provider_close(provider) {
+    ffi_close(provider[1])
+    yield ["OK"]
+}
