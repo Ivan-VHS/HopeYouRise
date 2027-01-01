@@ -14,6 +14,7 @@ const engine_sources = &.{
     "engine/hyr/src/texture_import.c",
     "engine/hyr/src/hyr_particles.c",
     "engine/hyr/src/hyr_vfx.c",
+    "engine/hyr/src/hyr_system_graph.c",
 };
 
 const test_sources = .{
