@@ -26,7 +26,8 @@ HopeYouRise (HYR) is a reusable, standalone game-engine project — not a game-s
 - **Input runtime:** generation-safe device slots, bounded input events, action bindings, SOCD resolution and tick-indexed QCF/QCB/DP/charge recognition.
 - **Fighting-game simulation:** data-driven move windows, hitbox/hurtbox/pushbox separation, clash/trade resolution, guard, hitstop, stun, cancel classes and event receipts.
 - **Utility AI:** feature curves, bounded action scoring, cooldown admission, stable priority ordering and seeded tie-breaking.
-- **Particles and camera rigs:** bounded runtime primitives for effects and presentation.
+- **Particle/VFX runtime:** deterministic Q16.16 burst and continuous emitters, five spawn shapes, generation-safe emitter handles, post-commit callbacks, passive provider ABI and a scheduler adapter.
+- **Camera rigs:** bounded presentation primitives with fixed-step camera tracking and shake.
 
 ## Explicit scope boundaries
 
@@ -54,7 +55,7 @@ The artwork above is part of the separate Potreby game integration located under
 
 ## Desktop editor
 
-HopeYouRise Studio is a C# / .NET 10 + Avalonia desktop shell connected to the C17 runtime through the versioned `hyr_editor_bridge` ABI. The current authoring slice provides a world hierarchy, sprite creation/deletion, a Q16.16 transform inspector, undo/redo, fixed-step play/pause, a CPU reference viewport and scene save/load. File pickers and scene streams are owned by the desktop host; the native runtime receives bounded buffers.
+HopeYouRise Studio is a C# / .NET 10 + Avalonia desktop shell connected to the C17 runtime through the versioned `hyr_editor_bridge` ABI. The current authoring slice provides a world hierarchy, sprite creation/deletion, a Q16.16 transform inspector, undo/redo, fixed-step play/pause, a CPU reference viewport, scene save/load and a native VFX authoring/diagnostics tab (ABI v2). File pickers and scene streams are owned by the desktop host; the native runtime receives bounded buffers.
 
 Build the native runtime and editor bridge (CMake 3.16+ and a C17 compiler):
 
