@@ -55,7 +55,7 @@ HopeYouRise (HYR) — самостоятельный переиспользуе�
 
 ## Настольный редактор
 
-Подробная целевая архитектура 2D/2.5D/3D authoring, motion timeline, графического backend и этапов внедрения описана в [Visual Authoring & Motion Studio v1 (RU)](HYR_VISUAL_MOTION_STUDIO_V1.ru.md) и [английской версии](HYR_VISUAL_MOTION_STUDIO_V1.md). Начальный runtime evaluator ключевых кадров находится в `engine/hyr/include/hyr/hyr_motion.h` и `engine/hyr/src/motion.c`; он уже выполняет фиксированную арифметику Q16.16, но ещё не подключён к визуальному timeline.
+Подробная целевая архитектура 2D/2.5D/3D authoring, motion timeline, графического backend и этапов внедрения описана в [Visual Authoring & Motion Studio v1 (RU)](HYR_VISUAL_MOTION_STUDIO_V1.ru.md) и [английской версии](HYR_VISUAL_MOTION_STUDIO_V1.md). Начальный runtime evaluator ключевых кадров находится в `src/engine/hyr/include/hyr/hyr_motion.h` и `src/engine/hyr/src/motion.c`; он уже выполняет фиксированную арифметику Q16.16, но ещё не подключён к визуальному timeline.
 
 HopeYouRise Studio — настольная оболочка на C# / .NET 10 + Avalonia, подключённая к среде C17 через версионированный ABI `hyr_editor_bridge`. Текущий набор инструментов включает иерархию мира, создание/удаление спрайтов, инспектор трансформаций Q16.16, undo/redo, fixed-step play/pause, CPU reference viewport и сохранение/загрузку сцен. Диалоги выбора файлов и потоки сцен принадлежат настольному хосту; нативная среда получает только ограниченные буферы.
 
