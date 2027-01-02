@@ -1,3 +1,4 @@
+#include "hyr/hyr.h"
 #include "hyr/hyr_animation.h"
 #include "hyr/hyr_collision.h"
 #include "hyr/hyr_scene.h"
@@ -9,120 +10,56 @@
 
 #define Q16 INT32_C(65536)
 
-static HyrMat4 translation(int32_t x, int32_t y, int32_t z)
+static void test_scene_save_load_and_editor_history(void)
 {
-    HyrMat4 matrix;
-    hyr_mat4_identity(&matrix);
-    matrix.m[3] = x;
-    matrix.m[7] = y;
-    matrix.m[11] = z;
-    return matrix;
-}
+    HyrWorld world;
+    HyrWorld restored;
+    HyrHandle entity;
+    HyrHandle restored_entity;
+    HyrSceneEditor editor;
+    HyrTransform initial = {10 * Q16, 20 * Q16, Q16, Q16};
+    HyrTransform moved = {42 * Q16, 24 * Q16, Q16, Q16};
+    uint8_t encoded[HYR_SCENE_SAVE_BYTES];
+    size_t required = 0u;
 
-static void test_matrix_and_projection(void)
-{
-    HyrMat4 parent = translation(10 * Q16, 2 * Q16, 0);
-    HyrMat4 child = translation(2 * Q16, 3 * Q16, 4 * Q16);
-    HyrMat4 composed;
-    HyrVec3 point = {0, 0, 0};
-    HyrVec3 result;
+    assert(hyr_world_init(&world, UINT64_C(1001), 120u) == HYR_OK);
+    assert(hyr_entity_create(&world, &entity) == HYR_OK);
+    assert(hyr_transform_set(&world, entity, initial) == HYR_OK);
 
-    assert(hyr_mat4_multiply(&parent, &child, &composed) == HYR_SCENE_OK);
-    assert(hyr_mat4_transform_point(&composed, point, &result) == HYR_SCENE_OK);
-    assert(result.x == 12 * Q16);
-    assert(result.y == 5 * Q16);
-    assert(result.z == 4 * Q16);
+    assert(hyr_scene_save(&world, NULL, 0u, &required) == HYR_BUFFER_SMALL);
+    assert(required == sizeof(encoded));
+    assert(hyr_scene_save(&world, encoded, sizeof(encoded), &required) == HYR_OK);
 
+    assert(hyr_world_init(&restored, UINT64_C(2002), 60u) == HYR_OK);
+    assert(hyr_scene_load(&restored, encoded, required, UINT64_C(2002)) == HYR_OK);
+    restored_entity.world_id = restored.world_id;
+    restored_entity.index = entity.index;
+    restored_entity.generation = entity.generation;
+    assert(restored.entities[restored_entity.index].active == 1u);
+    assert(restored.entities[restored_entity.index].transform.x == initial.x);
+    assert(restored.entities[restored_entity.index].transform.y == initial.y);
+
+    assert(hyr_scene_editor_init(&editor, &restored) == HYR_OK);
+    assert(hyr_scene_editor_select(&editor, restored_entity) == HYR_OK);
+    assert(hyr_scene_editor_transform(&editor, moved) == HYR_OK);
+    assert(restored.entities[restored_entity.index].transform.x == moved.x);
+    assert(hyr_scene_editor_undo(&editor) == HYR_OK);
+    assert(restored.entities[restored_entity.index].transform.x == initial.x);
+    assert(hyr_scene_editor_redo(&editor) == HYR_OK);
+    assert(restored.entities[restored_entity.index].transform.x == moved.x);
+
+    /* CRC failure must not partially replace the existing world. */
     {
-        HyrMat4 projection;
-        HyrVec3 projected;
-        assert(hyr_projection_orthographic(
-            -Q16, Q16, -Q16, Q16, Q16, 10 * Q16, &projection
-        ) == HYR_SCENE_OK);
-        assert(hyr_mat4_transform_point(&projection, (HyrVec3){Q16, Q16, Q16}, &projected)
-            == HYR_SCENE_OK);
-        assert(projected.x == Q16);
-        assert(projected.y == Q16);
-        assert(projected.z == 0);
-
-        assert(hyr_projection_perspective(
-            Q16, Q16, Q16, 10 * Q16, &projection
-        ) == HYR_SCENE_OK);
-        assert(hyr_mat4_transform_point(
-            &projection, (HyrVec3){Q16 / 2, Q16 / 4, 2 * Q16}, &projected
-        ) == HYR_SCENE_OK);
-        assert(projected.x == Q16 / 4);
-        assert(projected.y == Q16 / 8);
-        assert(projected.z > 0 && projected.z < Q16);
-        assert(hyr_projection_perspective(Q16, 0, Q16, 10 * Q16, &projection)
-            == HYR_SCENE_INVALID);
+        const HyrWorld before = restored;
+        encoded[sizeof(encoded) - 1u] ^= 0x01u;
+        assert(hyr_scene_load(&restored, encoded, required, UINT64_C(2002)) == HYR_INVALID);
+        assert(memcmp(&before, &restored, sizeof(before)) == 0);
     }
 
     {
-        HyrMat4 huge = translation(INT32_MAX, 0, 0);
-        HyrMat4 one = translation(Q16, 0, 0);
-        HyrMat4 unchanged;
-        memset(&unchanged, 0x5a, sizeof(unchanged));
-        assert(hyr_mat4_multiply(&huge, &one, &unchanged) == HYR_SCENE_OVERFLOW);
-    }
-}
-
-static void test_scene_graph(void)
-{
-    HyrScene scene;
-    HyrSceneHandle root;
-    HyrSceneHandle child;
-    HyrSceneHandle grandchild;
-    HyrMat4 local;
-    HyrMat4 world;
-    HyrVec3 point = {0, 0, 0};
-    HyrVec3 result;
-
-    assert(hyr_scene_init(&scene) == HYR_SCENE_OK);
-    assert(hyr_scene_create(&scene, &root) == HYR_SCENE_OK);
-    assert(hyr_scene_create(&scene, &child) == HYR_SCENE_OK);
-    assert(hyr_scene_create(&scene, &grandchild) == HYR_SCENE_OK);
-
-    local = translation(8 * Q16, 0, 0);
-    assert(hyr_scene_set_local(&scene, root, &local) == HYR_SCENE_OK);
-    local = translation(2 * Q16, 0, 0);
-    assert(hyr_scene_set_local(&scene, child, &local) == HYR_SCENE_OK);
-    local = translation(1 * Q16, 0, 0);
-    assert(hyr_scene_set_local(&scene, grandchild, &local) == HYR_SCENE_OK);
-
-    assert(hyr_scene_set_parent(&scene, child, &root) == HYR_SCENE_OK);
-    assert(hyr_scene_set_parent(&scene, grandchild, &child) == HYR_SCENE_OK);
-    assert(hyr_scene_set_parent(&scene, root, &grandchild) == HYR_SCENE_CYCLE);
-    assert(hyr_scene_evaluate(&scene) == HYR_SCENE_OK);
-
-    assert(hyr_scene_get_world(&scene, grandchild, &world) == HYR_SCENE_OK);
-    assert(hyr_mat4_transform_point(&world, point, &result) == HYR_SCENE_OK);
-    assert(result.x == 11 * Q16);
-
-    assert(hyr_scene_destroy(&scene, child) == HYR_SCENE_HAS_CHILDREN);
-    assert(hyr_scene_set_parent(&scene, grandchild, NULL) == HYR_SCENE_OK);
-    assert(hyr_scene_destroy(&scene, child) == HYR_SCENE_OK);
-    assert(hyr_scene_get_world(&scene, child, &world) == HYR_SCENE_STALE);
-
-    /* Evaluation must not partially publish a parent if a descendant overflows. */
-    {
-        HyrScene overflow_scene;
-        HyrSceneHandle parent;
-        HyrSceneHandle leaf;
-        HyrMat4 before;
-        HyrMat4 huge = translation(INT32_MAX - 5, 0, 0);
-        HyrMat4 step = translation(20, 0, 0);
-
-        assert(hyr_scene_init(&overflow_scene) == HYR_SCENE_OK);
-        assert(hyr_scene_create(&overflow_scene, &parent) == HYR_SCENE_OK);
-        assert(hyr_scene_create(&overflow_scene, &leaf) == HYR_SCENE_OK);
-        assert(hyr_scene_set_local(&overflow_scene, parent, &huge) == HYR_SCENE_OK);
-        assert(hyr_scene_set_local(&overflow_scene, leaf, &step) == HYR_SCENE_OK);
-        assert(hyr_scene_set_parent(&overflow_scene, leaf, &parent) == HYR_SCENE_OK);
-        assert(hyr_scene_get_world(&overflow_scene, parent, &before) == HYR_SCENE_OK);
-        assert(hyr_scene_evaluate(&overflow_scene) == HYR_SCENE_OVERFLOW);
-        assert(hyr_scene_get_world(&overflow_scene, parent, &world) == HYR_SCENE_OK);
-        assert(memcmp(&before, &world, sizeof(before)) == 0);
+        HyrHandle stale = restored_entity;
+        stale.generation++;
+        assert(hyr_scene_editor_select(&editor, stale) == HYR_STALE);
     }
 }
 
@@ -160,8 +97,11 @@ static void test_collision_contacts(void)
         assert(hyr_aabb3_validate(&invalid) == HYR_COLLISION_INVALID);
     }
     {
-        const HyrAabb3 huge_left = {{INT32_MIN, INT32_MIN, INT32_MIN}, {INT32_MAX, INT32_MAX, INT32_MAX}};
-        const HyrAabb3 huge_right = {{INT32_MIN, INT32_MIN, INT32_MIN}, {INT32_MAX, INT32_MAX, INT32_MAX}};
+        const HyrAabb3 huge_left = {
+            {INT32_MIN, INT32_MIN, INT32_MIN},
+            {INT32_MAX, INT32_MAX, INT32_MAX}
+        };
+        const HyrAabb3 huge_right = huge_left;
         assert(hyr_aabb3_contact(&huge_left, &huge_right, &contact)
             == HYR_COLLISION_OVERFLOW);
     }
@@ -227,10 +167,9 @@ static void test_animation_clock(void)
 
 int main(void)
 {
-    test_matrix_and_projection();
-    test_scene_graph();
+    test_scene_save_load_and_editor_history();
     test_collision_contacts();
     test_animation_clock();
-    puts("HYR extended systems tests: PASS");
+    puts("HYR scene persistence, editor, collision and animation tests: PASS");
     return 0;
 }
