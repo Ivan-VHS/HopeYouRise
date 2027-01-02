@@ -42,6 +42,11 @@ target_include_directories(hyr PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(hyr PUBLIC c_std_17)
 set_target_properties(hyr PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+if(UNIX)
+    # render_plus uses libm; consumers and engine-owned tests must inherit it.
+    target_link_libraries(hyr PUBLIC m)
+endif()
+
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(hyr PRIVATE src/host_linux.c)
 endif()
