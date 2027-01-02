@@ -14,6 +14,13 @@ typedef enum HyrCollisionStatus {
     HYR_COLLISION_OVERFLOW
 } HyrCollisionStatus;
 
+/* Fixed-point vector used by deterministic AABB collision. Components are Q16.16. */
+typedef struct HyrVec3 {
+    int32_t x;
+    int32_t y;
+    int32_t z;
+} HyrVec3;
+
 typedef struct HyrAabb3 {
     HyrVec3 min;
     HyrVec3 max;
