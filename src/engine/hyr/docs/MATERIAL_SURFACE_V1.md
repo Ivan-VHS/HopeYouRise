@@ -2,7 +2,7 @@
 
 ## Scope
 
-This document describes the first executable PBR surface layer added to HopeYouRise. It is deliberately narrower than a complete AAA rendering pipeline: it evaluates bounded metallic/roughness materials in linear HDR using the existing GGX evaluator and ACES display transform. It does not add a Vulkan/DX12 device backend, shader compilation, texture streaming, per-pixel normal maps, screen-space reflections, ray tracing or neural inference.
+This document describes HopeYouRise's bounded C17 per-pixel metallic/roughness PBR surface path. The renderer clips world-space position/normal varyings in homogeneous clip space, perspective-correctly reconstructs them at each covered pixel, evaluates the existing GGX evaluator and maps linear HDR through ACES. It is a CPU reference raster path, not a complete AAA or device-backed renderer. It does not add a Vulkan/DX12 backend, shader compilation, texture streaming, tangent-space normal maps, screen-space reflections, ray tracing or neural inference.
 
 ## API
 
@@ -12,7 +12,11 @@ Implementation: `src/material.c`
 - `Hyr3DMaterial`: linear base color, opacity, metallic, roughness, ambient occlusion, emissive HDR color, clearcoat and clearcoat roughness.
 - `Hyr3DLight`: world-space direction to the light, RGB radiance color and bounded intensity.
 - `Hyr3DLightingEnvironment`: camera position, ambient RGB/intensity, exposure, pointer to at most eight direct lights.
-- `Hyr3DFragment`: world-space position and normal.
+- `Hyr3DFragment`: world-space position and normal reconstructed at the raster pixel.
+- `Hyr3DMaterialClipVertex` / `Hyr3DMaterialRasterVertex`: six world-space varyings (position.xyz + normal.xyz), carried through homogeneous clipping and perspective-correct interpolation.
+- `hyr3d_clip_material_triangle`: bounded six-plane homogeneous clipping for material varyings.
+- `hyr3d_material_clip_to_raster_vertex`: maps clipped vertices to the reversed-Z screen/depth domain.
+- `hyr3d_raster_triangle_material`: top-left-rule triangle rasterizer with reciprocal-w reconstruction, per-pixel GGX evaluation, ACES output and reversed-Z depth test/write.
 - `hyr3d_material_validate`: rejects invalid/non-finite values, metallic/roughness outside the physical domain, clearcoat and HDR emissive over the configured bound.
 - `hyr3d_lighting_environment_validate`: checks camera, ambient and every light; no more than eight lights.
 - `hyr3d_material_evaluate`: computes a linear HDR surface response. Output is assigned only after successful validation/evaluation.
@@ -31,17 +35,17 @@ Rift Warden's OBJ importer generates area-weighted smooth vertex normals. Its MT
 - `Pc` / `Pcr`: clearcoat weight and roughness;
 - `two_sided`: material metadata.
 
-Legacy `Ns` maps to a bounded roughness approximation when an explicit `Pr` is absent. The renderer transforms normals with the inverse-transpose model matrix, evaluates the material at the three world-space vertices, passes the shaded ARGB values through the renderer's clipping stage, then relies on the existing perspective-correct interpolation and depth rasterizer. This is **smooth-normal Gouraud PBR**, not per-pixel normal-mapped shading. Texture coordinates and authored normal maps are still not loaded by this OBJ subset.
+Legacy `Ns` maps to a bounded roughness approximation when an explicit `Pr` is absent. The renderer transforms smooth normals with the inverse-transpose model matrix, clips world-space position and normal, reconstructs both with reciprocal-w perspective correction at each covered pixel, and evaluates the material at that pixel before writing color and reversed-Z depth. This is **per-pixel PBR using interpolated geometric normals**; it is not tangent-space normal-mapped shading. Texture coordinates and authored normal maps are still not loaded by this OBJ subset.
 
 ## Validation
 
-`tests/test_material.c` checks material/environment input bounds and the effects of multi-light, AO, emissive, clearcoat and opacity in the native evaluator. The dedicated `graphics-material-surface.yml` matrix builds the library and this conformance target with C17 on Linux and Windows.
+`tests/test_material.c` checks material/environment bounds, multi-light/AO/emissive/clearcoat/opacity, per-pixel color variation across an interpolated-normal surface and rejection of non-finite varyings. `tests/test_material_raster.c` covers clipping, capacity limits, per-pixel shading, depth ordering and fail-closed invalid materials. The dedicated `graphics-material-surface.yml` matrix builds and executes both conformance targets with C17 on Linux and Windows.
 
 The application consumer has separate MTL parsing and render regression tests. Its full visual result is verified by the RIFT WARDEN Windows workflow.
 
 ## Deliberate future stages
 
-1. Extend the rasterizer to interpolate world position, world normal, tangent frame, UV and material ID per pixel, then call the material evaluator from a fragment callback or tiled surface pass.
+1. Extend the per-pixel varyings with tangent frames, UVs and material IDs, then add bounded texture/sampler evaluation.
 2. Add bounded texture resources (sRGB base color, linear ORM, normal and emissive), explicit sampler state and validated KTX2/Basis import.
 3. Add shadow maps, contact shadows, image-based lighting and prefiltered specular environment maps.
 4. Add alpha mask and sorted alpha blend stages; the current surface opacity field is data/alpha output, not a full transparent draw queue.
