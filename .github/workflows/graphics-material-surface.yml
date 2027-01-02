@@ -1,0 +1,59 @@
+name: HopeYouRise PBR material surface
+
+on:
+  push:
+    branches: [feat/pbr-material-surface-v1]
+    paths:
+      - "src/engine/hyr/**"
+      - ".github/workflows/graphics-material-surface.yml"
+  pull_request:
+    paths:
+      - "src/engine/hyr/**"
+      - ".github/workflows/graphics-material-surface.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  material-surface:
+    name: Build and test native material evaluator
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Download exact source snapshot
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          curl --fail --location "https://codeload.github.com/Ivan-VHS/HopeYouRise/zip/${GITHUB_SHA}" --output "$RUNNER_TEMP/hope-you-rise.zip"
+          mkdir -p "$RUNNER_TEMP/hope-you-rise-src"
+          unzip -q "$RUNNER_TEMP/hope-you-rise.zip" -d "$RUNNER_TEMP/hope-you-rise-src"
+          source_root="$(find "$RUNNER_TEMP/hope-you-rise-src" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test -n "$source_root"
+          cp -a "$source_root/." "$GITHUB_WORKSPACE/"
+
+      - name: Download exact source snapshot (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP "hope-you-rise.zip"
+          $destination = Join-Path $env:RUNNER_TEMP "hope-you-rise-src"
+          Invoke-WebRequest -Uri "https://codeload.github.com/Ivan-VHS/HopeYouRise/zip/$env:GITHUB_SHA" -OutFile $archive
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+          Expand-Archive -LiteralPath $archive -DestinationPath $destination -Force
+          $root = Get-ChildItem -LiteralPath $destination -Directory | Select-Object -First 1
+          if (-not $root) { throw "Source archive did not contain a repository root" }
+          Copy-Item -Path (Join-Path $root.FullName "*") -Destination $env:GITHUB_WORKSPACE -Recurse -Force
+
+      - name: Configure HopeYouRise C17 engine
+        run: cmake -S src/engine/hyr -B build/hyr -DCMAKE_BUILD_TYPE=Release -DHYR_BUILD_TOOLS=OFF -DBUILD_TESTING=ON
+
+      - name: Build PBR library and its dedicated conformance executable
+        run: cmake --build build/hyr --config Release --target hyr test_material test_material_raster --parallel 2
+
+      - name: Run PBR material conformance
+        run: ctest --test-dir build/hyr -C Release -R 'test_material(_raster)?' --output-on-failure
