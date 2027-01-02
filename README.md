@@ -19,7 +19,7 @@ HopeYouRise (HYR) is a reusable, standalone game-engine project — not a game-s
 - Collision foundations: 2D AABB contact response and 3D AABB contact/query primitives.
 - Rendering utilities: native CPU 2D/3D algorithms and a bounded catalogue of 35 graphics techniques; these are reference/CPU paths, not a qualified hardware GPU renderer.
 - Optional 3D physics: Jolt 5.6.0 adapter behind `HYR_ENABLE_JOLT_PHYSICS`, with static/kinematic/dynamic bodies, box/sphere/capsule/convex-hull shapes, fixed/hinge joints, raycasts and linear-cast CCD for dynamic bodies. It is excluded from the default build.
-- Animation and scenes: tick-based sprite-frame clips, scene serialization and edit-command history; typed property tracks, motion timeline and skeletal animation are staged work.
+- Animation and scenes: tick-based sprite-frame clips plus a new bounded Q16.16 property-motion evaluator (Step, Linear and Smoothstep); scene serialization and edit-command history. The editor timeline, persistent motion clips and skeletal animation remain staged work.
 - Rollback primitives: snapshots and input-timeline foundations for deterministic replay workflows.
 - Input runtime: generation-safe device slots, bounded events, action bindings, SOCD resolution and tick-indexed motion recognition.
 - Fighting-game simulation: data-driven move windows, hitbox/hurtbox/pushbox separation, clash/trade resolution, guard, hitstop, stun, cancel classes and event receipts.
