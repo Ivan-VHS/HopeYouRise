@@ -40,6 +40,10 @@ add_library(hyr STATIC
 )
 target_include_directories(hyr PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(hyr PUBLIC c_std_17)
+
+if(NOT MSVC)
+    target_link_libraries(hyr PUBLIC m)
+endif()
 set_target_properties(hyr PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
