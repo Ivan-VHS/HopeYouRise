@@ -13,10 +13,12 @@ HyrMotionStatus hyr_motion_clip_validate(const HyrMotionClip *clip)
     uint32_t i;
 
     if (clip == NULL || clip->schema_version != HYR_MOTION_CLIP_VERSION ||
-        clip->track_count > HYR_MOTION_MAX_TRACKS || clip->key_count > HYR_MOTION_MAX_KEYS ||
         (clip->track_count != 0u && clip->tracks == NULL) ||
         (clip->key_count != 0u && clip->keys == NULL)) {
         return HYR_MOTION_INVALID;
+    }
+    if (clip->track_count > HYR_MOTION_MAX_TRACKS || clip->key_count > HYR_MOTION_MAX_KEYS) {
+        return HYR_MOTION_CAPACITY;
     }
 
     for (i = 0u; i < clip->track_count; ++i) {
@@ -156,7 +158,7 @@ static void motion_evaluate_track(
     }
 }
 
-HyrMotionStatus hyr_motion_evaluate(
+HyrMotionStatus hyr_motion_evaluate_validated(
     const HyrMotionClip *clip,
     uint32_t time_ticks,
     HyrMotionSample *samples,
@@ -164,12 +166,13 @@ HyrMotionStatus hyr_motion_evaluate(
     size_t *out_sample_count)
 {
     uint32_t i;
-    HyrMotionStatus status;
 
     if (out_sample_count == NULL) return HYR_MOTION_INVALID;
     *out_sample_count = 0u;
-    status = hyr_motion_clip_validate(clip);
-    if (status != HYR_MOTION_OK) return status;
+    if (clip == NULL || clip->schema_version != HYR_MOTION_CLIP_VERSION ||
+        clip->track_count > HYR_MOTION_MAX_TRACKS || clip->key_count > HYR_MOTION_MAX_KEYS ||
+        (clip->track_count != 0u && clip->tracks == NULL) ||
+        (clip->key_count != 0u && clip->keys == NULL)) return HYR_MOTION_INVALID;
     *out_sample_count = clip->track_count;
     if (sample_capacity < clip->track_count ||
         (clip->track_count != 0u && samples == NULL)) return HYR_MOTION_BUFFER_SMALL;
@@ -179,4 +182,19 @@ HyrMotionStatus hyr_motion_evaluate(
     }
 
     return HYR_MOTION_OK;
+}
+
+HyrMotionStatus hyr_motion_evaluate(
+    const HyrMotionClip *clip,
+    uint32_t time_ticks,
+    HyrMotionSample *samples,
+    size_t sample_capacity,
+    size_t *out_sample_count)
+{
+    const HyrMotionStatus status = hyr_motion_clip_validate(clip);
+    if (status != HYR_MOTION_OK) {
+        if (out_sample_count != NULL) *out_sample_count = 0u;
+        return status;
+    }
+    return hyr_motion_evaluate_validated(clip, time_ticks, samples, sample_capacity, out_sample_count);
 }
