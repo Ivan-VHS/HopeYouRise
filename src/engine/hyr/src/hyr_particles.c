@@ -56,7 +56,7 @@ HyrParticleStatus hyr_particles_emit(
     if (count > HYR_PARTICLE_CAPACITY - system->active_count ||
         count > UINT64_MAX - system->next_sequence) return HYR_PARTICLE_FULL;
     uint32_t free_count = 0u;
-    for (uint32_t i = 0u; i < HYR_PARTICLE_FULL; ++i) {
+    for (uint32_t i = 0u; i < HYR_PARTICLE_CAPACITY; ++i) {
         if (system->particles[i].active == 0u) ++free_count;
     }
     if (free_count < count) return HYR_PARTICLE_FULL;
@@ -123,7 +123,7 @@ HyrParticleStatus hyr_particles_step(HyrParticleSystem *system, uint32_t ticks) 
     if (system->tick > UINT64_MAX - ticks) return HYR_PARTICLE_OVERFLOW;
     HyrParticleSystem next = *system;
     for (uint32_t step = 0u; step < ticks; ++step) {
-        for (uint32_t i = 0u; i < HYR_PARTICLE_FULL; ++i) {
+        for (uint32_t i = 0u; i < HYR_PARTICLE_CAPACITY; ++i) {
             const HyrParticle *particle = &next.particles[i];
             if (particle->active == 0u || particle->age_ticks + 1u >= particle->lifetime_ticks) continue;
             int32_t x = 0, y = 0, vx = 0, vy = 0;
@@ -131,7 +131,7 @@ HyrParticleStatus hyr_particles_step(HyrParticleSystem *system, uint32_t ticks) 
                 return HYR_PARTICLE_OVERFLOW;
             }
         }
-        for (uint32_t i = 0u; i < HYR_PARTICLE_FULL; ++i) {
+        for (uint32_t i = 0u; i < HYR_PARTICLE_CAPACITY; ++i) {
             HyrParticle *particle = &next.particles[i];
             if (particle->active == 0u) continue;
             if (particle->age_ticks + 1u >= particle->lifetime_ticks) {
@@ -169,7 +169,7 @@ HyrParticleStatus hyr_particles_build_draw_list(
         return HYR_PARTICLE_BUFFER_SMALL;
     }
     size_t count = 0u;
-    for (uint32_t i = 0u; i < HYR_PARTICLE_FULL; ++i) {
+    for (uint32_t i = 0u; i < HYR_PARTICLE_CAPACITY; ++i) {
         const HyrParticle *particle = &system->particles[i];
         if (particle->active != 1u) continue;
         draws[count++] = (HyrParticleDraw){
