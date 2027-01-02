@@ -26,8 +26,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Download exact source snapshot
-        shell: bash
         if: runner.os != 'Windows'
+        shell: bash
         run: |
           curl --fail --location "https://codeload.github.com/Ivan-VHS/HopeYouRise/zip/${GITHUB_SHA}" --output "$RUNNER_TEMP/hope-you-rise.zip"
           mkdir -p "$RUNNER_TEMP/hope-you-rise-src"
@@ -52,9 +52,8 @@ jobs:
       - name: Configure HopeYouRise C17 engine
         run: cmake -S src/engine/hyr -B build/hyr -DCMAKE_BUILD_TYPE=Release -DHYR_BUILD_TOOLS=OFF -DBUILD_TESTING=ON
 
-      - name: Build engine and conformance tests
+      - name: Build PBR library and its dedicated conformance executable
         run: cmake --build build/hyr --config Release --target hyr test_material --parallel 2
 
-      - name: Run HopeYouRise conformance tests
-        run: ctest --test-dir build/hyr -C Release -R '^test_material
- --output-on-failure
+      - name: Run PBR material conformance
+        run: ctest --test-dir build/hyr -C Release -R test_material --output-on-failure
