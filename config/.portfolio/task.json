@@ -17,6 +17,6 @@
     ".github/workflows/portfolio-task.yml",
     "README.md"
   ],
-  "evidence": "Implementation and native regression cases are committed on feat/graphics-quality-v2 and proposed in PR #57. C17 CI, sanitizers and consumer integration checks are being run on GitHub Actions; status is implemented pending the final CI result.",
-  "status": "implemented"
+  "evidence": "Implementation and native regression cases are committed on feat/graphics-quality-v2 and proposed in PR #57. GitHub Actions on current head passed C17 build/CTest, editor and native bridge build/tests, Zig conformance, SVG XML/205 KiB gate, portfolio participation and contract evidence release.",
+  "status": "implemented-and-ci-verified"
 }
