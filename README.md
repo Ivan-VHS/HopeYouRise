@@ -9,7 +9,7 @@
 
 ## Overview
 
-HopeYouRise (HYR) is a reusable, standalone game-engine project — not a game-specific application. Its bounded C17 runtime provides deterministic simulation, entity management, a CPU reference renderer, collision queries and integration contracts. Games using HYR own their characters, rules, levels, authored assets, campaigns and balance.
+HopeYouRise (HYR) is a reusable, standalone game-engine project — not a game-specific application. Its standalone, bounded C17 runtime provides deterministic simulation, entity management, a CPU reference renderer, collision queries and integration contracts. Games using HYR own their characters, rules, levels, authored assets, campaigns and balance.
 
 ## Runtime capabilities
 
@@ -17,8 +17,9 @@ HopeYouRise (HYR) is a reusable, standalone game-engine project — not a game-s
 - Deterministic state: stable state hashing and predictable draw-command generation.
 - CPU reference renderer: ARGB8888 output, texture registration and bounded BMP import.
 - Collision foundations: 2D AABB contact response and 3D AABB contact/query primitives.
-- Rendering utilities: native CPU 2D/3D algorithms and a bounded catalogue of 35 graphics techniques.
-- Animation and scenes: tick-based sprite animation, scene serialization and edit-command history.
+- Rendering utilities: native CPU 2D/3D algorithms and a bounded catalogue of 35 graphics techniques; these are reference/CPU paths, not a qualified hardware GPU renderer.
+- Optional 3D physics: Jolt 5.6.0 adapter behind `HYR_ENABLE_JOLT_PHYSICS`, with static/kinematic/dynamic bodies, box/sphere/capsule/convex-hull shapes, fixed/hinge joints, raycasts and linear-cast CCD for dynamic bodies. It is excluded from the default build.
+- Animation and scenes: tick-based sprite-frame clips plus a new bounded Q16.16 property-motion evaluator (Step, Linear and Smoothstep); scene serialization and edit-command history. The editor timeline, persistent motion clips and skeletal animation remain staged work.
 - Rollback primitives: snapshots and input-timeline foundations for deterministic replay workflows.
 - Input runtime: generation-safe device slots, bounded events, action bindings, SOCD resolution and tick-indexed motion recognition.
 - Fighting-game simulation: data-driven move windows, hitbox/hurtbox/pushbox separation, clash/trade resolution, guard, hitstop, stun, cancel classes and event receipts.
@@ -71,7 +72,7 @@ zig test engine/hyr/zig/src/hyr.zig
 
 ## Scope and maturity
 
-The current runtime does not claim a complete hardware GPU renderer, a universal 3D scene editor, arbitrary-shape continuous collision detection, joints, production navigation, a complete asset cooker or streaming service, authenticated online transport, matchmaking or a production rollback coordinator. The 2.5D and 3D paths are staged capabilities: CPU algorithms and descriptors are not a qualified hardware graphics backend.
+The current runtime does not claim a qualified hardware GPU renderer, a complete universal 3D scene editor, a full animation timeline, 2D/3D skeletal animation, arbitrary-shape continuous collision detection, production character controllers, production navigation, or a complete 3D asset/render pipeline. An optional Jolt 5.6.0 adapter already provides a bounded set of 3D rigid-body shapes, fixed/hinge constraints, raycasts and linear-cast CCD, but it is opt-in and must be built/tested separately. This does not imply general-purpose CCD, arbitrary production joint coverage or deterministic cross-platform physics. CPU 2D/3D algorithms remain reference paths, not a qualified GPU backend. Authenticated online transport, matchmaking and a production rollback coordinator are also not claimed.
 
 ## Architecture ownership
 
@@ -80,6 +81,8 @@ HopeYouRise owns bounded world state, entity lifecycle, fixed ticks, CPU referen
 ## Documentation
 
 - [Engine architecture and staged roadmap](docs/)
+- [Visual Authoring & Motion Studio v1 — English](docs/HYR_VISUAL_MOTION_STUDIO_V1.md)
+- [Visual Authoring & Motion Studio v1 — Russian](docs/HYR_VISUAL_MOTION_STUDIO_V1.ru.md)
 - [Editor project](src/editor/HyrEditor/HyrEditor.csproj)
 - [Editor guide](src/editor/HyrEditor/README.md)
 - [Reaper integration contracts](src/integrations/reaper/)
