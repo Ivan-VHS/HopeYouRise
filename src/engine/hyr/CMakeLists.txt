@@ -190,7 +190,7 @@ if(BUILD_TESTING)
         add_test(
             NAME hyr-frame-inspector-contract
             COMMAND "${HYR_NODE_EXECUTABLE}" --test
-                "${CMAKE_CURRENT_SOURCE_DIR}/tools/frame-inspector/tests/frame-inspector.test.mjs"
+                "${CMAKE_CURRENT_SOURCE_DIR}/../../../scripts/tools/frame-inspector/tests/frame-inspector.test.mjs"
         )
     endif()
 
@@ -209,6 +209,17 @@ if(BUILD_TESTING)
         )
     endif()
     add_test(NAME hyr-editor-bridge COMMAND test_editor_bridge)
+
+    if(HYR_ENABLE_SANITIZERS AND NOT MSVC)
+        # The test loads an ASan-instrumented shared bridge; link the sanitizer
+        # runtime into the executable so it is loaded before the shared library.
+        target_compile_options(test_editor_bridge PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(test_editor_bridge PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
 
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         add_executable(test_host_linux tests/test_host_linux.c)
