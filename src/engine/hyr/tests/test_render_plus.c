@@ -135,6 +135,49 @@ static void test_3d(void) {
         assert(hyr3d_shadow_pcf_3x3(map, -0.1f, 0.5f,
             0x00800000u, 0u, &visibility) == HYR_RENDER_INVALID);
     }
+    {
+        Hyr3DVec3 bind_positions[2] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}};
+        Hyr3DVec3 bind_normals[2] = {{0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
+        Hyr3DSkinInfluence influences[2] = {
+            {{0u, 0u, 0u, 0u}, {UINT16_MAX, 0u, 0u, 0u}},
+            {{0u, 1u, 0u, 0u}, {32768u, 32767u, 0u, 0u}}
+        };
+        float bones[32] = {0};
+        Hyr3DVec3 out_positions[2] = {{-9.0f, -9.0f, -9.0f}, {-9.0f, -9.0f, -9.0f}};
+        Hyr3DVec3 out_normals[2] = {{0}, {0}};
+        for (size_t bone = 0u; bone < 2u; ++bone) {
+            bones[bone * 16u + 0u] = 1.0f;
+            bones[bone * 16u + 5u] = 1.0f;
+            bones[bone * 16u + 10u] = 1.0f;
+            bones[bone * 16u + 15u] = 1.0f;
+        }
+        bones[16u + 12u] = 2.0f;
+        assert(hyr3d_skin_vertices(bind_positions, bind_normals, influences, 2u,
+            bones, sizeof(bones), 2u, out_positions, sizeof(out_positions),
+            out_normals, sizeof(out_normals)) == HYR_RENDER_OK);
+        assert(fabsf(out_positions[0].x - 1.0f) < 1.0e-6f);
+        assert(out_positions[1].x > 0.99f && out_positions[1].x < 1.01f);
+        assert(fabsf(out_normals[0].y - 1.0f) < 1.0e-6f);
+        assert(fabsf(out_normals[1].z - 1.0f) < 1.0e-6f);
+
+        out_positions[0] = (Hyr3DVec3){-9.0f, -9.0f, -9.0f};
+        influences[1].bone_indices[1] = 2u;
+        assert(hyr3d_skin_vertices(bind_positions, bind_normals, influences, 2u,
+            bones, sizeof(bones), 2u, out_positions, sizeof(out_positions),
+            out_normals, sizeof(out_normals)) == HYR_RENDER_INVALID);
+        assert(out_positions[0].x == -9.0f);
+
+        influences[1].bone_indices[1] = 1u;
+        influences[0].weights_unorm16[0] = UINT16_MAX - 1u;
+        assert(hyr3d_skin_vertices(bind_positions, bind_normals, influences, 2u,
+            bones, sizeof(bones), 2u, out_positions, sizeof(out_positions),
+            out_normals, sizeof(out_normals)) == HYR_RENDER_INVALID);
+        influences[0].weights_unorm16[0] = UINT16_MAX;
+
+        assert(hyr3d_skin_vertices(bind_positions, bind_normals, influences, 2u,
+            bones, sizeof(bones), 2u, bind_positions, sizeof(bind_positions),
+            out_normals, sizeof(out_normals)) == HYR_RENDER_INVALID);
+    }
 }
 
 int main(void) {
