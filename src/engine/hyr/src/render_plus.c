@@ -792,19 +792,35 @@ HyrRenderStatus hyr3d_shadow_pcf_3x3(
     float *out_visibility) {
     uint32_t center_x, center_y;
     uint32_t lit_samples = 0u;
+    size_t map_pixels, map_used_bytes;
+    uintptr_t map_begin, output_begin;
 
     if (map.depth24 == NULL || out_visibility == NULL ||
         map.width == 0u || map.height == 0u ||
         map.width > HYR_RENDER_MAX_DIMENSION ||
         map.height > HYR_RENDER_MAX_DIMENSION ||
         map.pitch_pixels < map.width ||
+        map.pitch_pixels > HYR_RENDER_MAX_DIMENSION ||
         (size_t)map.pitch_pixels > SIZE_MAX / (size_t)map.height ||
+        (size_t)map.pitch_pixels * (size_t)map.height >
+            SIZE_MAX / sizeof(uint32_t) ||
         (size_t)map.pitch_pixels * (size_t)map.height >
             map.depth_bytes / sizeof(uint32_t) ||
         !finite_float(u) || !finite_float(v) ||
         u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f ||
         receiver_depth24 > UINT32_C(0x00ffffff) ||
         depth_bias24 > UINT32_C(0x00ffffff)) {
+        return HYR_RENDER_INVALID;
+    }
+
+    map_pixels = (size_t)map.pitch_pixels * (size_t)map.height;
+    map_used_bytes = map_pixels * sizeof(uint32_t);
+    map_begin = (uintptr_t)map.depth24;
+    output_begin = (uintptr_t)out_visibility;
+    if (map_used_bytes > UINTPTR_MAX - map_begin ||
+        sizeof(float) > UINTPTR_MAX - output_begin ||
+        (map_begin < output_begin + sizeof(float) &&
+         output_begin < map_begin + map_used_bytes)) {
         return HYR_RENDER_INVALID;
     }
 
@@ -828,9 +844,12 @@ HyrRenderStatus hyr3d_shadow_pcf_3x3(
                 sx < (int64_t)map.width && sy < (int64_t)map.height) {
                 const size_t at = (size_t)sy * (size_t)map.pitch_pixels +
                     (size_t)sx;
+                const uint32_t stored_depth = map.depth24[at];
                 const uint64_t threshold =
                     (uint64_t)receiver_depth24 + (uint64_t)depth_bias24;
-                occluded = (uint64_t)map.depth24[at] > threshold;
+                if (stored_depth > UINT32_C(0x00ffffff))
+                    return HYR_RENDER_INVALID;
+                occluded = (uint64_t)stored_depth > threshold;
             }
             if (!occluded) ++lit_samples;
         }
