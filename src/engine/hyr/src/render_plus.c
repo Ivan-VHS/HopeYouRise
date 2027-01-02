@@ -782,3 +782,61 @@ HyrRenderStatus hyr3d_bin_light_rect(Hyr3DTileBins bins, uint32_t viewport_width
     }
     return HYR_RENDER_OK;
 }
+
+HyrRenderStatus hyr3d_shadow_pcf_3x3(
+    Hyr3DShadowMap map,
+    float u,
+    float v,
+    uint32_t receiver_depth24,
+    uint32_t depth_bias24,
+    float *out_visibility) {
+    uint32_t center_x, center_y;
+    uint32_t lit_samples = 0u;
+
+    if (map.depth24 == NULL || out_visibility == NULL ||
+        map.width == 0u || map.height == 0u ||
+        map.width > HYR_RENDER_MAX_DIMENSION ||
+        map.height > HYR_RENDER_MAX_DIMENSION ||
+        map.pitch_pixels < map.width ||
+        (size_t)map.pitch_pixels > SIZE_MAX / (size_t)map.height ||
+        (size_t)map.pitch_pixels * (size_t)map.height >
+            map.depth_bytes / sizeof(uint32_t) ||
+        !finite_float(u) || !finite_float(v) ||
+        u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f ||
+        receiver_depth24 > UINT32_C(0x00ffffff) ||
+        depth_bias24 > UINT32_C(0x00ffffff)) {
+        return HYR_RENDER_INVALID;
+    }
+
+    center_x = u >= 1.0f ? map.width - 1u : (uint32_t)(u * (float)map.width);
+    center_y = v >= 1.0f ? map.height - 1u : (uint32_t)(v * (float)map.height);
+    if (center_x >= map.width) center_x = map.width - 1u;
+    if (center_y >= map.height) center_y = map.height - 1u;
+
+    /*
+     * HYR uses reversed-Z: larger depth values are nearer the camera.
+     * A stored sample in front of the receiver occludes it. Samples outside
+     * the shadow-map rectangle are treated as lit, avoiding dark edge seams.
+     */
+    for (int32_t oy = -1; oy <= 1; ++oy) {
+        for (int32_t ox = -1; ox <= 1; ++ox) {
+            const int64_t sx = (int64_t)center_x + ox;
+            const int64_t sy = (int64_t)center_y + oy;
+            int occluded = 0;
+
+            if (sx >= 0 && sy >= 0 &&
+                sx < (int64_t)map.width && sy < (int64_t)map.height) {
+                const size_t at = (size_t)sy * (size_t)map.pitch_pixels +
+                    (size_t)sx;
+                const uint64_t threshold =
+                    (uint64_t)receiver_depth24 + (uint64_t)depth_bias24;
+                occluded = (uint64_t)map.depth24[at] > threshold;
+            }
+            if (!occluded) ++lit_samples;
+        }
+    }
+
+    *out_visibility = (float)lit_samples / 9.0f;
+    return HYR_RENDER_OK;
+}
+
