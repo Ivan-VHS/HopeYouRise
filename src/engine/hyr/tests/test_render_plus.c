@@ -112,6 +112,29 @@ static void test_3d(void) {
         assert(hyr3d_bin_light_rect(bins,16u,16u,8u,(Hyr2DRect){0,0,16,16},9u)==HYR_RENDER_BUFFER_SMALL);
         assert(counts[0]==2u && counts[3]==2u);
     }
+    {
+        uint32_t depth[9];
+        Hyr3DShadowMap map = {depth, sizeof(depth), 3u, 3u, 3u};
+        float visibility = -1.0f;
+        for (size_t i = 0u; i < 9u; ++i) depth[i] = 0x00900000u;
+        assert(hyr3d_shadow_pcf_3x3(map, 0.5f, 0.5f,
+            0x00800000u, 0x00000100u, &visibility) == HYR_RENDER_OK);
+        assert(visibility == 0.0f);
+        depth[4] = 0u;
+        assert(hyr3d_shadow_pcf_3x3(map, 0.5f, 0.5f,
+            0x00800000u, 0x00000100u, &visibility) == HYR_RENDER_OK);
+        assert(fabsf(visibility - (1.0f / 9.0f)) < 1.0e-6f);
+        for (size_t i = 0u; i < 9u; ++i) depth[i] = 0u;
+        assert(hyr3d_shadow_pcf_3x3(map, 0.5f, 0.5f,
+            0x00800000u, 0u, &visibility) == HYR_RENDER_OK);
+        assert(visibility == 1.0f);
+        for (size_t i = 0u; i < 9u; ++i) depth[i] = 0x00900000u;
+        assert(hyr3d_shadow_pcf_3x3(map, 0.0f, 0.0f,
+            0x00800000u, 0u, &visibility) == HYR_RENDER_OK);
+        assert(fabsf(visibility - (5.0f / 9.0f)) < 1.0e-6f);
+        assert(hyr3d_shadow_pcf_3x3(map, -0.1f, 0.5f,
+            0x00800000u, 0u, &visibility) == HYR_RENDER_INVALID);
+    }
 }
 
 int main(void) {
