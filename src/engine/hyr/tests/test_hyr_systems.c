@@ -8,16 +8,6 @@
 
 #define Q16 INT32_C(65536)
 
-static HyrMat4 translation(int32_t x, int32_t y, int32_t z)
-{
-    HyrMat4 matrix;
-    hyr_mat4_identity(&matrix);
-    matrix.m[3] = x;
-    matrix.m[7] = y;
-    matrix.m[11] = z;
-    return matrix;
-}
-
 static void test_collision_contacts(void)
 {
     const HyrAabb3 left = {
