@@ -39,16 +39,16 @@ public sealed partial class MainWindow : Window
 
     private void WireCommands()
     {
-        FindControl<Button>("NewSceneButton")!.Click += (_, _) => NewScene();
-        FindControl<Button>("SaveSceneButton")!.Click += async (_, _) => await SaveSceneAsync();
-        FindControl<Button>("LoadSceneButton")!.Click += async (_, _) => await LoadSceneAsync();
-        FindControl<Button>("AddEntityButton")!.Click += (_, _) => AddSprite();
-        FindControl<Button>("DeleteEntityButton")!.Click += (_, _) => DeleteSelected();
-        FindControl<Button>("UndoButton")!.Click += (_, _) => Undo();
-        FindControl<Button>("RedoButton")!.Click += (_, _) => Redo();
-        FindControl<Button>("PlayButton")!.Click += (_, _) => TogglePlay();
-        FindControl<Button>("ApplyTransformButton")!.Click += (_, _) => ApplyTransform();
-        FindControl<ListBox>("EntityList")!.SelectionChanged += OnEntitySelectionChanged;
+        this.FindControl<Button>("NewSceneButton")!.Click += (_, _) => NewScene();
+        this.FindControl<Button>("SaveSceneButton")!.Click += async (_, _) => await SaveSceneAsync();
+        this.FindControl<Button>("LoadSceneButton")!.Click += async (_, _) => await LoadSceneAsync();
+        this.FindControl<Button>("AddEntityButton")!.Click += (_, _) => AddSprite();
+        this.FindControl<Button>("DeleteEntityButton")!.Click += (_, _) => DeleteSelected();
+        this.FindControl<Button>("UndoButton")!.Click += (_, _) => Undo();
+        this.FindControl<Button>("RedoButton")!.Click += (_, _) => Redo();
+        this.FindControl<Button>("PlayButton")!.Click += (_, _) => TogglePlay();
+        this.FindControl<Button>("ApplyTransformButton")!.Click += (_, _) => ApplyTransform();
+        this.FindControl<ListBox>("EntityList")!.SelectionChanged += OnEntitySelectionChanged;
     }
 
     private void CreateNativeSession()
@@ -64,7 +64,7 @@ public sealed partial class MainWindow : Window
                 new Vector(96, 96),
                 PixelFormat.Bgra8888,
                 AlphaFormat.Unpremul);
-            FindControl<Image>("ViewportImage")!.Source = _viewportBitmap;
+            this.FindControl<Image>("ViewportImage")!.Source = _viewportBitmap;
 
             _frameTimer.Start();
             RefreshScene();
@@ -93,8 +93,8 @@ public sealed partial class MainWindow : Window
 
             RenderViewport();
             var info = _session.GetInfo();
-            FindControl<TextBlock>("TickText")!.Text = $"TICK  {info.Tick:N0}";
-            FindControl<TextBlock>("TickRateText")!.Text = $"{info.TickHz} HZ";
+            this.FindControl<TextBlock>("TickText")!.Text = $"TICK  {info.Tick:N0}";
+            this.FindControl<TextBlock>("TickRateText")!.Text = $"{info.TickHz} HZ";
         }
         catch (Exception exception)
         {
@@ -120,7 +120,7 @@ public sealed partial class MainWindow : Window
             new HyrCamera(0, 0, 65_536),
             ViewClear);
 
-        FindControl<Image>("ViewportImage")!.InvalidateVisual();
+        this.FindControl<Image>("ViewportImage")!.InvalidateVisual();
     }
 
     private void AddSprite()
@@ -166,7 +166,7 @@ public sealed partial class MainWindow : Window
     {
         if (_isRefreshing || _session is null) return;
 
-        if (FindControl<ListBox>("EntityList")!.SelectedItem is not ListBoxItem item ||
+        if (this.FindControl<ListBox>("EntityList")!.SelectedItem is not ListBoxItem item ||
             item.Tag is not HyrEditorEntityInfo entity)
         {
             _selectedEntity = null;
@@ -193,10 +193,10 @@ public sealed partial class MainWindow : Window
 
         try
         {
-            var x = ParseNumber(FindControl<TextBox>("PositionXBox")!.Text);
-            var y = ParseNumber(FindControl<TextBox>("PositionYBox")!.Text);
-            var sx = ParseNumber(FindControl<TextBox>("ScaleXBox")!.Text);
-            var sy = ParseNumber(FindControl<TextBox>("ScaleYBox")!.Text);
+            var x = ParseNumber(this.FindControl<TextBox>("PositionXBox")!.Text);
+            var y = ParseNumber(this.FindControl<TextBox>("PositionYBox")!.Text);
+            var sx = ParseNumber(this.FindControl<TextBox>("ScaleXBox")!.Text);
+            var sy = ParseNumber(this.FindControl<TextBox>("ScaleYBox")!.Text);
             var transform = new HyrTransform(ToQ16(x), ToQ16(y), ToQ16(sx), ToQ16(sy));
 
             var worldId = _session.GetInfo().WorldId;
@@ -250,7 +250,7 @@ public sealed partial class MainWindow : Window
             _session.NewScene();
             _selectedEntity = null;
             RefreshScene();
-            FindControl<TextBlock>("DocumentStatusText")!.Text = "Unsaved scene";
+            this.FindControl<TextBlock>("DocumentStatusText")!.Text = "Unsaved scene";
             AppendConsole("New scene created. Previous entity handles are stale by world generation.");
             SetStatus("NEW SCENE");
         }
@@ -282,7 +282,7 @@ public sealed partial class MainWindow : Window
             await stream.WriteAsync(bytes);
             await stream.FlushAsync();
 
-            FindControl<TextBlock>("DocumentStatusText")!.Text = file.Name;
+            this.FindControl<TextBlock>("DocumentStatusText")!.Text = file.Name;
             AppendConsole($"Saved {file.Name} ({bytes.Length:N0} bytes).");
             SetStatus("SCENE SAVED");
         }
@@ -320,7 +320,7 @@ public sealed partial class MainWindow : Window
 
             _session.LoadScene(memory.ToArray());
             _selectedEntity = null;
-            FindControl<TextBlock>("DocumentStatusText")!.Text = files[0].Name;
+            this.FindControl<TextBlock>("DocumentStatusText")!.Text = files[0].Name;
             RefreshScene();
             AppendConsole($"Loaded {files[0].Name}; scene identity and handles were revalidated.");
             SetStatus("SCENE LOADED");
@@ -334,7 +334,7 @@ public sealed partial class MainWindow : Window
     private void TogglePlay()
     {
         _isPlaying = !_isPlaying;
-        FindControl<Button>("PlayButton")!.Content = _isPlaying ? "Ⅱ PAUSE" : "▶ PLAY";
+        this.FindControl<Button>("PlayButton")!.Content = _isPlaying ? "Ⅱ PAUSE" : "▶ PLAY";
         SetStatus(_isPlaying ? "SIMULATION RUNNING · FIXED STEP" : "SIMULATION PAUSED");
         AppendConsole(_isPlaying ? "Play started at the configured fixed tick rate." : "Simulation paused.");
     }
@@ -344,7 +344,7 @@ public sealed partial class MainWindow : Window
         if (_session is null) return;
 
         var entities = _session.GetEntities();
-        var list = FindControl<ListBox>("EntityList")!;
+        var list = this.FindControl<ListBox>("EntityList")!;
         _isRefreshing = true;
         list.Items.Clear();
 
@@ -367,30 +367,30 @@ public sealed partial class MainWindow : Window
         }
 
         _isRefreshing = false;
-        FindControl<TextBlock>("EntityCountText")!.Text = $"{entities.Length} OBJECTS";
+        this.FindControl<TextBlock>("EntityCountText")!.Text = $"{entities.Length} OBJECTS";
         RefreshInspector();
     }
 
     private void RefreshInspector()
     {
-        var name = FindControl<TextBlock>("SelectedEntityText")!;
-        var handle = FindControl<TextBlock>("SelectedHandleText");
-        var width = FindControl<TextBlock>("SpriteWidthText")!;
-        var height = FindControl<TextBlock>("SpriteHeightText")!;
-        var layer = FindControl<TextBlock>("SpriteLayerText")!;
-        var color = FindControl<TextBlock>("SpriteColorText")!;
+        var name = this.FindControl<TextBlock>("SelectedEntityText")!;
+        var handle = this.FindControl<TextBlock>("SelectedHandleText");
+        var width = this.FindControl<TextBlock>("SpriteWidthText")!;
+        var height = this.FindControl<TextBlock>("SpriteHeightText")!;
+        var layer = this.FindControl<TextBlock>("SpriteLayerText")!;
+        var color = this.FindControl<TextBlock>("SpriteColorText")!;
 
         if (_selectedEntity is not { } entity || _session is null)
         {
             name.Text = "No selection";
             handle!.Text = "Select an entity in the hierarchy";
-            FindControl<TextBox>("PositionXBox")!.Text = "0";
-            FindControl<TextBox>("PositionYBox")!.Text = "0";
-            FindControl<TextBox>("ScaleXBox")!.Text = "1";
-            FindControl<TextBox>("ScaleYBox")!.Text = "1";
+            this.FindControl<TextBox>("PositionXBox")!.Text = "0";
+            this.FindControl<TextBox>("PositionYBox")!.Text = "0";
+            this.FindControl<TextBox>("ScaleXBox")!.Text = "1";
+            this.FindControl<TextBox>("ScaleYBox")!.Text = "1";
             width.Text = height.Text = layer.Text = color.Text = "—";
-            FindControl<Button>("DeleteEntityButton")!.IsEnabled = false;
-            FindControl<Button>("ApplyTransformButton")!.IsEnabled = false;
+            this.FindControl<Button>("DeleteEntityButton")!.IsEnabled = false;
+            this.FindControl<Button>("ApplyTransformButton")!.IsEnabled = false;
             return;
         }
 
@@ -401,30 +401,30 @@ public sealed partial class MainWindow : Window
             _selectedEntity = current;
             name.Text = $"Sprite {current.Index:D3}";
             handle!.Text = $"WORLD {_session.GetInfo().WorldId:X} / ENTITY {current.Index} / GEN {current.Generation}";
-            FindControl<TextBox>("PositionXBox")!.Text = FromQ16(current.Transform.X);
-            FindControl<TextBox>("PositionYBox")!.Text = FromQ16(current.Transform.Y);
-            FindControl<TextBox>("ScaleXBox")!.Text = FromQ16(current.Transform.SX);
-            FindControl<TextBox>("ScaleYBox")!.Text = FromQ16(current.Transform.SY);
+            this.FindControl<TextBox>("PositionXBox")!.Text = FromQ16(current.Transform.X);
+            this.FindControl<TextBox>("PositionYBox")!.Text = FromQ16(current.Transform.Y);
+            this.FindControl<TextBox>("ScaleXBox")!.Text = FromQ16(current.Transform.SX);
+            this.FindControl<TextBox>("ScaleYBox")!.Text = FromQ16(current.Transform.SY);
             width.Text = current.Sprite.Width.ToString(CultureInfo.InvariantCulture);
             height.Text = current.Sprite.Height.ToString(CultureInfo.InvariantCulture);
             layer.Text = current.Sprite.Layer.ToString(CultureInfo.InvariantCulture);
             color.Text = $"#{current.Sprite.Color:X8}";
-            FindControl<Button>("DeleteEntityButton")!.IsEnabled = true;
-            FindControl<Button>("ApplyTransformButton")!.IsEnabled = true;
+            this.FindControl<Button>("DeleteEntityButton")!.IsEnabled = true;
+            this.FindControl<Button>("ApplyTransformButton")!.IsEnabled = true;
         }
         catch (Exception exception)
         {
             _selectedEntity = null;
             name.Text = "Stale selection";
             handle!.Text = exception.Message;
-            FindControl<Button>("DeleteEntityButton")!.IsEnabled = false;
-            FindControl<Button>("ApplyTransformButton")!.IsEnabled = false;
+            this.FindControl<Button>("DeleteEntityButton")!.IsEnabled = false;
+            this.FindControl<Button>("ApplyTransformButton")!.IsEnabled = false;
         }
     }
 
     private void AppendConsole(string message)
     {
-        var console = FindControl<TextBox>("ConsoleText")!;
+        var console = this.FindControl<TextBox>("ConsoleText")!;
         var stamp = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
         console.Text = string.IsNullOrEmpty(console.Text)
             ? $"[{stamp}] {message}"
@@ -433,7 +433,7 @@ public sealed partial class MainWindow : Window
 
     private void SetStatus(string text)
     {
-        FindControl<TextBlock>("ViewportModeText")!.Text = text;
+        this.FindControl<TextBlock>("ViewportModeText")!.Text = text;
     }
 
     private static int ToQ16(double value)
