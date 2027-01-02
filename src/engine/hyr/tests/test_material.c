@@ -1,4 +1,4 @@
-#include "hyr/hyr_render_plus.h"
+#include "hyr/hyr_material.h"
 
 #include <assert.h>
 #include <math.h>
