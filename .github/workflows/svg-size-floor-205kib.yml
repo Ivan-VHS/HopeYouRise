@@ -2,10 +2,24 @@ name: SVG size floor
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   svg-size-floor:
     name: SVG size and XML integrity
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 .github/scripts/check_svg_size_floor.py
+      - name: Download exact source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/hope-you-rise-svg.zip"
+          destination="$RUNNER_TEMP/hope-you-rise-svg"
+          curl --fail --location "https://codeload.github.com/Ivan-VHS/HopeYouRise/zip/$GITHUB_SHA" --output "$archive"
+          mkdir -p "$destination"
+          unzip -q "$archive" -d "$destination"
+          source_root="$(find "$destination" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test -n "$source_root"
+          cp -a "$source_root/." "$GITHUB_WORKSPACE/"
+      - name: Validate the repository SVG size floor and XML integrity
+        run: python3 .github/scripts/check_svg_size_floor.py
