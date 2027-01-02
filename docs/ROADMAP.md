@@ -18,7 +18,8 @@ The Jolt checkbox records source presence only. It does not mean the optional ba
 ## Stage 2 — 2D authoring and Motion Studio
 
 - [ ] Versioned scene graph with stable IDs, parent/child relationships, hierarchy validation and local/world transforms
-- [ ] Typed property tracks for transform, color, opacity, UV, visibility and draw order
+- [x] Initial bounded C17 property-track evaluator with Q16.16 values and Step/Linear/Smoothstep interpolation (focused strict C17 + ASan/UBSan checks passed locally)
+- [ ] Typed property tracks wired to transform, color, opacity, UV, visibility and draw order
 - [ ] Rational frame-rate/timebase model, tick mapping, subframe evaluation and deterministic/presentation track separation
 - [ ] Multi-track timeline, Dope Sheet, Graph Editor, Bezier/Hermite curves, markers and clip retiming
 - [ ] Scrub, frame-step, loop range, auto-key, snapping, range edits and transactional undo/redo
