@@ -51,6 +51,14 @@ typedef struct HyrVelocity {
     int64_t ry;
 } HyrVelocity;
 
+/* Shared Q16.16 three-dimensional vector used by the collision and physics
+ * contracts. Keep this distinct from Hyr3DVec3, which is a float render vector. */
+typedef struct HyrVec3 {
+    int32_t x;
+    int32_t y;
+    int32_t z;
+} HyrVec3;
+
 typedef struct HyrBody {
     int32_t half_w;
     int32_t half_h;
