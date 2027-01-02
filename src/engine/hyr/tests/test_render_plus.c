@@ -134,6 +134,11 @@ static void test_3d(void) {
         assert(fabsf(visibility - (5.0f / 9.0f)) < 1.0e-6f);
         assert(hyr3d_shadow_pcf_3x3(map, -0.1f, 0.5f,
             0x00800000u, 0u, &visibility) == HYR_RENDER_INVALID);
+        assert(hyr3d_shadow_pcf_3x3(map, 0.5f, 0.5f,
+            0x00800000u, 0u, (float *)&depth[4]) == HYR_RENDER_INVALID);
+        depth[0] = 0x01000000u;
+        assert(hyr3d_shadow_pcf_3x3(map, 0.5f, 0.5f,
+            0x00800000u, 0u, &visibility) == HYR_RENDER_INVALID);
     }
     {
         Hyr3DVec3 bind_positions[2] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}};
