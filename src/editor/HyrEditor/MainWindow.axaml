@@ -184,7 +184,7 @@
             <TextBlock Text="EDITOR OUTPUT" FontSize="9" Foreground="#82909E" />
             <TextBox x:Name="ConsoleText" Grid.Row="1" IsReadOnly="True"
                      AcceptsReturn="True" TextWrapping="Wrap"
-                     VerticalScrollBarVisibility="Auto"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
                      Background="#0A0F15" />
           </Grid>
         </TabItem>
