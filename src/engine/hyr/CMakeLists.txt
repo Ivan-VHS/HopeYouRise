@@ -30,6 +30,7 @@ add_library(hyr STATIC
     src/render.c
     src/render_plus.c
     src/material.c
+    src/material_raster.c
     src/animation.c
     src/collision.c
     src/physics.c
@@ -159,6 +160,7 @@ if(BUILD_TESTING)
         test_hyr
         test_render_plus
         test_material
+        test_material_raster
         test_techniques
         test_hyr_systems
         test_hyr_texture
