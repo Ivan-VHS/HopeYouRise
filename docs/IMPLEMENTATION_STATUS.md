@@ -14,6 +14,20 @@ This file records executable code and the exact scope of each subsystem.
 | Snapshot ring and ordered input timeline | `engine/hyr/src/rollback.c` | Local rollback primitives; no network coordinator |
 | Animation, texture import and CPU rendering utilities | `src/animation.c`, `src/texture_import.c`, `src/render_plus.c`, `src/techniques.c` | Bounded CPU/runtime features |
 
+## Added deterministic motion property tracks
+
+| Capability | Evidence | Scope |
+|---|---|---|
+| Versioned immutable clip view | `src/engine/hyr/include/hyr/hyr_motion.h` | Caller-owned arrays, schema v1, bounded to 4,096 tracks and 65,536 keys |
+| Property binding | `HyrMotionTrack` | Stable nonzero track/target/property IDs; one writer per target/property in a clip |
+| Fixed-point values | `HyrMotionKey`, `HyrMotionSample` | One to four signed Q16.16 components per property |
+| Interpolation | `src/engine/hyr/src/motion.c` | Step, Linear and fixed-point Smoothstep with integer tick time |
+| Validation and evaluation | `hyr_motion_clip_validate`, `hyr_motion_evaluate` | Ordered unique key times, schema/range checks, binary key lookup and clamped endpoints |
+| Atomic output contract | `hyr_motion_evaluate` | Reports required sample count and leaves output unchanged on invalid input or a short buffer |
+| Focused tests | `src/engine/hyr/tests/test_motion.c` | Scalar/vector tracks, clamping, extreme numeric values, invalid schemas, atomic capacity behavior and repeat determinism |
+
+The new evaluator is a runtime foundation for 2D/3D property animation, not yet an editor timeline, serializer, rig/skeleton system or GPU animation path. The source and focused test were compiled locally with strict C17 warnings and with AddressSanitizer/UndefinedBehaviorSanitizer; the full repository CMake/CTest suite has not been run here.
+
 ## Optional Jolt 3D rigid-body backend
 
 | Capability | Evidence | Scope |
