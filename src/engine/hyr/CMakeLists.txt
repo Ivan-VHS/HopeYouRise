@@ -192,7 +192,7 @@ if(BUILD_TESTING)
         add_test(
             NAME hyr-frame-inspector-contract
             COMMAND "${HYR_NODE_EXECUTABLE}" --test
-                "${CMAKE_CURRENT_SOURCE_DIR}/scripts/tools/frame-inspector/tests/frame-inspector.test.mjs"
+                "${CMAKE_CURRENT_SOURCE_DIR}/../../../scripts/tools/frame-inspector/tests/frame-inspector.test.mjs"
         )
     endif()
 
