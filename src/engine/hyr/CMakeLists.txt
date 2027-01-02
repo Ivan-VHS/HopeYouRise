@@ -40,6 +40,9 @@ add_library(hyr STATIC
     src/pack.c
 )
 target_include_directories(hyr PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+if(UNIX)
+    target_link_libraries(hyr PUBLIC m)
+endif()
 target_compile_features(hyr PUBLIC c_std_17)
 set_target_properties(hyr PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
