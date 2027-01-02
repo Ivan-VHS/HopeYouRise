@@ -65,9 +65,20 @@ typedef struct HyrMotionSample {
  * Tracks in one clip may not write the same target/property pair. */
 HyrMotionStatus hyr_motion_clip_validate(const HyrMotionClip *clip);
 
-/* Evaluates every track at an absolute clip tick. Time outside the clip is
- * clamped to the first/last key. Output is atomic: on BUFFER_SMALL or INVALID,
- * no sample is written. out_sample_count receives the required count. */
+/* Fast path for a clip already accepted by hyr_motion_clip_validate(). The
+ * caller must keep the clip and both backing arrays immutable until evaluation
+ * is finished. Time outside the clip clamps to the first/last key. Output is
+ * atomic: on failure no sample is written. */
+HyrMotionStatus hyr_motion_evaluate_validated(
+    const HyrMotionClip *clip,
+    uint32_t time_ticks,
+    HyrMotionSample *samples,
+    size_t sample_capacity,
+    size_t *out_sample_count);
+
+/* Validates and evaluates a clip in one call. Prefer evaluate_validated() in
+ * a hot loop after validating an immutable clip once. Time outside the clip
+ * clamps to the first/last key; output is atomic on failure. */
 HyrMotionStatus hyr_motion_evaluate(
     const HyrMotionClip *clip,
     uint32_t time_ticks,
