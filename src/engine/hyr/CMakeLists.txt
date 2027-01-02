@@ -30,7 +30,6 @@ add_library(hyr STATIC
     src/render.c
     src/render_plus.c
     src/material.c
-    src/material_raster.c
     src/animation.c
     src/collision.c
     src/physics.c
