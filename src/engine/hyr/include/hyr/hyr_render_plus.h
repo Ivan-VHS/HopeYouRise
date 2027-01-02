@@ -112,6 +112,15 @@ typedef struct Hyr3DTileBins {
     uint32_t max_per_tile;
 } Hyr3DTileBins;
 
+/* Caller-owned reversed-Z depth map used by bounded shadow filtering. */
+typedef struct Hyr3DShadowMap {
+    const uint32_t *depth24;
+    size_t depth_bytes;
+    uint32_t width;
+    uint32_t height;
+    uint32_t pitch_pixels;
+} Hyr3DShadowMap;
+
 HyrRenderStatus hyr3d_mat4_multiply(const float a[16], const float b[16], float out[16]);
 HyrRenderStatus hyr3d_mat4_transform(const float matrix[16], Hyr3DVec4 point, Hyr3DVec4 *out);
 HyrRenderStatus hyr3d_frustum_extract(const float view_projection[16], Hyr3DFrustum *out);
@@ -125,6 +134,7 @@ HyrRenderStatus hyr3d_tangent_basis(Hyr3DVec3 normal, Hyr3DVec3 tangent, float h
 HyrRenderStatus hyr3d_ggx_lighting(Hyr3DVec3 normal, Hyr3DVec3 view, Hyr3DVec3 light, Hyr3DVec3 albedo, float roughness, float metallic, Hyr3DVec3 *out_linear_rgb);
 HyrRenderStatus hyr3d_tonemap_aces(Hyr3DVec3 hdr_rgb, float exposure, uint32_t *out_argb);
 HyrRenderStatus hyr3d_bin_light_rect(Hyr3DTileBins bins, uint32_t viewport_width, uint32_t viewport_height, uint32_t tile_size, Hyr2DRect screen_rect, uint16_t light_index);
+HyrRenderStatus hyr3d_shadow_pcf_3x3(Hyr3DShadowMap map, float u, float v, uint32_t receiver_depth24, uint32_t depth_bias24, float *out_visibility);
 
 #ifdef __cplusplus
 }
