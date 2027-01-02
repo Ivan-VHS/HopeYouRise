@@ -1,7 +1,10 @@
 #include "hyr/hyr_material.h"
 
+#include <float.h>
 #include <math.h>
 #include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
 
 static int material_finite(float value)
 {
@@ -13,6 +16,12 @@ static int material_vec3_finite(Hyr3DVec3 value)
     return material_finite(value.x) &&
         material_finite(value.y) &&
         material_finite(value.z);
+}
+
+static int material_vec4_finite(Hyr3DVec4 value)
+{
+    return material_finite(value.x) && material_finite(value.y) &&
+        material_finite(value.z) && material_finite(value.w);
 }
 
 static int material_vec3_in_range(Hyr3DVec3 value, float maximum)
@@ -297,7 +306,7 @@ HyrRenderStatus hyr3d_clip_material_triangle(
     if (triangle == NULL || required == NULL ||
         (out_vertices == NULL && capacity != 0u)) return HYR_RENDER_INVALID;
     for (unsigned vertex = 0u; vertex < 3u; ++vertex) {
-        if (!vec4_finite(triangle[vertex].clip)) return HYR_RENDER_INVALID;
+        if (!material_vec4_finite(triangle[vertex].clip)) return HYR_RENDER_INVALID;
         for (unsigned attribute = 0u;
              attribute < HYR3D_MATERIAL_VARYING_COUNT; ++attribute) {
             if (!material_finite(triangle[vertex].attributes[attribute]))
@@ -328,7 +337,7 @@ HyrRenderStatus hyr3d_clip_material_triangle(
                     return HYR_RENDER_OVERFLOW;
                 second[output_count] = material_clip_lerp(
                     previous, current, previous_distance / denominator);
-                if (!vec4_finite(second[output_count].clip))
+                if (!material_vec4_finite(second[output_count].clip))
                     return HYR_RENDER_OVERFLOW;
                 for (unsigned attribute = 0u;
                      attribute < HYR3D_MATERIAL_VARYING_COUNT; ++attribute) {
@@ -365,7 +374,7 @@ HyrRenderStatus hyr3d_material_clip_to_raster_vertex(
     float screen_x, screen_y;
     if (out_vertex == NULL || width == 0u || height == 0u ||
         width > HYR_RENDER_MAX_DIMENSION || height > HYR_RENDER_MAX_DIMENSION ||
-        !vec4_finite(clip_vertex.clip) || clip_vertex.clip.w <= 1.0e-8f) {
+        !material_vec4_finite(clip_vertex.clip) || clip_vertex.clip.w <= 1.0e-8f) {
         return HYR_RENDER_INVALID;
     }
     for (unsigned attribute = 0u;
