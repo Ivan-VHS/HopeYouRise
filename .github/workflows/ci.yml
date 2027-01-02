@@ -23,7 +23,7 @@ jobs:
           fetch-depth: 0
 
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTING=ON -DHYR_ENABLE_SANITIZERS=ON
+        run: cmake -S src/engine/hyr -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTING=ON -DHYR_ENABLE_SANITIZERS=ON
 
       - name: Build
         run: cmake --build build --parallel
