@@ -39,7 +39,7 @@ The standalone engine requires CMake 3.16+ and a C17-capable compiler. The edito
 Build and test the standalone runtime:
 
 ```bash
-cmake -S . -B build -DHYR_ENABLE_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+cmake -S src/engine/hyr -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
