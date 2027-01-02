@@ -149,7 +149,7 @@ static void test_3d(void) {
         };
         float bones[32] = {0};
         Hyr3DVec3 out_positions[2] = {{-9.0f, -9.0f, -9.0f}, {-9.0f, -9.0f, -9.0f}};
-        Hyr3DVec3 out_normals[2] = {{0}, {0}};
+        Hyr3DVec3 out_normals[2] = {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}};
         for (size_t bone = 0u; bone < 2u; ++bone) {
             bones[bone * 16u + 0u] = 1.0f;
             bones[bone * 16u + 5u] = 1.0f;
