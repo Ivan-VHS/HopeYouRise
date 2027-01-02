@@ -27,7 +27,7 @@ jobs:
           ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || github.ref }}
           fetch-depth: 0
       - name: Configure HYR
-        run: cmake -S . -B build -DHYR_ENABLE_TESTS=ON -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+        run: cmake -S src/engine/hyr -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
       - name: Build HYR
         run: cmake --build build --config ${{ matrix.build_type }} --parallel
       - name: Test HYR
