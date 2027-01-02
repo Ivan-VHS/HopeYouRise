@@ -23,7 +23,8 @@ static void test_linear_scalar_and_vector(void)
     HyrMotionSample samples[2];
     size_t count = 0u;
 
-    assert(hyr_motion_evaluate(&clip, 5u, samples, 2u, &count) == HYR_MOTION_OK);
+    assert(hyr_motion_clip_validate(&clip) == HYR_MOTION_OK);
+    assert(hyr_motion_evaluate_validated(&clip, 5u, samples, 2u, &count) == HYR_MOTION_OK);
     assert(count == 2u);
     assert(samples[0].value[0] == Q16(5));
     assert(samples[1].value[0] == Q16(4));
@@ -112,6 +113,11 @@ static void test_atomic_capacity_and_validation(void)
         HyrMotionClip wrong_version = clip;
         wrong_version.schema_version = 99u;
         assert(hyr_motion_clip_validate(&wrong_version) == HYR_MOTION_INVALID);
+    }
+    {
+        HyrMotionClip too_many = clip;
+        too_many.track_count = HYR_MOTION_MAX_TRACKS + 1u;
+        assert(hyr_motion_clip_validate(&too_many) == HYR_MOTION_CAPACITY);
     }
 }
 
