@@ -192,7 +192,7 @@ if(BUILD_TESTING)
         add_test(
             NAME hyr-frame-inspector-contract
             COMMAND "${HYR_NODE_EXECUTABLE}" --test
-                "${CMAKE_CURRENT_SOURCE_DIR}/tools/frame-inspector/tests/frame-inspector.test.mjs"
+                "${CMAKE_CURRENT_SOURCE_DIR}/scripts/tools/frame-inspector/tests/frame-inspector.test.mjs"
         )
     endif()
 
@@ -209,6 +209,11 @@ if(BUILD_TESTING)
         target_compile_options(test_editor_bridge PRIVATE
             -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
         )
+    endif()
+    if(HYR_ENABLE_SANITIZERS AND NOT MSVC)
+        # The bridge shared library contains ASan/UBSan instrumentation.
+        # Link the test executable too so the sanitizer runtime is loaded first.
+        target_link_options(test_editor_bridge PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME hyr-editor-bridge COMMAND test_editor_bridge)
 
