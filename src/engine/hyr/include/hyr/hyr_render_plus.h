@@ -11,6 +11,8 @@ extern "C" {
 #define HYR_RENDER_MAX_DIMENSION 16384u
 #define HYR3D_CLIP_VERTEX_CAPACITY 12u
 #define HYR3D_MAX_LIGHTS_PER_TILE 256u
+#define HYR3D_MAX_BONES 256u
+#define HYR3D_MAX_SKIN_VERTICES 1048576u
 
 typedef enum HyrRenderStatus {
     HYR_RENDER_OK = 0,
@@ -112,6 +114,21 @@ typedef struct Hyr3DTileBins {
     uint32_t max_per_tile;
 } Hyr3DTileBins;
 
+/* Caller-owned reversed-Z depth map used by bounded shadow filtering. */
+typedef struct Hyr3DShadowMap {
+    const uint32_t *depth24;
+    size_t depth_bytes;
+    uint32_t width;
+    uint32_t height;
+    uint32_t pitch_pixels;
+} Hyr3DShadowMap;
+
+/* Four normalized UNORM16 bone influences per vertex. */
+typedef struct Hyr3DSkinInfluence {
+    uint16_t bone_indices[4];
+    uint16_t weights_unorm16[4];
+} Hyr3DSkinInfluence;
+
 HyrRenderStatus hyr3d_mat4_multiply(const float a[16], const float b[16], float out[16]);
 HyrRenderStatus hyr3d_mat4_transform(const float matrix[16], Hyr3DVec4 point, Hyr3DVec4 *out);
 HyrRenderStatus hyr3d_frustum_extract(const float view_projection[16], Hyr3DFrustum *out);
@@ -125,6 +142,13 @@ HyrRenderStatus hyr3d_tangent_basis(Hyr3DVec3 normal, Hyr3DVec3 tangent, float h
 HyrRenderStatus hyr3d_ggx_lighting(Hyr3DVec3 normal, Hyr3DVec3 view, Hyr3DVec3 light, Hyr3DVec3 albedo, float roughness, float metallic, Hyr3DVec3 *out_linear_rgb);
 HyrRenderStatus hyr3d_tonemap_aces(Hyr3DVec3 hdr_rgb, float exposure, uint32_t *out_argb);
 HyrRenderStatus hyr3d_bin_light_rect(Hyr3DTileBins bins, uint32_t viewport_width, uint32_t viewport_height, uint32_t tile_size, Hyr2DRect screen_rect, uint16_t light_index);
+HyrRenderStatus hyr3d_shadow_pcf_3x3(Hyr3DShadowMap map, float u, float v, uint32_t receiver_depth24, uint32_t depth_bias24, float *out_visibility);
+HyrRenderStatus hyr3d_skin_vertices(
+    const Hyr3DVec3 *bind_positions, const Hyr3DVec3 *bind_normals,
+    const Hyr3DSkinInfluence *influences, size_t vertex_count,
+    const float *bone_matrices, size_t bone_matrices_bytes, size_t bone_count,
+    Hyr3DVec3 *out_positions, size_t out_positions_bytes,
+    Hyr3DVec3 *out_normals, size_t out_normals_bytes);
 
 #ifdef __cplusplus
 }

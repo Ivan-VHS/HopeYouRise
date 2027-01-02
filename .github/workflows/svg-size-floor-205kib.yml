@@ -7,5 +7,7 @@ jobs:
     name: SVG size and XML integrity
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
       - run: python3 .github/scripts/check_svg_size_floor.py

@@ -782,3 +782,273 @@ HyrRenderStatus hyr3d_bin_light_rect(Hyr3DTileBins bins, uint32_t viewport_width
     }
     return HYR_RENDER_OK;
 }
+
+HyrRenderStatus hyr3d_shadow_pcf_3x3(
+    Hyr3DShadowMap map,
+    float u,
+    float v,
+    uint32_t receiver_depth24,
+    uint32_t depth_bias24,
+    float *out_visibility) {
+    uint32_t center_x, center_y;
+    uint32_t lit_samples = 0u;
+    size_t map_pixels, map_used_bytes;
+    uintptr_t map_begin, output_begin;
+
+    if (map.depth24 == NULL || out_visibility == NULL ||
+        map.width == 0u || map.height == 0u ||
+        map.width > HYR_RENDER_MAX_DIMENSION ||
+        map.height > HYR_RENDER_MAX_DIMENSION ||
+        map.pitch_pixels < map.width ||
+        map.pitch_pixels > HYR_RENDER_MAX_DIMENSION ||
+        (size_t)map.pitch_pixels > SIZE_MAX / (size_t)map.height ||
+        (size_t)map.pitch_pixels * (size_t)map.height >
+            SIZE_MAX / sizeof(uint32_t) ||
+        (size_t)map.pitch_pixels * (size_t)map.height >
+            map.depth_bytes / sizeof(uint32_t) ||
+        !finite_float(u) || !finite_float(v) ||
+        u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f ||
+        receiver_depth24 > UINT32_C(0x00ffffff) ||
+        depth_bias24 > UINT32_C(0x00ffffff)) {
+        return HYR_RENDER_INVALID;
+    }
+
+    map_pixels = (size_t)map.pitch_pixels * (size_t)map.height;
+    map_used_bytes = map_pixels * sizeof(uint32_t);
+    map_begin = (uintptr_t)map.depth24;
+    output_begin = (uintptr_t)out_visibility;
+    if (map_used_bytes > UINTPTR_MAX - map_begin ||
+        sizeof(float) > UINTPTR_MAX - output_begin ||
+        (map_begin < output_begin + sizeof(float) &&
+         output_begin < map_begin + map_used_bytes)) {
+        return HYR_RENDER_INVALID;
+    }
+
+    center_x = u >= 1.0f ? map.width - 1u : (uint32_t)(u * (float)map.width);
+    center_y = v >= 1.0f ? map.height - 1u : (uint32_t)(v * (float)map.height);
+    if (center_x >= map.width) center_x = map.width - 1u;
+    if (center_y >= map.height) center_y = map.height - 1u;
+
+    /*
+     * HYR uses reversed-Z: larger depth values are nearer the camera.
+     * A stored sample in front of the receiver occludes it. Samples outside
+     * the shadow-map rectangle are treated as lit, avoiding dark edge seams.
+     */
+    for (int32_t oy = -1; oy <= 1; ++oy) {
+        for (int32_t ox = -1; ox <= 1; ++ox) {
+            const int64_t sx = (int64_t)center_x + ox;
+            const int64_t sy = (int64_t)center_y + oy;
+            int occluded = 0;
+
+            if (sx >= 0 && sy >= 0 &&
+                sx < (int64_t)map.width && sy < (int64_t)map.height) {
+                const size_t at = (size_t)sy * (size_t)map.pitch_pixels +
+                    (size_t)sx;
+                const uint32_t stored_depth = map.depth24[at];
+                const uint64_t threshold =
+                    (uint64_t)receiver_depth24 + (uint64_t)depth_bias24;
+                if (stored_depth > UINT32_C(0x00ffffff))
+                    return HYR_RENDER_INVALID;
+                occluded = (uint64_t)stored_depth > threshold;
+            }
+            if (!occluded) ++lit_samples;
+        }
+    }
+
+    *out_visibility = (float)lit_samples / 9.0f;
+    return HYR_RENDER_OK;
+}
+
+static int hyr3d_skin_ranges_overlap(
+    const void *a, size_t a_bytes, const void *b, size_t b_bytes) {
+    uintptr_t a_start, b_start;
+    if (a == NULL || b == NULL || a_bytes == 0u || b_bytes == 0u) return 0;
+    a_start = (uintptr_t)a;
+    b_start = (uintptr_t)b;
+    if (a_bytes > UINTPTR_MAX - a_start || b_bytes > UINTPTR_MAX - b_start)
+        return 1;
+    return a_start < b_start + b_bytes && b_start < a_start + a_bytes;
+}
+
+static int hyr3d_skin_matrix_valid(const float matrix[16]) {
+    double a, b, c, d, e, f, g, h, i, determinant;
+    for (unsigned index = 0u; index < 16u; ++index) {
+        if (!finite_float(matrix[index])) return 0;
+    }
+    /* Skin matrices are affine transforms, not perspective matrices. */
+    if (fabsf(matrix[3]) > 1.0e-5f ||
+        fabsf(matrix[7]) > 1.0e-5f ||
+        fabsf(matrix[11]) > 1.0e-5f ||
+        fabsf(matrix[15] - 1.0f) > 1.0e-5f) return 0;
+    a = matrix[0]; b = matrix[4]; c = matrix[8];
+    d = matrix[1]; e = matrix[5]; f = matrix[9];
+    g = matrix[2]; h = matrix[6]; i = matrix[10];
+    determinant =
+        a * (e * i - f * h) +
+        b * (f * g - d * i) +
+        c * (d * h - e * g);
+    return isfinite(determinant) && fabs(determinant) >= 1.0e-10;
+}
+
+static HyrRenderStatus hyr3d_skin_vertex_calculate(
+    Hyr3DVec3 position,
+    Hyr3DVec3 normal,
+    const Hyr3DSkinInfluence *influence,
+    const float *bone_matrices,
+    Hyr3DVec3 *out_position,
+    Hyr3DVec3 *out_normal) {
+    double px = 0.0, py = 0.0, pz = 0.0;
+    double nx = 0.0, ny = 0.0, nz = 0.0;
+
+    for (unsigned slot = 0u; slot < 4u; ++slot) {
+        const uint32_t weight = influence->weights_unorm16[slot];
+        const uint16_t bone = influence->bone_indices[slot];
+        const float *m;
+        double a, b, c, d, e, f, g, h, i;
+        double c00, c01, c02, c10, c11, c12, c20, c21, c22;
+        double determinant, factor;
+        double tx, ty, tz;
+        double tnx, tny, tnz;
+
+        if (weight == 0u) continue;
+        m = bone_matrices + (size_t)bone * 16u;
+        a = m[0]; b = m[4]; c = m[8];
+        d = m[1]; e = m[5]; f = m[9];
+        g = m[2]; h = m[6]; i = m[10];
+
+        /* Cofactor matrix is the inverse-transpose numerator. */
+        c00 = e * i - f * h;
+        c01 = f * g - d * i;
+        c02 = d * h - e * g;
+        c10 = c * h - b * i;
+        c11 = a * i - c * g;
+        c12 = b * g - a * h;
+        c20 = b * f - c * e;
+        c21 = c * d - a * f;
+        c22 = a * e - b * d;
+        determinant = a * c00 + b * c01 + c * c02;
+        if (!isfinite(determinant) || fabs(determinant) < 1.0e-10)
+            return HYR_RENDER_INVALID;
+
+        tx = (double)m[0] * position.x + (double)m[4] * position.y +
+            (double)m[8] * position.z + m[12];
+        ty = (double)m[1] * position.x + (double)m[5] * position.y +
+            (double)m[9] * position.z + m[13];
+        tz = (double)m[2] * position.x + (double)m[6] * position.y +
+            (double)m[10] * position.z + m[14];
+
+        tnx = (c00 * normal.x + c01 * normal.y + c02 * normal.z) / determinant;
+        tny = (c10 * normal.x + c11 * normal.y + c12 * normal.z) / determinant;
+        tnz = (c20 * normal.x + c21 * normal.y + c22 * normal.z) / determinant;
+
+        factor = (double)weight / 65535.0;
+        px += tx * factor; py += ty * factor; pz += tz * factor;
+        nx += tnx * factor; ny += tny * factor; nz += tnz * factor;
+    }
+
+    {
+        double normal_length = sqrt(nx * nx + ny * ny + nz * nz);
+        if (!isfinite(px) || !isfinite(py) || !isfinite(pz) ||
+            fabs(px) > FLT_MAX || fabs(py) > FLT_MAX || fabs(pz) > FLT_MAX ||
+            !isfinite(normal_length) || normal_length < 1.0e-20) {
+            return HYR_RENDER_OVERFLOW;
+        }
+        *out_position = (Hyr3DVec3){(float)px, (float)py, (float)pz};
+        *out_normal = (Hyr3DVec3){
+            (float)(nx / normal_length),
+            (float)(ny / normal_length),
+            (float)(nz / normal_length)
+        };
+    }
+    return vec3_finite(*out_position) && vec3_finite(*out_normal)
+        ? HYR_RENDER_OK : HYR_RENDER_OVERFLOW;
+}
+
+HyrRenderStatus hyr3d_skin_vertices(
+    const Hyr3DVec3 *bind_positions,
+    const Hyr3DVec3 *bind_normals,
+    const Hyr3DSkinInfluence *influences,
+    size_t vertex_count,
+    const float *bone_matrices,
+    size_t bone_matrices_bytes,
+    size_t bone_count,
+    Hyr3DVec3 *out_positions,
+    size_t out_positions_bytes,
+    Hyr3DVec3 *out_normals,
+    size_t out_normals_bytes) {
+    size_t vertex_bytes, matrix_float_count, matrix_bytes;
+
+    if (bind_positions == NULL || bind_normals == NULL || influences == NULL ||
+        bone_matrices == NULL || out_positions == NULL || out_normals == NULL ||
+        vertex_count == 0u || vertex_count > HYR3D_MAX_SKIN_VERTICES ||
+        bone_count == 0u || bone_count > HYR3D_MAX_BONES ||
+        vertex_count > SIZE_MAX / sizeof(Hyr3DVec3) ||
+        bone_count > SIZE_MAX / (16u * sizeof(float))) {
+        return HYR_RENDER_INVALID;
+    }
+
+    vertex_bytes = vertex_count * sizeof(Hyr3DVec3);
+    matrix_float_count = bone_count * 16u;
+    matrix_bytes = matrix_float_count * sizeof(float);
+    if (out_positions_bytes < vertex_bytes || out_normals_bytes < vertex_bytes ||
+        bone_matrices_bytes < matrix_bytes) return HYR_RENDER_BUFFER_SMALL;
+
+    if (hyr3d_skin_ranges_overlap(out_positions, vertex_bytes,
+            out_normals, vertex_bytes) ||
+        hyr3d_skin_ranges_overlap(out_positions, vertex_bytes,
+            bind_positions, vertex_bytes) ||
+        hyr3d_skin_ranges_overlap(out_positions, vertex_bytes,
+            bind_normals, vertex_bytes) ||
+        hyr3d_skin_ranges_overlap(out_positions, vertex_bytes,
+            influences, vertex_count * sizeof(Hyr3DSkinInfluence)) ||
+        hyr3d_skin_ranges_overlap(out_positions, vertex_bytes,
+            bone_matrices, matrix_bytes) ||
+        hyr3d_skin_ranges_overlap(out_normals, vertex_bytes,
+            bind_positions, vertex_bytes) ||
+        hyr3d_skin_ranges_overlap(out_normals, vertex_bytes,
+            bind_normals, vertex_bytes) ||
+        hyr3d_skin_ranges_overlap(out_normals, vertex_bytes,
+            influences, vertex_count * sizeof(Hyr3DSkinInfluence)) ||
+        hyr3d_skin_ranges_overlap(out_normals, vertex_bytes,
+            bone_matrices, matrix_bytes)) {
+        return HYR_RENDER_INVALID;
+    }
+
+    for (size_t bone = 0u; bone < bone_count; ++bone) {
+        if (!hyr3d_skin_matrix_valid(bone_matrices + bone * 16u))
+            return HYR_RENDER_INVALID;
+    }
+
+    /* Preflight every vertex first: invalid input never partially writes outputs. */
+    for (size_t vertex = 0u; vertex < vertex_count; ++vertex) {
+        const Hyr3DSkinInfluence *influence = &influences[vertex];
+        uint32_t weight_sum = 0u;
+        Hyr3DVec3 result_position, result_normal;
+        if (!vec3_finite(bind_positions[vertex]) ||
+            !vec3_finite(bind_normals[vertex]) ||
+            vec3_dot(bind_normals[vertex], bind_normals[vertex]) < 1.0e-20f) {
+            return HYR_RENDER_INVALID;
+        }
+        for (unsigned slot = 0u; slot < 4u; ++slot) {
+            uint32_t weight = influence->weights_unorm16[slot];
+            weight_sum += weight;
+            if (weight != 0u && (size_t)influence->bone_indices[slot] >= bone_count)
+                return HYR_RENDER_INVALID;
+        }
+        if (weight_sum != UINT16_MAX) return HYR_RENDER_INVALID;
+        if (hyr3d_skin_vertex_calculate(
+                bind_positions[vertex], bind_normals[vertex], influence,
+                bone_matrices, &result_position, &result_normal) != HYR_RENDER_OK) {
+            return HYR_RENDER_OVERFLOW;
+        }
+    }
+
+    for (size_t vertex = 0u; vertex < vertex_count; ++vertex) {
+        HyrRenderStatus status = hyr3d_skin_vertex_calculate(
+            bind_positions[vertex], bind_normals[vertex], &influences[vertex],
+            bone_matrices, &out_positions[vertex], &out_normals[vertex]);
+        if (status != HYR_RENDER_OK) return status;
+    }
+    return HYR_RENDER_OK;
+}
+

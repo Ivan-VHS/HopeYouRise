@@ -13,7 +13,7 @@ extern "C" {
 typedef enum HyrParticleStatus {
     HYR_PARTICLE_OK = 0,
     HYR_PARTICLE_INVALID,
-    HYR_PARTICLE_CAPACITY,
+    HYR_PARTICLE_FULL,
     HYR_PARTICLE_OVERFLOW,
     HYR_PARTICLE_BUFFER_SMALL
 } HyrParticleStatus;

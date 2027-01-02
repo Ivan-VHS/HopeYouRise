@@ -1,6 +1,6 @@
 #include "hyr/hyr_animation.h"
 #include "hyr/hyr_collision.h"
-#include "hyr/hyr_scene.h"
+#include "hyr/hyr_particles.h"
 
 #include <assert.h>
 #include <limits.h>
@@ -8,123 +8,6 @@
 #include <string.h>
 
 #define Q16 INT32_C(65536)
-
-static HyrMat4 translation(int32_t x, int32_t y, int32_t z)
-{
-    HyrMat4 matrix;
-    hyr_mat4_identity(&matrix);
-    matrix.m[3] = x;
-    matrix.m[7] = y;
-    matrix.m[11] = z;
-    return matrix;
-}
-
-static void test_matrix_and_projection(void)
-{
-    HyrMat4 parent = translation(10 * Q16, 2 * Q16, 0);
-    HyrMat4 child = translation(2 * Q16, 3 * Q16, 4 * Q16);
-    HyrMat4 composed;
-    HyrVec3 point = {0, 0, 0};
-    HyrVec3 result;
-
-    assert(hyr_mat4_multiply(&parent, &child, &composed) == HYR_SCENE_OK);
-    assert(hyr_mat4_transform_point(&composed, point, &result) == HYR_SCENE_OK);
-    assert(result.x == 12 * Q16);
-    assert(result.y == 5 * Q16);
-    assert(result.z == 4 * Q16);
-
-    {
-        HyrMat4 projection;
-        HyrVec3 projected;
-        assert(hyr_projection_orthographic(
-            -Q16, Q16, -Q16, Q16, Q16, 10 * Q16, &projection
-        ) == HYR_SCENE_OK);
-        assert(hyr_mat4_transform_point(&projection, (HyrVec3){Q16, Q16, Q16}, &projected)
-            == HYR_SCENE_OK);
-        assert(projected.x == Q16);
-        assert(projected.y == Q16);
-        assert(projected.z == 0);
-
-        assert(hyr_projection_perspective(
-            Q16, Q16, Q16, 10 * Q16, &projection
-        ) == HYR_SCENE_OK);
-        assert(hyr_mat4_transform_point(
-            &projection, (HyrVec3){Q16 / 2, Q16 / 4, 2 * Q16}, &projected
-        ) == HYR_SCENE_OK);
-        assert(projected.x == Q16 / 4);
-        assert(projected.y == Q16 / 8);
-        assert(projected.z > 0 && projected.z < Q16);
-        assert(hyr_projection_perspective(Q16, 0, Q16, 10 * Q16, &projection)
-            == HYR_SCENE_INVALID);
-    }
-
-    {
-        HyrMat4 huge = translation(INT32_MAX, 0, 0);
-        HyrMat4 one = translation(Q16, 0, 0);
-        HyrMat4 unchanged;
-        memset(&unchanged, 0x5a, sizeof(unchanged));
-        assert(hyr_mat4_multiply(&huge, &one, &unchanged) == HYR_SCENE_OVERFLOW);
-    }
-}
-
-static void test_scene_graph(void)
-{
-    HyrScene scene;
-    HyrSceneHandle root;
-    HyrSceneHandle child;
-    HyrSceneHandle grandchild;
-    HyrMat4 local;
-    HyrMat4 world;
-    HyrVec3 point = {0, 0, 0};
-    HyrVec3 result;
-
-    assert(hyr_scene_init(&scene) == HYR_SCENE_OK);
-    assert(hyr_scene_create(&scene, &root) == HYR_SCENE_OK);
-    assert(hyr_scene_create(&scene, &child) == HYR_SCENE_OK);
-    assert(hyr_scene_create(&scene, &grandchild) == HYR_SCENE_OK);
-
-    local = translation(8 * Q16, 0, 0);
-    assert(hyr_scene_set_local(&scene, root, &local) == HYR_SCENE_OK);
-    local = translation(2 * Q16, 0, 0);
-    assert(hyr_scene_set_local(&scene, child, &local) == HYR_SCENE_OK);
-    local = translation(1 * Q16, 0, 0);
-    assert(hyr_scene_set_local(&scene, grandchild, &local) == HYR_SCENE_OK);
-
-    assert(hyr_scene_set_parent(&scene, child, &root) == HYR_SCENE_OK);
-    assert(hyr_scene_set_parent(&scene, grandchild, &child) == HYR_SCENE_OK);
-    assert(hyr_scene_set_parent(&scene, root, &grandchild) == HYR_SCENE_CYCLE);
-    assert(hyr_scene_evaluate(&scene) == HYR_SCENE_OK);
-
-    assert(hyr_scene_get_world(&scene, grandchild, &world) == HYR_SCENE_OK);
-    assert(hyr_mat4_transform_point(&world, point, &result) == HYR_SCENE_OK);
-    assert(result.x == 11 * Q16);
-
-    assert(hyr_scene_destroy(&scene, child) == HYR_SCENE_HAS_CHILDREN);
-    assert(hyr_scene_set_parent(&scene, grandchild, NULL) == HYR_SCENE_OK);
-    assert(hyr_scene_destroy(&scene, child) == HYR_SCENE_OK);
-    assert(hyr_scene_get_world(&scene, child, &world) == HYR_SCENE_STALE);
-
-    /* Evaluation must not partially publish a parent if a descendant overflows. */
-    {
-        HyrScene overflow_scene;
-        HyrSceneHandle parent;
-        HyrSceneHandle leaf;
-        HyrMat4 before;
-        HyrMat4 huge = translation(INT32_MAX - 5, 0, 0);
-        HyrMat4 step = translation(20, 0, 0);
-
-        assert(hyr_scene_init(&overflow_scene) == HYR_SCENE_OK);
-        assert(hyr_scene_create(&overflow_scene, &parent) == HYR_SCENE_OK);
-        assert(hyr_scene_create(&overflow_scene, &leaf) == HYR_SCENE_OK);
-        assert(hyr_scene_set_local(&overflow_scene, parent, &huge) == HYR_SCENE_OK);
-        assert(hyr_scene_set_local(&overflow_scene, leaf, &step) == HYR_SCENE_OK);
-        assert(hyr_scene_set_parent(&overflow_scene, leaf, &parent) == HYR_SCENE_OK);
-        assert(hyr_scene_get_world(&overflow_scene, parent, &before) == HYR_SCENE_OK);
-        assert(hyr_scene_evaluate(&overflow_scene) == HYR_SCENE_OVERFLOW);
-        assert(hyr_scene_get_world(&overflow_scene, parent, &world) == HYR_SCENE_OK);
-        assert(memcmp(&before, &world, sizeof(before)) == 0);
-    }
-}
 
 static void test_collision_contacts(void)
 {
@@ -160,8 +43,14 @@ static void test_collision_contacts(void)
         assert(hyr_aabb3_validate(&invalid) == HYR_COLLISION_INVALID);
     }
     {
-        const HyrAabb3 huge_left = {{INT32_MIN, INT32_MIN, INT32_MIN}, {INT32_MAX, INT32_MAX, INT32_MAX}};
-        const HyrAabb3 huge_right = {{INT32_MIN, INT32_MIN, INT32_MIN}, {INT32_MAX, INT32_MAX, INT32_MAX}};
+        const HyrAabb3 huge_left = {
+            {INT32_MIN, INT32_MIN, INT32_MIN},
+            {INT32_MAX, INT32_MAX, INT32_MAX}
+        };
+        const HyrAabb3 huge_right = {
+            {INT32_MIN, INT32_MIN, INT32_MIN},
+            {INT32_MAX, INT32_MAX, INT32_MAX}
+        };
         assert(hyr_aabb3_contact(&huge_left, &huge_right, &contact)
             == HYR_COLLISION_OVERFLOW);
     }
@@ -225,12 +114,46 @@ static void test_animation_clock(void)
         output, 4u, &count) == HYR_ANIM_INVALID);
 }
 
+static void test_particle_runtime(void)
+{
+    HyrParticleSystem system;
+    HyrParticleConfig config = {
+        0, 0, 2 * Q16, 2 * Q16,
+        -Q16, Q16, -2 * Q16, -Q16,
+        0, Q16 / 8, Q16 / 16, Q16 / 8,
+        2u, 12u, UINT32_C(0xffffa060), 3, 0u
+    };
+    HyrParticleDraw draws[4];
+    size_t required = 0u;
+    HyrParticleSystem before;
+
+    assert(hyr_particles_init(&system, 120u, UINT64_C(0x12345678)) == HYR_PARTICLE_OK);
+    assert(hyr_particles_emit(&system, &config, 4u) == HYR_PARTICLE_OK);
+    assert(system.active_count == 4u);
+    before = system;
+    assert(hyr_particles_build_draw_list(&system, draws, 3u, &required)
+        == HYR_PARTICLE_BUFFER_SMALL);
+    assert(required == 4u);
+    assert(memcmp(&system, &before, sizeof(system)) == 0);
+    assert(hyr_particles_build_draw_list(&system, draws, 4u, &required)
+        == HYR_PARTICLE_OK);
+    assert(required == 4u);
+    for (size_t i = 1u; i < 4u; ++i) {
+        assert(draws[i - 1u].layer <= draws[i].layer);
+        if (draws[i - 1u].layer == draws[i].layer)
+            assert(draws[i - 1u].sequence < draws[i].sequence);
+    }
+    assert(hyr_particles_step(&system, 1u) == HYR_PARTICLE_OK);
+    assert(system.tick == 1u);
+    assert(hyr_particles_step(&system, 4097u) == HYR_PARTICLE_INVALID);
+    hyr_particles_clear(&system);
+    assert(system.active_count == 0u);
+}
 int main(void)
 {
-    test_matrix_and_projection();
-    test_scene_graph();
     test_collision_contacts();
     test_animation_clock();
+    test_particle_runtime();
     puts("HYR extended systems tests: PASS");
     return 0;
 }

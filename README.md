@@ -9,7 +9,7 @@
 
 ## Overview
 
-HopeYouRise (HYR) is a reusable, standalone game-engine project — not a game-specific application. Its bounded C17 runtime provides deterministic simulation, entity management, a CPU reference renderer, collision queries and integration contracts. Games using HYR own their characters, rules, levels, authored assets, campaigns and balance.
+HopeYouRise (HYR) is a reusable, standalone, bounded C17 runtime and game-engine project — not a game-specific application. Its bounded C17 runtime provides deterministic simulation, entity management, a CPU reference renderer, collision queries and integration contracts. Games using HYR own their characters, rules, levels, authored assets, campaigns and balance.
 
 ## Runtime capabilities
 
@@ -17,8 +17,8 @@ HopeYouRise (HYR) is a reusable, standalone game-engine project — not a game-s
 - Deterministic state: stable state hashing and predictable draw-command generation.
 - CPU reference renderer: ARGB8888 output, texture registration and bounded BMP import.
 - Collision foundations: 2D AABB contact response and 3D AABB contact/query primitives.
-- Rendering utilities: native CPU 2D/3D algorithms and a bounded catalogue of 35 graphics techniques.
-- Animation and scenes: tick-based sprite animation, scene serialization and edit-command history.
+- Rendering utilities: clipped 3D triangles, reversed-Z depth, tiled light bins, GGX/PBR lighting, ACES tone mapping, 3×3 PCF shadow filtering and a bounded catalogue of 35 graphics techniques.
+- Animation and scenes: tick-based sprite animation, four-influence UNORM16 skeletal skinning with inverse-transpose normal handling, scene serialization and edit-command history.
 - Rollback primitives: snapshots and input-timeline foundations for deterministic replay workflows.
 - Input runtime: generation-safe device slots, bounded events, action bindings, SOCD resolution and tick-indexed motion recognition.
 - Fighting-game simulation: data-driven move windows, hitbox/hurtbox/pushbox separation, clash/trade resolution, guard, hitstop, stun, cancel classes and event receipts.
@@ -39,7 +39,7 @@ The standalone engine requires CMake 3.16+ and a C17-capable compiler. The edito
 Build and test the standalone runtime:
 
 ```bash
-cmake -S . -B build -DHYR_ENABLE_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+cmake -S src/engine/hyr -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
@@ -71,7 +71,7 @@ zig test engine/hyr/zig/src/hyr.zig
 
 ## Scope and maturity
 
-The current runtime does not claim a complete hardware GPU renderer, a universal 3D scene editor, arbitrary-shape continuous collision detection, joints, production navigation, a complete asset cooker or streaming service, authenticated online transport, matchmaking or a production rollback coordinator. The 2.5D and 3D paths are staged capabilities: CPU algorithms and descriptors are not a qualified hardware graphics backend.
+The current runtime does not claim a complete hardware GPU renderer, a universal 3D scene editor, skeletal rig authoring or retargeting, arbitrary-shape continuous collision detection, joint constraints, production navigation, a complete asset cooker or streaming service, authenticated online transport, matchmaking or a production rollback coordinator. The 2.5D and 3D paths are staged capabilities: CPU skinning, rasterization and descriptors are not a qualified hardware graphics backend.
 
 ## Architecture ownership
 
@@ -80,6 +80,7 @@ HopeYouRise owns bounded world state, entity lifecycle, fixed ticks, CPU referen
 ## Documentation
 
 - [Engine architecture and staged roadmap](docs/)
+- [3D PCF shadows and skeletal skinning v2](docs/source/HOPE_YOU_RISE_GRAPHICS_V2.md)
 - [Editor project](src/editor/HyrEditor/HyrEditor.csproj)
 - [Editor guide](src/editor/HyrEditor/README.md)
 - [Reaper integration contracts](src/integrations/reaper/)
