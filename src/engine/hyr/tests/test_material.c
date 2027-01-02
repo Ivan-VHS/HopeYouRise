@@ -127,6 +127,105 @@ static void test_multilight_pbr_and_surface_layers(void)
     assert((argb >> 24u) >= 127u && (argb >> 24u) <= 128u);
 }
 
+static void test_perspective_correct_per_pixel_pbr_raster(void)
+{
+    Hyr3DLight lights[2] = {
+        {{0.0f, 0.0f, 1.0f}, {1.0f, 0.82f, 0.62f}, 4.5f},
+        {{-0.6f, 0.7f, 0.4f}, {0.32f, 0.52f, 1.0f}, 2.0f}
+    };
+    Hyr3DMaterial material = make_material();
+    Hyr3DLightingEnvironment environment = make_environment(lights, 2u);
+    Hyr3DMaterialClipVertex input[3] = {
+        {{-0.82f, -0.78f, 0.45f, 1.0f},
+            {-1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f}},
+        {{0.82f, -0.78f, 0.45f, 1.0f},
+            {1.0f, 0.0f, 0.0f, 0.8f, 0.0f, 0.6f}},
+        {{0.0f, 0.84f, 0.45f, 1.0f},
+            {0.0f, 1.0f, 0.0f, 0.0f, 0.8f, 0.6f}}
+    };
+    Hyr3DMaterialClipVertex clipped[HYR3D_MATERIAL_CLIP_VERTEX_CAPACITY];
+    Hyr3DMaterialRasterVertex raster[HYR3D_MATERIAL_CLIP_VERTEX_CAPACITY];
+    uint32_t first_color[64u * 64u];
+    uint32_t second_color[64u * 64u];
+    uint32_t first_depth[64u * 64u];
+    uint32_t second_depth[64u * 64u];
+    Hyr3DTarget first_target = {
+        first_color, first_depth, sizeof(first_color), sizeof(first_depth),
+        64u, 64u, 64u
+    };
+    Hyr3DTarget second_target = {
+        second_color, second_depth, sizeof(second_color), sizeof(second_depth),
+        64u, 64u, 64u
+    };
+    size_t required = 0u;
+    size_t covered = 0u;
+    size_t unique_count = 0u;
+    uint32_t unique_colors[128];
+    unsigned index;
+
+    material.base_color = (Hyr3DVec3){0.78f, 0.52f, 0.17f};
+    material.metallic = 0.96f;
+    material.roughness = 0.14f;
+    material.clearcoat = 0.42f;
+    material.clearcoat_roughness = 0.09f;
+    environment.camera_position = (Hyr3DVec3){0.0f, 0.0f, 3.0f};
+    environment.ambient_color = (Hyr3DVec3){0.16f, 0.19f, 0.26f};
+    environment.ambient_intensity = 0.28f;
+
+    memset(first_color, 0, sizeof(first_color));
+    memset(second_color, 0, sizeof(second_color));
+    memset(first_depth, 0, sizeof(first_depth));
+    memset(second_depth, 0, sizeof(second_depth));
+
+    assert(hyr3d_clip_material_triangle(input, clipped,
+        HYR3D_MATERIAL_CLIP_VERTEX_CAPACITY, &required) == HYR_RENDER_OK);
+    assert(required == 3u);
+    for (index = 0u; index < required; ++index) {
+        assert(hyr3d_material_clip_to_raster_vertex(clipped[index],
+            64u, 64u, &raster[index]) == HYR_RENDER_OK);
+    }
+    assert(hyr3d_raster_triangle_material(first_target,
+        raster[0], raster[1], raster[2], &material, &environment) == HYR_RENDER_OK);
+
+    for (index = 0u; index < 64u * 64u; ++index) {
+        size_t color_index;
+        int seen = 0;
+        if (first_depth[index] == 0u) continue;
+        ++covered;
+        for (color_index = 0u; color_index < unique_count; ++color_index) {
+            if (unique_colors[color_index] == first_color[index]) {
+                seen = 1;
+                break;
+            }
+        }
+        if (seen == 0 && unique_count <
+            sizeof(unique_colors) / sizeof(unique_colors[0])) {
+            unique_colors[unique_count++] = first_color[index];
+        }
+    }
+    assert(covered > 500u);
+    assert(unique_count > 12u);
+
+    for (index = 0u; index < 3u; ++index) {
+        input[index].attributes[3] = 0.0f;
+        input[index].attributes[4] = 0.0f;
+        input[index].attributes[5] = 1.0f;
+    }
+    assert(hyr3d_clip_material_triangle(input, clipped,
+        HYR3D_MATERIAL_CLIP_VERTEX_CAPACITY, &required) == HYR_RENDER_OK);
+    for (index = 0u; index < required; ++index) {
+        assert(hyr3d_material_clip_to_raster_vertex(clipped[index],
+            64u, 64u, &raster[index]) == HYR_RENDER_OK);
+    }
+    assert(hyr3d_raster_triangle_material(second_target,
+        raster[0], raster[1], raster[2], &material, &environment) == HYR_RENDER_OK);
+    assert(memcmp(first_color, second_color, sizeof(first_color)) != 0);
+
+    input[1].attributes[4] = INFINITY;
+    assert(hyr3d_clip_material_triangle(input, clipped,
+        HYR3D_MATERIAL_CLIP_VERTEX_CAPACITY, &required) == HYR_RENDER_INVALID);
+}
+
 static void test_invalid_surface_inputs_fail_closed(void)
 {
     Hyr3DLight light = {
@@ -152,6 +251,7 @@ int main(void)
     test_material_validation();
     test_environment_validation();
     test_multilight_pbr_and_surface_layers();
+    test_perspective_correct_per_pixel_pbr_raster();
     test_invalid_surface_inputs_fail_closed();
     puts("HYR material pipeline tests: PASS");
     return 0;
