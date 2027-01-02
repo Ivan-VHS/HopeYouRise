@@ -51,6 +51,13 @@ typedef struct HyrVelocity {
     int64_t ry;
 } HyrVelocity;
 
+/* Fixed-point 3D vector. Components use Q16.16, like HyrTransform. */
+typedef struct HyrVec3 {
+    int32_t x;
+    int32_t y;
+    int32_t z;
+} HyrVec3;
+
 typedef struct HyrBody {
     int32_t half_w;
     int32_t half_h;
