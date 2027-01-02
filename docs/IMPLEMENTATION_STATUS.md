@@ -14,6 +14,18 @@ This file records executable code and the exact scope of each subsystem.
 | Snapshot ring and ordered input timeline | `engine/hyr/src/rollback.c` | Local rollback primitives; no network coordinator |
 | Animation, texture import and CPU rendering utilities | `src/animation.c`, `src/texture_import.c`, `src/render_plus.c`, `src/techniques.c` | Bounded CPU/runtime features |
 
+## Optional Jolt 3D rigid-body backend
+
+| Capability | Evidence | Scope |
+|---|---|---|
+| Jolt 5.6.0 C-ABI adapter | `src/engine/hyr/src/physics3d_jolt.cpp`, `src/engine/hyr/include/hyr/hyr_physics3d.h` | Optional C++17 provider; off in the default build |
+| Body types and shapes | `hyr_physics3d_create_body` | Static, kinematic and dynamic; box, sphere, capsule and convex hull |
+| Constraints | `hyr_physics3d_create_fixed_joint`, `hyr_physics3d_create_hinge_joint` | Fixed and hinge joints only in the current public C API |
+| Queries and CCD | `hyr_physics3d_raycast`, `continuous_collision` | Raycast and Jolt linear-cast CCD option for dynamic bodies |
+| Focused provider test | `src/engine/hyr/tests/test_physics3d.cpp` | Built only when `HYR_ENABLE_JOLT_PHYSICS=ON` |
+
+The default CMake configuration does not enable Jolt. The opt-in configuration downloads Jolt 5.6.0 and compiles this provider as C++17. Source presence and a test target are not a recorded pass on this branch: the opt-in build/test still needs exact-commit verification on each supported toolchain. Do not infer cross-platform deterministic simulation, arbitrary-shape CCD, production character-controller coverage or rollback/lockstep suitability from this adapter.
+
 ## Added native asset pipeline
 
 | Capability | Evidence | Scope |
