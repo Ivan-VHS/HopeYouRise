@@ -18,6 +18,8 @@ jobs:
         build_type: [Debug, Release]
     runs-on: ${{ matrix.os }}
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - name: Checkout advertised branch or pull-request merge ref
         uses: actions/checkout@v4
         with:
@@ -40,6 +42,8 @@ jobs:
   src/provenance:
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
