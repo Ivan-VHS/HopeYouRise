@@ -21,5 +21,7 @@ jobs:
           source_root="$(find "$destination" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
           test -n "$source_root"
           cp -a "$source_root/." "$GITHUB_WORKSPACE/"
+          git -C "$GITHUB_WORKSPACE" init -q
+          git -C "$GITHUB_WORKSPACE" add -A
       - name: Validate the repository SVG size floor and XML integrity
         run: python3 .github/scripts/check_svg_size_floor.py
