@@ -22,7 +22,7 @@ HopeYouRise (HYR) — самостоятельный переиспользуе�
 - **Основы столкновений:** разрешение контактов 2D AABB и примитивы контактов/запросов 3D AABB.
 - **Графические алгоритмы:** нативные CPU-алгоритмы 2D/3D и ограниченный каталог из 35 графических техник; это reference/CPU-путь, а не аппаратный GPU-рендерер.
 - **Необязательная 3D-физика:** адаптер Jolt 5.6.0 за флагом `HYR_ENABLE_JOLT_PHYSICS`: static/kinematic/dynamic тела, box/sphere/capsule/convex hull, fixed/hinge joints, raycast и linear-cast CCD для динамических тел. По умолчанию адаптер выключен.
-- **Анимация и сцены:** покадровые sprite clips по тикам, сериализация сцен и история команд редактирования; property tracks, motion timeline и skeletal animation остаются этапами развития.
+- **Анимация и сцены:** покадровые sprite clips и новый ограниченный Q16.16 property-motion evaluator с режимами Step/Linear/Smoothstep, сериализация сцен и история команд редактирования; полноценный редакторский timeline, сохранение motion clips и skeletal animation остаются этапами развития.
 - **Основы rollback:** снимки и временная шкала ввода для детерминированного повторного воспроизведения.
 - **Ввод:** слоты устройств с защитой по поколениям, ограниченные события, привязки действий, SOCD и распознавание QCF/QCB/DP/charge по тикам.
 - **Симуляция файтинга:** окна ходов на данных, разделение hitbox/hurtbox/pushbox, clash/trade, guard, hitstop, stun, классы отмены и квитанции событий.
@@ -55,7 +55,7 @@ HopeYouRise (HYR) — самостоятельный переиспользуе�
 
 ## Настольный редактор
 
-Подробная целевая архитектура 2D/2.5D/3D authoring, motion timeline, графического backend и этапов внедрения описана в [Visual Authoring & Motion Studio v1 (RU)](HYR_VISUAL_MOTION_STUDIO_V1.ru.md) и [английской версии](HYR_VISUAL_MOTION_STUDIO_V1.md).
+Подробная целевая архитектура 2D/2.5D/3D authoring, motion timeline, графического backend и этапов внедрения описана в [Visual Authoring & Motion Studio v1 (RU)](HYR_VISUAL_MOTION_STUDIO_V1.ru.md) и [английской версии](HYR_VISUAL_MOTION_STUDIO_V1.md). Начальный runtime evaluator ключевых кадров находится в `engine/hyr/include/hyr/hyr_motion.h` и `engine/hyr/src/motion.c`; он уже выполняет фиксированную арифметику Q16.16, но ещё не подключён к визуальному timeline.
 
 HopeYouRise Studio — настольная оболочка на C# / .NET 10 + Avalonia, подключённая к среде C17 через версионированный ABI `hyr_editor_bridge`. Текущий набор инструментов включает иерархию мира, создание/удаление спрайтов, инспектор трансформаций Q16.16, undo/redo, fixed-step play/pause, CPU reference viewport и сохранение/загрузку сцен. Диалоги выбора файлов и потоки сцен принадлежат настольному хосту; нативная среда получает только ограниченные буферы.
 
