@@ -22,7 +22,7 @@ This file records executable code and the exact scope of each subsystem.
 | Property binding | `HyrMotionTrack` | Stable nonzero track/target/property IDs; one writer per target/property in a clip |
 | Fixed-point values | `HyrMotionKey`, `HyrMotionSample` | One to four signed Q16.16 components per property |
 | Interpolation | `src/engine/hyr/src/motion.c` | Step, Linear and fixed-point Smoothstep with integer tick time |
-| Validation and evaluation | `hyr_motion_clip_validate`, `hyr_motion_evaluate` | Ordered unique key times, schema/range checks, binary key lookup and clamped endpoints |
+| Validation and evaluation | `hyr_motion_clip_validate`, `hyr_motion_evaluate`, `hyr_motion_evaluate_validated` | Ordered unique key times, schema/range checks, binary key lookup and clamped endpoints; validate immutable clips once, then use the bounded hot-loop path |
 | Atomic output contract | `hyr_motion_evaluate` | Reports required sample count and leaves output unchanged on invalid input or a short buffer |
 | Focused tests | `src/engine/hyr/tests/test_motion.c` | Scalar/vector tracks, clamping, extreme numeric values, invalid schemas, atomic capacity behavior and repeat determinism |
 
